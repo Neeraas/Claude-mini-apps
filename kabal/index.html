@@ -59,6 +59,7 @@ button:active:not(:disabled){transform:scale(.96)}
 .slot.glow{background:rgba(255,205,60,.18);border-color:var(--gold)}
 .c{background:var(--card);border:1px solid rgba(0,0,0,.25);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .26s cubic-bezier(.2,.8,.25,1),top .26s cubic-bezier(.2,.8,.25,1),box-shadow .15s,transform .15s;cursor:pointer}
 .c.down{background:var(--back);border:1px solid rgba(0,0,0,.4)}
+.c.lit{box-shadow:0 calc(var(--cw)*-.075) calc(var(--cw)*.06) calc(var(--cw)*-.055) rgba(255,236,190,.85),0 -1px 0 rgba(255,250,235,.95),0 1px 2px rgba(0,0,0,.3)}
 .c.down .f{display:none}
 .c.drag{transition:box-shadow .15s,transform .15s;transform:scale(1.07) rotate(-1.5deg);box-shadow:0 16px 30px rgba(0,0,0,.45)}
 .c.sel{box-shadow:0 0 0 4px #6fd3ff,0 6px 14px rgba(0,0,0,.4);transform:translateY(-4px)}
@@ -475,6 +476,7 @@ function render(){
   const wl=S.waste.length,s0=Math.max(0,wl-3);
   S.waste.forEach((id,i)=>{const n=S.draw===3&&i>s0?i-s0:0;pos(id,L.waste[0]+n*L.fan[0],L.waste[1]+n*L.fan[1],100+i,true)});
   S.f.forEach((a,k)=>a.forEach((id,i)=>pos(id,...L.found(k),200+k*20+i,true)));
+  els.forEach(e=>e.classList.remove('lit'));
   const avail=H-ty-g;let maxY=ty+ch;
   S.t.forEach((a,k)=>{
     const nD=a.filter(id=>!S.up[id]).length,nU=a.length-nD;
@@ -483,7 +485,7 @@ function render(){
     if(need()>avail&&nU>1)dU=Math.max(L.minUp,(avail-ch-nD*dD)/(nU-1));
     if(need()>avail&&nD)dD=Math.max(ch*.05,(avail-ch-Math.max(0,nU-1)*dU)/nD);
     let y=ty;
-    a.forEach((id,i)=>{pos(id,L.tx(k),y,300+i,S.up[id]);if(i===a.length-1)maxY=Math.max(maxY,y+ch);y+=S.up[id]?dU:dD});
+    a.forEach((id,i)=>{pos(id,L.tx(k),y,300+i,S.up[id]);if(i>0&&!S.up[a[i-1]])els[id].classList.add('lit');if(i===a.length-1)maxY=Math.max(maxY,y+ch);y+=S.up[id]?dU:dD});
   });
   board.style.height=Math.max(H,maxY+g)+'px';
   $('vScore').textContent=S.score;$('vMoves').textContent=S.moves;$('vTime').textContent=fmt(S.time);
