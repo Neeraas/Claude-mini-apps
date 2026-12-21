@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Neeraas' kortspill">
+<meta name="apple-mobile-web-app-title" content="Anettes Ess">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#15542c">
-<title>Neeraas' kortspill</title>
+<title>Anettes Ess</title>
 <meta name="claude:search" content="En reklamefri kabal (7-kabal, Klondike) for iPad og iPhone med store, illustrerte kort. Man trykker eller drar kortene, kan angre, få tips og slå poeng, tid, lyd og animasjoner av og på. Har også en Fargepar-modus med bonuspoeng for kløver på ruter og hjerter på spar. Grønt kortbord, også kjent som Solitaire.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -177,7 +177,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 #iStage .seat.col{flex-direction:column;white-space:normal;text-align:center;gap:4px}
 #iStage .seat.col .act,#iStage .seat.col .ct{text-align:center;max-width:none}
 .prow .pnum{flex:none;font-size:14px;color:var(--on-paper-2);min-width:4.6em}
-@media (max-width:520px){.prow{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.prow .pnum{grid-column:1/-1}}
+@media (max-width:520px){.prow{grid-template-columns:auto minmax(0,1fr);row-gap:6px;padding-bottom:6px;border-bottom:1px solid #ece6d8}.prow .pnum{min-width:0}.prow .seg{grid-column:1/-1;flex-wrap:nowrap;margin:0}.prow .seg label{flex:1 1 0}}
 #iStage .seat .act{font-size:14px;opacity:.95;max-width:22em;white-space:normal;line-height:1.25;text-align:left}
 #iDeckN[hidden]{display:none}
 #iDeckN{position:absolute;z-index:500;min-width:28px;height:28px;border-radius:14px;background:#15171c;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;padding:0 6px;pointer-events:none}
@@ -224,7 +224,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="isT">
     <h2 id="isT">Idiot</h2>
     <h3>Antall spillere</h3>
-    <div class="seg"><label><input type="radio" name="in" value="2"><span>2</span></label><label><input type="radio" name="in" value="3"><span>3</span></label><label><input type="radio" name="in" value="4"><span>4</span></label></div>
+    <div class="seg nw"><label><input type="radio" name="in" value="2"><span>2</span></label><label><input type="radio" name="in" value="3"><span>3</span></label><label><input type="radio" name="in" value="4"><span>4</span></label></div>
     <h3>Spillere</h3>
     <div id="iPl"></div>
     <p class="note" id="iSetNote"></p>
@@ -296,6 +296,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .mode:has(input:checked){border-color:#1d6b39;background:#eef6ef}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
 .seg label{flex:1;min-width:120px;cursor:pointer}
+.seg.nw{flex-wrap:nowrap}.seg.nw label{flex:1 1 0;min-width:0}
 .seg input{position:absolute;opacity:0}
 .seg span{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 10px;border:2px solid #ddd5c4;border-radius:12px;font-weight:700;text-align:center}
 .seg input:checked+span{border-color:#1d6b39;background:#1d6b39;color:#fff}
