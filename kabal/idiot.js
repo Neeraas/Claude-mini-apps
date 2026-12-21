@@ -135,8 +135,18 @@
     K.snd('flip');
     endTurn(pi, false);
   }
+  // Sjansekort: fra kortstokken, eller tilfeldig fra de brente kortene når stokken er tom.
+  const canChance = () => G.rules.chance && (G.deck.length > 0 || G.burned.length > 0);
   function chanceFix(pi) {
-    const c = G.deck.pop(), ok = legal(VAL(c));
+    let c;
+    if (G.deck.length) c = G.deck.pop();
+    else {
+      const r = new Uint32Array(1); crypto.getRandomValues(r);
+      c = G.burned.splice(r[0] % G.burned.length, 1)[0];
+      const e = els[c]; e.style.left = Math.round(L.dx - L.cwP / 2) + 'px'; e.style.top = Math.round(L.cy - L.chP / 2) + 'px';
+      e.style.width = L.cwP + 'px'; e.style.height = L.chP + 'px'; e._cw = null; e.classList.add('down');
+    }
+    const ok = legal(VAL(c));
     G.pile.push(c); busy = true; airQ.push(c); render();
     setTimeout(() => {
       busy = false; G.pile.pop();
@@ -192,7 +202,7 @@
     if (vals.includes(10) && (G.pile.length >= 4 || !vals.includes(2))) { doPlay(pi, [groups[10][0]]); return; }
     if (vals.includes(2)) { doPlay(pi, [groups[2][0]]); return; }
     if (vals.includes(10)) { doPlay(pi, [groups[10][0]]); return; }
-    if (G.rules.chance && G.deck.length) chanceFix(pi); else pickUp(pi);
+    if (canChance()) chanceFix(pi); else pickUp(pi);
   }
   function schedule() {
     clearTimeout(aiT);
@@ -483,8 +493,8 @@
     if (!setup.hints || !ap || !ap.human || busy) return '';
     if (G.phase === 'swap') return 'Bytt kort: trykk et kort på hånden og så et kort på bordet. Trykk «Klar» når du er ferdig.';
     if (G.phase !== 'play') return '';
-    const z = zoneOf(ap), ch = G.rules.chance && G.deck.length && z !== 'down';
-    if (z === 'down') return 'Trykk et av kortene med baksiden opp. Passer det ikke, tar du opp bunken.';
+    const z = zoneOf(ap), ch = canChance();
+    if (z === 'down') return 'Trykk et av kortene med baksiden opp' + (ch ? ', eller prøv sjansekort' : '') + '. Passer det ikke, tar du opp bunken.';
     if (!hasLegal(ap)) return 'Ingen kort passer (du trenger ' + need() + '). Ta opp bunken' + (ch ? ' eller prøv sjansekort.' : '.');
     return 'Legg ' + need() + '.' + (ch ? ' Eller prøv sjansekort.' : '');
   }
@@ -507,7 +517,7 @@
       const same = zoneCards(p, z).filter(id => VAL(id) === VAL(sel[0])).length;
       return h + (same > sel.length ? '<button type="button" data-a="all">Velg alle ' + same + '</button>' : '') + '<button type="button" data-a="play" class="go">Legg ut ' + (sel.length > 1 ? sel.length + ' kort' : 'kortet') + '</button>';
     }
-    const chance = G.rules.chance && G.deck.length && z !== 'down';
+    const chance = canChance();
     if (z !== 'down' && !hasLegal(p)) return h + (chance ? '<button type="button" data-a="chance" class="go">Prøv sjansekort</button>' : '') + '<button type="button" data-a="take">Ta opp bunken</button>';
     return h + (chance ? '<button type="button" data-a="chance">Sjansekort</button>' : '<span class="ct">' + (z === 'down' ? 'Trykk et kort på bordet' : 'Velg kort å legge') + '</span>');
   }
