@@ -482,6 +482,7 @@ const SU=['\u2660\uFE0E','\u2665\uFE0E','\u2666\uFE0E','\u2663\uFE0E'];
 const LAB={en:['','A','2','3','4','5','6','7','8','9','10','J','Q','K'],no:['','A','2','3','4','5','6','7','8','9','10','Kn','D','K']};
 const ART={1:'a',11:'j',12:'q',13:'k'};
 const PART=[1,0,3,2];
+const T4=['#d3dbe4','#f9e1d0','#f2d9a0','#cbdac3'];
 const TINT=['#c8d1db','#f7dcc8','#ecce89','#bdcfb4'];
 const SUITP=[
  ['M50 4C62 22 95 39 95 60C95 74 84 82 72 82C63 82 57 78 53 72C54 81 58 89 67 96H33C42 89 46 81 47 72C43 78 37 82 28 82C16 82 5 74 5 60C5 39 38 22 50 4Z'],
@@ -537,17 +538,18 @@ loadImgs();
 const twice=x=>'<div class="hf">'+x+'</div><div class="hf b">'+x+'</div>';
 const DK=()=>set.style[0]==='d'?+set.style[1]:0;       // 1 enkel, 2 kreativ, 3 avansert
 const ownFace=(r,s)=>OWN.on&&ART[r]&&OWN.faces[ART[r]+'-'+s];
-const deckURI=(r,s,d=DK())=>DECKS.cardURI(d,s,r,{big:set.bigIdx,label:LAB[set.letters][r]});
+const dkOf=r=>set.style==='num'&&ART[r]?4:DK();          // bildekortene i «Store tall» tegnes også av decks.js
+const deckURI=(r,s,d=dkOf(r))=>DECKS.cardURI(d,s,r,{big:set.bigIdx,label:LAB[set.letters][r]});
 /* Malte figurer til «Avansert» hentes først når de trengs */
 let artWait=null;
 function needArt(){
   if(window.ART3)return Promise.resolve();
   return artWait||(artWait=new Promise(ok=>{const e=document.createElement('script');e.src='decks-art.js';e.onload=ok;e.onerror=()=>{artWait=null};document.head.appendChild(e)}));
 }
-function faceHTML(id,d=DK()){
-  if(d&&!ownFace(rank(id),suit(id))&&!(d===3&&rank(id)>10&&!window.ART3)){
+function faceHTML(id,d=dkOf(rank(id))){
+  if(d&&!ownFace(rank(id),suit(id))&&!(d>2&&rank(id)>10&&!window.ART3)){
     const r=rank(id),s=suit(id);
-    return '<div class="f dk d'+d+' '+(red(id)?'r':'k')+'"><div class="dimg" style="background-image:url('+deckURI(r,s,d)+')"></div><div class="strip"><div class="cr"><b>'+LAB[set.letters][r]+'</b>'+svgS(s)+'</div></div></div>';
+    return '<div class="f dk d'+d+' '+(red(id)?'r':'k')+'"'+(d===4?' style="background:'+T4[s]+'"':'')+'><div class="dimg" style="background-image:url('+deckURI(r,s,d)+')"></div><div class="strip"'+(d===4?' style="background:'+T4[s]+'"':'')+'><div class="cr"><b>'+LAB[set.letters][r]+'</b>'+svgS(s)+'</div></div></div>';
   }
   const r=rank(id),s=suit(id),lab=LAB[set.letters][r],art=set.style!=='simple',pic=art&&ART[r],num=set.style==='num'&&PIPS[r];
   const own=pic&&OWN.on&&OWN.faces[ART[r]+'-'+s];
@@ -557,7 +559,7 @@ function faceHTML(id,d=DK()){
   else if(!num)mid=twice('<div class="midt">'+svgS(s)+'</div>');
   return '<div class="f '+(red(id)?'r':'k')+(num?' num'+(r===10?' ten':''):'')+(pic?' pic" style="--tint:'+TINT[s]:'')+'">'+mid+twice('<div class="cr"><b>'+lab+'</b>'+svgS(s)+'</div>')+'</div>';
 }
-function paintFaces(){if(DK()===3&&!window.ART3)needArt().then(()=>{paintFaces();window.Idiot&&window.Idiot.repaint()});els.forEach((e,id)=>e.innerHTML=faceHTML(id))}
+function paintFaces(){if((DK()===3||set.style==='num')&&!window.ART3)needArt().then(()=>{paintFaces();window.Idiot&&window.Idiot.repaint()});els.forEach((e,id)=>e.innerHTML=faceHTML(id))}
 function applyBack(){
   const b=set.back===7?(OWN.on&&OWN.back)||BACKS[0]:backURL(set.back);
   document.documentElement.style.setProperty('--back',b?'#7a1a26 url('+b+') center/cover':'#a32232 repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)');
@@ -1073,11 +1075,11 @@ function showWin(){
 }
 const DIM={};
 function warmDeck(){                          // tegnes på forhånd til seiersanimasjonen
-  if(!DK())return;for(let id=0;id<52;id++){const im=new Image();im.src=deckURI(rank(id),suit(id));DIM[id]=im}
+  for(let id=0;id<52;id++){delete DIM[id];if(!dkOf(rank(id)))continue;const im=new Image();im.src=deckURI(rank(id),suit(id));DIM[id]=im}
 }
 function cardCanvas(id){
   const dm=DIM[id];
-  if(DK()&&!ownFace(rank(id),suit(id))&&dm&&dm.complete&&dm.naturalWidth){
+  if(dkOf(rank(id))&&!ownFace(rank(id),suit(id))&&dm&&dm.complete&&dm.naturalWidth){
     const dpr=Math.min(2,devicePixelRatio||1),w=L.cw,h=L.ch,r=L.r,c=document.createElement('canvas');c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
     const edge=()=>{x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath()};
     x.save();edge();x.clip();x.drawImage(dm,0,0,w,h);x.restore();edge();x.strokeStyle='rgba(0,0,0,.3)';x.stroke();return c;

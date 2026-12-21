@@ -219,6 +219,16 @@ ${SP.map((d,i)=>{
   'M50 72V20M50 30C44 34 38 30 42 24M50 30C56 34 62 30 58 24M46 62C36 58 22 70 18 62C16 54 28 52 30 60M54 62C64 58 78 70 82 62C84 54 72 52 70 60'][i];
  return `<g id="e${i}"><path d="${d}" fill="url(#g${i%3?1:0})" stroke="url(#gold2)" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/><path d="${v}" fill="none" stroke="${h}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></g>`}).join('')}
 </defs></svg>`;
+/* ===== 4 STORE TALL: bildekort og ess med ekstra stor bokstav og symbolet midtstilt under ===== */
+const T4=['#d3dbe4','#f9e1d0','#f2d9a0','#cbdac3'];
+function deck4(s,k){
+  const col=s%3?'#b81826':'#111319',t=O.label||LAB[k],ch=[...t].map(q=>G.a[q]);
+  let o=k===1?orn(s,C,M,s===0?104:92):g(`translate(${C} ${M}) scale(.84) translate(${-C} ${-M})`,`<image href="${window.ART3[(k===13?'k':k===12?'q':'j')+s]}" width="250" height="350" preserveAspectRatio="none"/>`);
+  const w0=ch.reduce((a,q)=>a+q[1],0)+7*(ch.length-1),h=88,sx=Math.min(h/100,74/w0),x=13+Math.max(w0*sx,50)/2;
+  const ix=(a,hs)=>{let dx=0;return `<g ${a}>`+g(`translate(${n(x-w0*sx/2)} 14) scale(${sx.toFixed(3)} ${h/100})`,ch.map(q=>{const r=g(`translate(${dx} 0)`,p(q[0],hs?`stroke-width="${hs}"`:''));dx+=q[1]+7;return r}).join(''))+S(s,x,14+h+8+25,50,0,hs?`stroke-width="${hs*2}"`:'')+'</g>'};
+  o+=turn(ix(`fill="${T4[s]}" stroke="${T4[s]}" stroke-linejoin="round"`,9)+ix(f(col)));
+  return wrap(o,T4[s]);
+}
 /* baksider, like opp ned */
 function back(d){
   if(d===1)return wrap(r(12,12,226,326,`rx="12" ${f('#17233f')}`)+[...Array(9)].map((_,j)=>[...Array(6)].map((_,i)=>S([0,1,3,2][(i+j)%4],31+i*37.6,31+j*36,20,j>4||(j===4&&i>2)?180:0,f(['#2f8f8b','#f08a7b','#4e9a63','#f2b544'][(i+j)%4]))).join('')).join(''),'#fff');
@@ -226,8 +236,8 @@ function back(d){
   return wrap(r(10,10,230,330,'rx="12" fill="#14202b"')+r(16,16,218,318,`rx="8" fill="none" stroke="${GO}" stroke-width="2"`)+r(21,21,208,308,`rx="5" fill="none" stroke="${GO}" stroke-width=".7"`)+[...Array(36)].map((_,i)=>e(C,M-44,17,44,`fill="none" stroke="${GO}" stroke-width=".8" transform="rotate(${i*10} 125 175)"`)).join('')+turn([[125,62,.8],[125,62,-.8]].map(([x,y,k])=>scroll(x,y,k,1)).join('')+scroll(34,50,.7,.8)+scroll(216,50,-.7,.8))+c(C,M,22,`fill="#14202b" stroke="${GO}" stroke-width="2"`)+orn(2,C,M,34),'#fbf6ea');
 }
 /* Hele kortet som ett selvstendig bilde (data-URI), så spillet kan bruke det som bakgrunn */
-const uri=(x,d)=>{const defs=d===3?DEFS.slice(DEFS.indexOf('<defs>'),DEFS.indexOf('</svg>')):'';
+const uri=(x,d)=>{const defs=d>2?DEFS.slice(DEFS.indexOf('<defs>'),DEFS.indexOf('</svg>')):'';
   return 'data:image/svg+xml,'+encodeURIComponent(x.replace('<svg ','<svg width="250" height="350" ').replace('><rect','>'+defs+'<rect')).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16))};
-const card=(d,s,k,o)=>{O=o||{};const x=[0,deck1,deck2,deck3][d](s,k);O={};return x},CA={};
+const card=(d,s,k,o)=>{O=o||{};const x=[0,deck1,deck2,deck3,deck4][d](s,k);O={};return x},CA={};
 window.DECKS={card,cardURI:(d,s,k,o)=>{const id=[d,s,k,o.big?1:0,o.label||''].join();return CA[id]||(CA[id]=uri(card(d,s,k,o),d))},backURI:d=>CA['b'+d]||(CA['b'+d]=uri(back(d),d)),back,DEFS,POS,S,SP};
 })();
