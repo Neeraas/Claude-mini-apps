@@ -257,27 +257,30 @@
   function geo() {
     const W = stage.clientWidth, H = stage.clientHeight, P = G.players;
     const has = s => P.some(p => p.seat === s), hum = s => P.some(p => p.seat === s && p.human);
-    const Th = cw => 74 + 2.42 * cw * 1.4, Tc = cw => 40 + 1.62 * cw * 1.4;
+    const wide = W > H * 1.15;
+    const Th = cw => wide ? 74 + 1.3 * cw * 1.4 : 74 + 2.42 * cw * 1.4, Tc = cw => wide ? 46 + 1.15 * cw * 1.4 : 40 + 1.62 * cw * 1.4;
+    const Tseat = (s, cw, hu) => (wide && (s === 'top' || s === 'bottom')) ? (hu ? Th(cw) : Tc(cw)) : (hu ? 74 + 2.42 * cw * 1.4 : 40 + 1.62 * cw * 1.4);
     const cwOf = (s, sc) => hum(s) ? sc : Math.round(sc * .58);
-    const T = (s, sc) => has(s) ? (hum(s) ? Th(cwOf(s, sc)) : Tc(cwOf(s, sc))) : 0;
+    const T = (s, sc) => has(s) ? Tseat(s, cwOf(s, sc), hum(s)) : 0;
     let sc = 26;
     for (let x = 170; x >= 26; x -= 2) {
       const cwP = x * .78, chP = cwP * 1.4;
       const tb = T('bottom', x), tt = T('top', x), tl = T('left', x), tr = T('right', x);
-      if (tb + tt + chP * 1.8 > H) continue;
+      if (tb + tt + (wide ? chP + 56 : chP * 1.8) > H) continue;
       if (tl + tr + cwP * 3.2 > W) continue;
       const spanTB = W - tl - tr - 16;
-      if (has('top') && cwOf('top', x) * 3.3 > spanTB) continue;
-      if (cwOf('bottom', x) * 3.3 > spanTB) continue;
+      const needW = c => wide ? c * 7 : c * 3.3;
+      if (has('top') && needW(cwOf('top', x)) > spanTB) continue;
+      if (needW(cwOf('bottom', x)) > spanTB) continue;
       if (has('left') && cwOf('left', x) * 3.3 > H - 120) continue;
       sc = x; break;
     }
-    const o = { W, H, sc, seats: {} };
+    const o = { W, H, sc, seats: {}, wide };
     const tb = T('bottom', sc), tt = T('top', sc), tl = T('left', sc), tr = T('right', sc);
     for (const p of P) {
       const s = p.seat, cw = cwOf(s, sc);
       const corner = (s === 'top' && !tl && !tr) ? 130 : 0;
-      o.seats[s] = { cw, ch: Math.round(cw * 1.4), T: T(s, sc), span: s === 'top' || s === 'bottom' ? W - tl - tr - 16 - corner : H - 120, human: p.human };
+      o.seats[s] = { cw, wide: wide && (s === 'top' || s === 'bottom'), ch: Math.round(cw * 1.4), T: T(s, sc), span: s === 'top' || s === 'bottom' ? W - tl - tr - 16 - corner : H - 120, human: p.human };
     }
     o.cx = tl + (W - tl - tr) / 2; o.cy = tt + (H - tt - tb) / 2; o.reg = { t: tt, b: H - tb, l: tl, r: W - tr };
     o.cwP = Math.round(sc * .78); o.chP = Math.round(o.cwP * 1.4);
@@ -291,10 +294,10 @@
     return [W - ly, H / 2 - lx];
   }
   function place(id, x, y, rot, cw, z, up, cls) {
-    const e = els[id], ch = Math.round(cw * 1.4), fi = Math.round(cw * (cw < 64 ? .36 : cw < 100 ? .31 : .27));
+    const e = els[id], ch = Math.round(cw * 1.4), fi = K.fiOf(cw);
     const band = Math.round(Math.max(ch * .3, (fi * 1.12 + cw * .07) * 1.2));
-    if (e._cw !== cw) {
-      e._cw = cw;
+    if (e._cw !== cw || e._fi !== fi) {
+      e._cw = cw; e._fi = fi;
       e.style.cssText += ';width:' + cw + 'px;height:' + ch + 'px;--cw:' + cw + 'px;--ch:' + ch + 'px;--fi:' + fi + 'px;--r:' + Math.round(cw * .09) + 'px;--band:' + band + 'px';
     }
     e.style.left = Math.round(x - cw / 2) + 'px'; e.style.top = Math.round(y - ch / 2) + 'px';
@@ -332,27 +335,34 @@
       // kort
       const cw = s.cw, ch = s.ch;
       const z = zoneOf(p), myTurn = pi === hi;
-      // bord
-      const tabStep = cw * 1.1;
-      const lyD = p.human ? 66 + ch * 1.8 : 40 + ch * 1.12, lyU = lyD - ch * .1;
-      p.down.forEach((id, k) => { const [gx, gy] = toG(p.seat, (k - 1) * tabStep, lyD); place(id, gx, gy, rot, cw, 10 + k, false, myTurn && z === 'down' && G.phase === 'play' ? 'can' : ''); });
+      // bord og hånd
+      const tabStep = cw * 1.1, vis = showHand(p);
+      const hand = p.hand.slice().sort((a, b) => VAL(a) - VAL(b) || a - b), n = hand.length;
+      let lyD, lyU, lyH, tabX, handC, handW;
+      if (s.wide) {
+        const base = p.human ? 66 : 46;
+        lyD = base + ch * .62; lyU = lyD - ch * .1; lyH = base + ch * .55;
+        const left = -s.span / 2 + cw / 2 + 6;
+        tabX = k => left + k * tabStep;
+        const hs = left + 2 * tabStep + cw / 2 + cw * .45, he = s.span / 2 - 6;
+        handC = (hs + he) / 2; handW = he - hs;
+      } else {
+        lyD = p.human ? 66 + ch * 1.8 : 40 + ch * 1.12; lyU = lyD - ch * .1; lyH = p.human ? 66 + ch / 2 : 40 + ch * .42;
+        tabX = k => (k - 1) * tabStep; handC = 0; handW = s.span - 10;
+      }
+      p.down.forEach((id, k) => { const [gx, gy] = toG(p.seat, tabX(k), lyD); place(id, gx, gy, rot, cw, 10 + k, false, myTurn && z === 'down' && G.phase === 'play' ? 'can' : ''); });
       p.up.forEach((id, k) => {
         const lift = sel.includes(id) ? ch * .16 : 0;
-        const [gx, gy] = toG(p.seat, (k - 1) * tabStep, lyU + lift);
+        const [gx, gy] = toG(p.seat, tabX(k), lyU + lift);
         let cls = sel.includes(id) ? 'selc' : '';
         if (myTurn && G.phase === 'play' && z === 'up') cls += legal(VAL(id)) ? ' can' : ' dim';
         if (myTurn && G.phase === 'swap') cls += ' can';
         place(id, gx, gy, rot, cw, 20 + k, true, cls);
       });
-      // hånd
-      const hand = p.hand.slice().sort((a, b) => VAL(a) - VAL(b) || a - b), n = hand.length;
-      const maxSpan = s.span - cw - 10;
-      const step = n > 1 ? Math.min(p.human ? cw * 1.06 : cw * .3, maxSpan / (n - 1)) : 0;
-      const lyH = p.human ? 66 + ch / 2 : 40 + ch * .42;
-      const vis = showHand(p);
+      const step = n > 1 ? Math.min(p.human ? cw * 1.06 : cw * .3, (handW - cw) / (n - 1)) : 0;
       hand.forEach((id, k) => {
         const lift = sel.includes(id) ? ch * .2 : 0;
-        const [gx, gy] = toG(p.seat, (k - (n - 1) / 2) * step, lyH + lift);
+        const [gx, gy] = toG(p.seat, handC + (k - (n - 1) / 2) * step, lyH + lift);
         let cls = sel.includes(id) ? 'selc' : '';
         if (myTurn && vis && G.phase === 'play' && z === 'hand') cls += legal(VAL(id)) ? ' can' : ' dim';
         if (myTurn && vis && G.phase === 'swap') cls += ' can';
@@ -388,7 +398,7 @@
     msg.style.left = '0'; msg.style.top = '0';
     msg.style.transform = 'translate(-50%,-50%) translate(' + (L.cx + dir[0] * off) + 'px,' + (L.cy + dir[1] * off) + 'px) rotate(' + ROT[seat] + 'deg)';
     $('iDeckN').textContent = G.deck.length ? G.deck.length : '';
-    $('iDeckN').style.cssText = 'left:' + (dx - 14) + 'px;top:' + (L.cy + chP / 2 - 14) + 'px';
+    $('iDeckN').style.cssText = 'left:' + (dx - cwP / 2 - 10) + 'px;top:' + (L.cy - chP / 2 - 10) + 'px';
     $('iDeckN').hidden = !G.deck.length;
     $('iBurnN').textContent = G.burned.length ? 'Brent: ' + G.burned.length : '';
     $('iBurnN').style.cssText = 'left:' + (px + cwP * .62) + 'px;top:' + (L.cy - chP / 2) + 'px';
@@ -420,7 +430,7 @@
   }
   // Kortet løftes ut av stokken, snus i luften og lander.
   function fly(e, delay) {
-    if (!K.anim()) { e.classList.toggle('down', !e._upT); return; }
+    if (!K.anim() || !e.animate) { e.classList.toggle('down', !e._upT); return; }
     e._fly = 1; e.classList.add('slow');
     const r0 = e._r0 || 0, r1 = e._rot || 0, mid = (r0 + r1) / 2;
     setTimeout(() => {
@@ -514,12 +524,12 @@
   window.Idiot = {
     enter() {
       paintFaces();
-      if (!ro) { ro = new ResizeObserver(() => { if (G) { stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); } }); ro.observe(stage); }
+      if (!ro && window.ResizeObserver) { ro = new ResizeObserver(() => { if (G) { stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); } }); ro.observe(stage); }
       if (G && G.phase !== 'over') { busy = false; stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); }
       else { G = null; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0'); renderSetup(); $('iSetup').hidden = false; }
     },
     leave() { clearTimeout(aiT); },
-    repaint() { paintFaces(); if (G) render(); }
+    repaint() { paintFaces(); els.forEach(e => e._cw = 0); if (G) render(); }
   };
   load();
 })();

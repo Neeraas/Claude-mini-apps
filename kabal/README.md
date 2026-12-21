@@ -17,13 +17,16 @@ Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, nors
 
 Kortkunsten er laget med Nano Banana Pro i Higgsfield. Hver farge er en «familie»: spar (svart hår, gotisk), hjerter (blond, rødt), ruter (kobberrødt hår, gull og brokade) og kløver (kastanjebrunt hår, nordisk). Tallkortene har like mange symboler som tallet.
 
+## Enheter
+Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPad Pro 13", stående og liggende. I liggende format ligger knapper og poeng i en kolonne til høyre, så kortene får hele høyden. Koden holder seg til JavaScript fra 2018 og har reserveløsninger for eldre Safari, så den skal kjøre fra iOS 12.
+
 ## Installere (med nett, én gang)
 1. Åpne adressen i Safari og vent et par sekunder.
 2. Del-knappen → «Legg til på Hjem-skjerm» → Legg til.
 3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v9`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
 
 ## Statistikk
 `node tools/stats.js <antall> <1|3> <nodegrense> [frø]` kjører løseren og tre simulerte spillere på samme utdelinger.
