@@ -9,7 +9,7 @@
   const stage = $('iStage');
   const ORDER = ['bottom', 'left', 'top', 'right'];          // med klokka rundt bordet
   const ROT = { bottom: 0, left: 90, top: 180, right: -90 };
-  const DEF_RULES = { five: true, chance: true, chanceBurned: false, twoAgain: false, swap: true, hide: true };
+  const DEF_RULES = { five: true, series: false, chance: true, chanceBurned: false, twoAgain: false, swap: true, hide: true };
 
   let setup = { n: 2, players: [{ name: 'Du', human: true }, { name: 'Maskin 1', human: false }, { name: 'Maskin 2', human: false }, { name: 'Maskin 3', human: false }], rules: { ...DEF_RULES }, hints: true, act: true };
   let G = null, sel = [], busy = false, aiT = 0, L = null, airQ = [];
@@ -42,6 +42,26 @@
     if (t === null || t === 2) return true;
     if (G.rules.five && t === 5) return v <= 5;
     return v >= t;
+  }
+  // Serie: ett kort av hver verdi i stigende rekkefølge (uten 2 og 10). Det laveste må passe på bunken,
+  // og med «Fritt opp til 5» kan serien ikke gå fra 5 til 6.
+  function isSeries(ids) {
+    if (!G.rules.series || ids.length < 2) return false;
+    const v = ids.map(VAL).sort((a, b) => a - b);
+    for (let i = 0; i < v.length; i++) {
+      if (v[i] === 2 || v[i] === 10) return false;
+      if (i && v[i] !== v[i - 1] + 1) return false;
+      if (i && G.rules.five && v[i - 1] === 5) return false;
+    }
+    return legal(v[0]);
+  }
+  function seriesFrom(cards, v0) {            // lengste serie som starter på v0
+    const out = []; let v = v0;
+    while (v !== 2 && v !== 10) {
+      const c = cards.find(id => VAL(id) === v); if (!c) break;
+      out.push(c); if (G.rules.five && v === 5) break; v++;
+    }
+    return out;
   }
   function need() {
     const t = topV();
@@ -107,10 +127,12 @@
   function doPlay(pi, ids, how) {
     const p = G.players[pi];
     for (const id of ids) for (const z of ['hand', 'up', 'down']) { const a = p[z], k = a.indexOf(id); if (k >= 0) a.splice(k, 1); }
+    ids = ids.slice().sort((a, b) => VAL(a) - VAL(b));
     G.pile.push(...ids);
-    const v = VAL(ids[0]);
-    G.last = subj(p) + ' la ' + words(v, ids.length) + (how ? ' ' + how : '');
-    p.act = 'La ' + words(v, ids.length) + (how ? ' ' + how : '');
+    const ser = !sameVal(ids), v = VAL(ids[ids.length - 1]);
+    const what = ser ? 'en serie: ' + ids.map(id => NAMES[VAL(id)] ? NAMES[VAL(id)][0] : VAL(id)).join(', ') : words(v, ids.length);
+    G.last = subj(p) + ' la ' + what + (how ? ' ' + how : '');
+    p.act = 'La ' + what + (how ? ' ' + how : '');
     K.snd(v === 10 ? 'found' : 'place');
     refill(p);
     const burn = burnCheck(ids);
@@ -126,7 +148,7 @@
       }, a ? 1500 : 300);
       return;
     }
-    endTurn(pi, G.rules.twoAgain && v === 2);
+    endTurn(pi, G.rules.twoAgain && v === 2 && !ser);
   }
   function pickUp(pi, extra, actX) {
     const p = G.players[pi], n = G.pile.length;
@@ -198,7 +220,10 @@
     for (const id of cards) (groups[VAL(id)] = groups[VAL(id)] || []).push(id);
     const vals = Object.keys(groups).map(Number).filter(v => legal(v));
     const normal = vals.filter(v => v !== 2 && v !== 10).sort((a, b) => a - b);
-    if (normal.length) { doPlay(pi, groups[normal[0]]); return; }
+    if (normal.length) {
+      const v0 = normal[0], run = G.rules.series && groups[v0].length === 1 ? seriesFrom(cards, v0) : [];
+      doPlay(pi, run.length > 1 ? run : groups[v0]); return;
+    }
     if (vals.includes(10) && (G.pile.length >= 4 || !vals.includes(2))) { doPlay(pi, [groups[10][0]]); return; }
     if (vals.includes(2)) { doPlay(pi, [groups[2][0]]); return; }
     if (vals.includes(10)) { doPlay(pi, [groups[10][0]]); return; }
@@ -236,12 +261,17 @@
     if (z !== az) { K.toast(az === 'hand' ? 'Spill fra hånden først.' : 'Spill kortene med forsiden opp først.'); return; }
     if (z === 'down') { blind(hi, id); return; }
     const v = VAL(id);
-    if (!legal(v)) { nope(id); K.toast('Du må legge ' + need() + '.'); return; }
     if (sel.includes(id)) {
       if (sel.length === 1) { playSel(); return; }
       sel = sel.filter(x => x !== id);
-    } else if (sel.length && VAL(sel[0]) === v) sel.push(id);
-    else sel = [id];
+      if (sel.length > 1 && !sel.every(x => VAL(x) === VAL(sel[0])) && !isSeries(sel)) sel = [];
+      render(); return;
+    }
+    const withIt = sel.concat(id);
+    if (sel.length && sel.every(x => VAL(x) === v)) sel.push(id);
+    else if (sel.length && isSeries(withIt)) sel = withIt;
+    else if (legal(v)) sel = [id];
+    else { nope(id); K.toast('Du må legge ' + need() + '.'); return; }
     render();
   }
   const zoneOfId = (p, id) => p.hand.includes(id) ? 'hand' : p.up.includes(id) ? 'up' : 'down';
@@ -249,6 +279,7 @@
     const hi = activeHuman(); if (hi < 0 || !sel.length || G.phase !== 'play') return;
     doPlay(hi, sel.slice());
   }
+  const sameVal = ids => ids.every(x => VAL(x) === VAL(ids[0]));
   function nope(id) { if (!K.anim()) return; const e = els[id]; e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); setTimeout(() => e.classList.remove('nope'), 400); K.snd('nope'); }
   stage.addEventListener('click', e => {
     const c = e.target.closest('.ic'); if (c) { onCard(+c.dataset.id); return; }
@@ -506,7 +537,8 @@
     const z = zoneOf(ap), ch = canChance();
     if (z === 'down') return 'Trykk et av kortene med baksiden opp' + (ch ? ', eller prøv sjansekort' : '') + '. Passer det ikke, tar du opp bunken.';
     if (!hasLegal(ap)) return 'Ingen kort passer (du trenger ' + need() + '). Ta opp bunken' + (ch ? ' eller prøv sjansekort.' : '.');
-    return 'Legg ' + need() + '.' + (ch ? ' Eller prøv sjansekort.' : '');
+    const canSer = G.rules.series && zoneCards(ap, z).some(id => legal(VAL(id)) && seriesFrom(zoneCards(ap, z), VAL(id)).length > 1);
+    return 'Legg ' + need() + '.' + (canSer ? ' Du kan legge en serie.' : '') + (ch ? ' Eller prøv sjansekort.' : '');
   }
   function turnText(p) {
     if (!p.human) return p.name + ' sin tur';
@@ -524,7 +556,7 @@
     if (G.phase !== 'play' || !on || busy) return h + (p.place ? '' : '<span class="ct">' + (showHand(p) ? '' : cnt) + '</span>') + act;
     const z = zoneOf(p);
     if (sel.length) {
-      const same = zoneCards(p, z).filter(id => VAL(id) === VAL(sel[0])).length;
+      const same = sameVal(sel) ? zoneCards(p, z).filter(id => VAL(id) === VAL(sel[0])).length : 0;
       return h + (same > sel.length ? '<button type="button" data-a="all">Velg alle ' + same + '</button>' : '') + '<button type="button" data-a="play" class="go">Legg ut ' + (sel.length > 1 ? sel.length + ' kort' : 'kortet') + '</button>';
     }
     const chance = canChance();

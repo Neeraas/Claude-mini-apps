@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kabal">
+<meta name="apple-mobile-web-app-title" content="Neeraas' kortspill">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#15542c">
-<title>Kabal</title>
+<title>Neeraas' kortspill</title>
 <meta name="claude:search" content="En reklamefri kabal (7-kabal, Klondike) for iPad og iPhone med store, illustrerte kort. Man trykker eller drar kortene, kan angre, få tips og slå poeng, tid, lyd og animasjoner av og på. Har også en Fargepar-modus med bonuspoeng for kløver på ruter og hjerter på spar. Grønt kortbord, også kjent som Solitaire.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -228,11 +228,14 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <div id="iPl"></div>
     <p class="note" id="iSetNote"></p>
     <h3>Regler</h3>
-    <label class="sw"><span>5 betyr at neste må legge 5 eller lavere</span><input type="checkbox" data-r="five"></label>
+    <p class="note" style="margin:0 0 4px">I den rekkefølgen de kommer inn i spillet.</p>
+    <label class="sw"><span>Første runde: Bytt om kort<small>Før spillet starter kan du bytte kort mellom hånden og kortene på bordet som har forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
+    <label class="sw"><span>Fritt opp til 5<small>Etter en 5-er må neste spiller legge 5 eller lavere. 2 og 10 kan alltid legges.</small></span><input type="checkbox" data-r="five"></label>
+    <label class="sw"><span>Serie<small>Du kan legge flere kort i stigende rekkefølge på én gang, for eksempel 3, 4 og 5, hvis det første passer. Med «Fritt opp til 5» kan en serie slutte på 5, men ikke gå videre til 6. 2 og 10 kan ikke være med i en serie.</small></span><input type="checkbox" data-r="series"></label>
+    <label class="sw"><span>Legg på nytt etter en 2-er<small>Den som legger en 2-er, får legge et nytt kort i samme tur</small></span><input type="checkbox" data-r="twoAgain"></label>
     <label class="sw"><span>Sjansekort<small>På din tur kan du snu øverste kort i kortstokken og legge det rett på bunken i stedet for å legge selv, også når du har kort som passer. Passer det ikke, tar du opp bunken. Gjelder så lenge det er kort igjen i kortstokken.</small></span><input type="checkbox" data-r="chance"></label>
     <label class="sw"><span>Sjansekort når kortstokken er tom<small>Når kortstokken er brukt opp, trekkes sjansekortet tilfeldig fra den utstikkede bunken</small></span><input type="checkbox" data-r="chanceBurned"></label>
-    <label class="sw"><span>Legg på nytt etter en 2-er<small>Den som legger en 2-er, får legge et nytt kort i samme tur</small></span><input type="checkbox" data-r="twoAgain"></label>
-    <label class="sw"><span>Bytt kort før start<small>Bytt kort mellom hånden og kortene med forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
+    <h3>Spillfunksjoner</h3>
     <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur</small></span><input type="checkbox" data-r="hide"></label>
     <div class="row"><button id="iStart" type="button">Start spillet</button><button id="iSetupClose" type="button" class="alt">Avbryt</button></div>
   </div>
@@ -251,8 +254,9 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <p>Alle får tre kort med baksiden opp og tre med forsiden opp på bordet, og tre kort på hånden. Før start kan du bytte kort mellom hånden og kortene med forsiden opp.</p>
     <p>Den med laveste kort begynner. Legg ett kort, eller flere like, som er like høyt eller høyere enn det øverste i bunken. Ess er høyest. Så lenge kortstokken varer, trekker du opp til tre kort på hånden.</p>
     <p><b>2</b> kan alltid legges, og etter en 2-er kan neste legge hva som helst. <b>10</b> kan alltid legges og brenner bunken. <b>Fire like</b> på rad brenner også bunken. Når bunken brennes, legger samme spiller igjen.</p>
-    <p><b>5</b> (hvis regelen er på): neste må legge 5 eller lavere, eller en 2-er eller 10-er.</p>
+    <p><b>Fritt opp til 5</b> (hvis regelen er på): etter en 5-er må neste legge 5 eller lavere, eller en 2-er eller 10-er.</p>
     <p><b>Sjansekort</b> (hvis regelen er på): så lenge det er kort igjen i kortstokken, kan du på din tur snu øverste kort i stokken i stedet for å legge selv, også når du har kort som passer. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken. Med innstillingen «Sjansekort når kortstokken er tom» kan du fortsette å trekke fra den utstikkede bunken.</p>
+    <p><b>Serie</b> (hvis regelen er på): har du kort i stigende rekkefølge, for eksempel 3, 4 og 5, kan du legge alle på én gang så lenge det første kortet passer. Trykk på kortene du vil legge, i hvilken som helst rekkefølge. Med «Fritt opp til 5» kan en serie slutte på 5, men ikke fortsette til 6.</p>
     <p><b>2-er:</b> nullstiller bunken, så alle kort kan legges på den. Med innstillingen «Legg på nytt etter en 2-er» får du legge et nytt kort i samme tur.</p>
     <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
     <p><b>Slik legger du:</b> trykk på et kort, trykk på flere like kort hvis du vil legge dem sammen, og trykk «Legg ut» eller på bunken. Trykker du to ganger på samme kort, legges det med en gang.</p>

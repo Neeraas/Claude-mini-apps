@@ -1,11 +1,13 @@
-# Kabal og Idiot
+# Neeraas' kortspill
+
+Kabal og Idiot
 
 Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, norsk tekst og virker uten nett etter første besøk.
 
 **Adresse:** https://neeraas.github.io/Claude-mini-apps/kabal/
 
 ## Funksjoner
-- **Spillmeny:** trykk på «Kabal» øverst for å bytte til **Idiot** (2–4 spillere, mennesker og maskiner på samme skjerm, hver på sin kant). Plass 1 er nederst, 2 øverst, 3 til venstre og 4 til høyre, og turen går med klokka. Hånden ligger midtstilt nederst som en vifte, med bordkortene i en mindre rad over (store i byttefasen og når de skal spilles). Maskinenes kort vises alltid rett vei for deg. Hjelp-knappen slår hint og aktivitet (hva hver spiller gjorde sist) av og på. Sjansekort kan trekkes når som helst på din tur så lenge kortstokken har kort (valgfritt også fra den utstikkede bunken). Valgfri regel: legg på nytt etter en 2-er. Når bunken stikkes ut (10-er eller fire like), løftes kortene og kastes på en rotete bunke til høyre.
+- **Spillmeny:** trykk på «Kabal» øverst for å bytte til **Idiot** (2–4 spillere, mennesker og maskiner på samme skjerm, hver på sin kant). Plass 1 er nederst, 2 øverst, 3 til venstre og 4 til høyre, og turen går med klokka. Hånden ligger midtstilt nederst som en vifte, med bordkortene i en mindre rad over (store i byttefasen og når de skal spilles). Maskinenes kort vises alltid rett vei for deg. Hjelp-knappen slår hint og aktivitet (hva hver spiller gjorde sist) av og på. Sjansekort kan trekkes når som helst på din tur så lenge kortstokken har kort (valgfritt også fra den utstikkede bunken). Valgfrie regler (i den rekkefølgen de kommer inn i spillet): Første runde: Bytt om kort, Fritt opp til 5, Serie (f.eks. 3-4-5 på én gang), Legg på nytt etter en 2-er, Sjansekort og Sjansekort når kortstokken er tom. Når bunken stikkes ut (10-er eller fire like), løftes kortene og kastes på en rotete bunke til høyre.
 - **Bare spill som kan vinnes:** hvert kabalspill sjekkes av en løser (`solver.js`) i bakgrunnen før det deles ut.
 - **Historikk:** hvert kabalspill har en ID (f.eks. `9151-A537`), kan startes på nytt og spilles igjen, med poengtavle per spill.
 - **Hva spiller du om?** Sju mål i kabal: Klassisk, På tid (−2 poeng hvert 10. sekund, stor tidsbonus), Vegas (−52 kr, +5 kr per kort, begrenset antall runder i bunken, valgfri samlet konto), Færrest trekk, Fargepar (kløver på ruter og hjerter på spar gir bonus), Åpen kabal (alle kort synlige) og Avslappet (uten poeng og klokke).
