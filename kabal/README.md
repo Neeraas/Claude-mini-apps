@@ -8,7 +8,7 @@ Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, nors
 - Klassisk modus og **Fargepar**, der kløver på ruter og hjerter på spar (begge veier) gir bonuspoeng, og par på rad gir mer.
 - Poeng, tid og antall trekk kan slås av og på.
 - Trykk for å flytte eller velg-og-legg, automatisk opplegging av sikre kort og «Legg opp alle».
-- Seks illustrerte baksider pluss en enkel, illustrerte eller enkle kortforsider, J/Q/K eller Kn/D/K.
+- Seks illustrerte baksider pluss en enkel, kortforsider med symboler, store tall eller enkel stil, J/Q/K eller Kn/D/K.
 - Venstrehendt oppsett, animasjoner og lyd kan slås av og på.
 - Statistikk per modus. Fungerer i stående og liggende format på alle iPhone- og iPad-størrelser.
 
@@ -20,4 +20,4 @@ Kortkunsten er laget med Nano Banana Pro i Higgsfield. Hver farge er en «famili
 3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v4`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v5`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
