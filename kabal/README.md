@@ -1,10 +1,13 @@
-# Kabal
+# Kabal og Idiot
 
 Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, norsk tekst og virker uten nett etter første besøk.
 
 **Adresse:** https://neeraas.github.io/Claude-mini-apps/kabal/
 
 ## Funksjoner
+- **Spillmeny:** trykk på «Kabal» øverst for å bytte til **Idiot** (2–4 spillere, mennesker og maskiner på samme skjerm, hver på sin kant).
+- **Bare spill som kan vinnes:** hvert kabalspill sjekkes av en løser (`solver.js`) i bakgrunnen før det deles ut.
+- **Historikk:** hvert kabalspill har en ID (f.eks. `9151-A537`), kan startes på nytt og spilles igjen, med poengtavle per spill.
 - Klassisk modus og **Fargepar**, der kløver på ruter og hjerter på spar (begge veier) gir bonuspoeng, og par på rad gir mer.
 - Poeng, tid og antall trekk kan slås av og på.
 - Trykk for å flytte eller velg-og-legg, automatisk opplegging av sikre kort og «Legg opp alle».
@@ -20,4 +23,7 @@ Kortkunsten er laget med Nano Banana Pro i Higgsfield. Hver farge er en «famili
 3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v7`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v8`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+
+## Statistikk
+`node tools/stats.js <antall> <1|3> <nodegrense> [frø]` kjører løseren og tre simulerte spillere på samme utdelinger.

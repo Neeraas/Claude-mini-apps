@@ -31,9 +31,11 @@ button:active:not(:disabled){transform:scale(.96)}
 <body>
 
 <style>
-#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);padding:calc(env(safe-area-inset-top) + min(env(safe-area-inset-top),14px)) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 12px 4px;max-width:1240px;width:100%;margin:0 auto}
 #top h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:0 6px 0 0}
+.gbtn{font:inherit;background:none;color:inherit;display:flex;align-items:center;gap:2px;padding:0 6px 0 0;min-height:44px;border-radius:10px}
+.gbtn svg{width:.8em;height:.8em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .chip{font-size:15px;line-height:1;padding:7px 10px;border-radius:99px;background:rgba(0,0,0,.22);white-space:nowrap;font-variant-numeric:tabular-nums}
 .chip b{font-weight:700}
 .chip[hidden]{display:none}
@@ -42,8 +44,9 @@ button:active:not(:disabled){transform:scale(.96)}
 </style>
 <div id="app">
 <header id="top">
-  <h1>Kabal</h1>
+  <h1><button id="gameBtn" class="gbtn" type="button" aria-label="Bytt spill">Kabal<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></h1>
   <span class="chip" id="modeTag" hidden>Fargepar &#9827;&#xFE0E;&#9830;&#xFE0E; &#9829;&#xFE0E;&#9824;&#xFE0E;</span>
+  <span class="chip" id="cSolv" hidden>Kan vinnes</span>
   <span class="chip" id="cScore">Poeng <b id="vScore">0</b></span>
   <span class="chip" id="cTime">Tid <b id="vTime">0:00</b></span>
   <span class="chip" id="cMoves">Trekk <b id="vMoves">0</b></span>
@@ -100,7 +103,8 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 <div id="stage"><div id="board" aria-label="Kortbordet"></div></div>
 
 <style>
-#bar{display:flex;justify-content:center;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(0,0,0,.24)}
+#bar{position:relative;display:flex;justify-content:center;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(0,0,0,.24)}
+#bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:300px;background:inherit;pointer-events:none}
 #bar button{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;font-size:14px;background:transparent}
 #bar button.gold{color:var(--gold)}
 #bar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -132,6 +136,117 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 <button id="auto" type="button" hidden>Legg opp alle kortene</button>
 <div id="msg" role="status" aria-live="polite"></div>
 <canvas id="fx" hidden></canvas>
+<div class="modal" id="finding" hidden><div class="box" style="text-align:center;max-width:380px"><div class="spin"></div><p style="margin:12px 0 0">Finner et spill som kan vinnes …</p></div></div>
+<style>.spin{width:44px;height:44px;margin:4px auto;border-radius:50%;border:5px solid #e3dccb;border-top-color:#1d6b39;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
+<script src="solver.js"></script>
+<style>
+#idiot{position:fixed;inset:0;display:none;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body[data-game=idiot] #idiot{display:block}
+body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
+#iStage{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#iStage.nt .ic{transition:none!important}
+.ic{transition:left .42s cubic-bezier(.2,.8,.25,1),top .42s cubic-bezier(.2,.8,.25,1),transform .42s cubic-bezier(.2,.8,.25,1),opacity .4s,box-shadow .15s,filter .2s!important}
+.ic.slow{transition:left .64s cubic-bezier(.3,.7,.3,1),top .64s cubic-bezier(.3,.7,.3,1),opacity .4s!important}
+.ic.can{box-shadow:0 0 0 3px rgba(255,205,60,.95),0 3px 8px rgba(0,0,0,.35)}
+.ic.dim{filter:brightness(.62) saturate(.6)}
+.ic.selc{box-shadow:0 0 0 4px #6fd3ff,0 10px 18px rgba(0,0,0,.45)}
+.ic.nope{animation:nope .35s}
+.seatbg{position:absolute;border-radius:26px;background:rgba(0,0,0,.12);transition:background .3s,box-shadow .3s;pointer-events:none}
+.seatbg.on{background:rgba(255,205,60,.13);box-shadow:inset 0 0 0 3px rgba(255,205,60,.75),0 0 30px rgba(255,205,60,.25)}
+.seat{position:absolute;display:flex;align-items:center;gap:8px;white-space:nowrap;z-index:300;transform-origin:center}
+.seat .nm{font-weight:700;font-size:17px;padding:7px 14px;border-radius:99px;background:rgba(0,0,0,.32)}
+.seat.cpu .nm{font-size:14px;padding:4px 10px}
+.seat.on .nm{background:var(--gold);color:#3b2b00;animation:turn 1.6s ease-in-out infinite}
+@keyframes turn{50%{box-shadow:0 0 0 6px rgba(255,205,60,.3),0 0 24px rgba(255,205,60,.7)}}
+.seat .ct{font-size:14px;opacity:.85}
+.seat button{min-height:46px;padding:0 16px;font-size:16px;background:#fffdf6;color:#15171c;border-radius:12px}
+.seat button.go{background:var(--gold);color:#3b2b00}
+#iPileHit{position:absolute;border-radius:14px;z-index:150;border:2px dashed transparent;transition:border-color .2s,background .2s}
+#iPileHit[data-empty="1"]{border-color:rgba(255,255,255,.28)}
+#iPileHit.ready{border-color:var(--gold);background:rgba(255,205,60,.12);z-index:600;animation:turn 1.4s infinite;cursor:pointer}
+#iMsg{position:absolute;z-index:550;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;pointer-events:none;max-width:min(80vw,520px);transition:transform .4s}
+#iMsg .l1{font-size:15px;background:rgba(0,0,0,.38);padding:4px 12px;border-radius:99px}
+#iMsg .l1:empty{display:none}
+#iMsg .l2{font-size:19px;font-weight:700;color:var(--gold);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#iDeckN{position:absolute;z-index:500;min-width:28px;height:28px;border-radius:14px;background:#15171c;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;padding:0 6px;pointer-events:none}
+#iBurnN{position:absolute;z-index:500;font-size:13px;opacity:.75;white-space:nowrap;pointer-events:none}
+#iBurn{position:absolute;z-index:700;width:10px;height:10px;margin:-5px;border-radius:50%;pointer-events:none;opacity:0}
+#iBurn.on{animation:burn .8s ease-out}
+@keyframes burn{0%{opacity:1;box-shadow:0 0 0 0 rgba(255,140,40,.9)}100%{opacity:0;box-shadow:0 0 0 120px rgba(255,140,40,0)}}
+.iround{position:absolute;z-index:800;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-items:center}
+.iround svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+.prow input[type=text]{font:inherit;font-size:17px;min-height:50px;padding:0 12px;border:2px solid #ddd5c4;border-radius:12px;background:#fff;color:#15171c;-webkit-user-select:text;user-select:text}
+.seg.sm label{min-width:0}.seg.sm span{min-height:50px;padding:0 10px;font-size:15px}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+.gtile{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;text-align:left;background:#f3eee2;color:#15171c;border-radius:18px;padding:14px;min-height:110px}
+.gtile img{grid-row:span 2;width:64px;height:89px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.gtile b{font-size:22px}.gtile small{font-size:15px;font-weight:400;color:#5b5546;line-height:1.35}
+#iEndList{font-size:20px;padding-left:0;list-style:none}#iEndList li{padding:6px 0;border-bottom:1px solid #efe9db}#iEndList b{display:inline-block;min-width:64px}
+</style>
+<div id="idiot">
+  <div id="iStage"><div id="iPileHit"></div><div id="iMsg"></div><div id="iDeckN"></div><div id="iBurnN"></div><div id="iBurn"></div></div>
+  <button id="iMenuBtn" class="iround" type="button" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+<div class="modal" id="games" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="gT">
+    <h2 id="gT">Velg spill</h2>
+    <div class="gtiles">
+      <button type="button" class="gtile" data-g="kabal"><img src="img/k-1.webp" alt=""><b>Kabal</b><small>7-kabal for én spiller</small></button>
+      <button type="button" class="gtile" data-g="idiot"><img src="img/j-3.webp" alt=""><b>Idiot</b><small>2–4 spillere, mennesker og maskiner</small></button>
+    </div>
+    <div class="row"><button id="gClose" type="button" class="alt">Lukk</button></div>
+  </div>
+</div>
+<div class="modal" id="iSetup" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="isT">
+    <h2 id="isT">Idiot</h2>
+    <h3>Antall spillere</h3>
+    <div class="seg"><label><input type="radio" name="in" value="2"><span>2</span></label><label><input type="radio" name="in" value="3"><span>3</span></label><label><input type="radio" name="in" value="4"><span>4</span></label></div>
+    <h3>Spillere</h3>
+    <div id="iPl"></div>
+    <p class="note" id="iSetNote"></p>
+    <h3>Regler</h3>
+    <label class="sw"><span>5 betyr at neste må legge 5 eller lavere</span><input type="checkbox" data-r="five"></label>
+    <label class="sw"><span>Sjansekort<small>Kan du ikke legge, kan du snu øverste kort i kortstokken og prøve det</small></span><input type="checkbox" data-r="chance"></label>
+    <label class="sw"><span>Bytt kort før start<small>Bytt kort mellom hånden og kortene med forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
+    <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur</small></span><input type="checkbox" data-r="hide"></label>
+    <div class="row"><button id="iStart" type="button">Start spillet</button><button id="iSetupClose" type="button" class="alt">Avbryt</button></div>
+  </div>
+</div>
+<div class="modal" id="iMenu" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="imT">
+    <h2 id="imT">Meny</h2>
+    <div class="stackb"><button id="iNew" type="button">Ny runde</button><button id="iSetBtn" type="button" class="alt">Spillere og regler</button><button id="iRulesBtn" type="button" class="alt">Slik spiller du</button><button id="iGames" type="button" class="alt">Bytt spill</button></div>
+    <div class="row"><button id="iMenuClose" type="button" class="alt">Lukk</button></div>
+  </div>
+</div>
+<div class="modal" id="iAsk" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iaT"><h2 id="iaT">Starte en ny runde?</h2><p>Runden dere holder på med blir avsluttet.</p>
+  <div class="row"><button id="iAskYes" type="button">Ja, ny runde</button><button id="iAskNo" type="button" class="alt">Nei, fortsett</button></div></div>
+</div>
+<div class="modal" id="iRules" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="irT">
+    <h2 id="irT">Slik spiller du Idiot</h2>
+    <p>Målet er å bli kvitt alle kortene sine. Den som sitter igjen med kort til slutt, er Idiot.</p>
+    <p>Alle får tre kort med baksiden opp og tre med forsiden opp på bordet, og tre kort på hånden. Før start kan du bytte kort mellom hånden og kortene med forsiden opp.</p>
+    <p>Den med laveste kort begynner. Legg ett kort, eller flere like, som er like høyt eller høyere enn det øverste i bunken. Ess er høyest. Så lenge kortstokken varer, trekker du opp til tre kort på hånden.</p>
+    <p><b>2</b> kan alltid legges, og etter en 2-er kan neste legge hva som helst. <b>10</b> kan alltid legges og brenner bunken. <b>Fire like</b> på rad brenner også bunken. Når bunken brennes, legger samme spiller igjen.</p>
+    <p><b>5</b> (hvis regelen er på): neste må legge 5 eller lavere, eller en 2-er eller 10-er.</p>
+    <p>Kan du ikke legge, kan du prøve sjansekort fra kortstokken. Passer det ikke, tar du opp hele bunken.</p>
+    <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
+    <p><b>Slik legger du:</b> trykk på et kort, trykk på flere like kort hvis du vil legge dem sammen, og trykk «Legg ut» eller på bunken. Trykker du to ganger på samme kort, legges det med en gang.</p>
+    <div class="row"><button id="iRulesClose" type="button">Lukk</button></div>
+  </div>
+</div>
+<div class="modal" id="iEnd" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iEndT">
+    <h2 id="iEndT"></h2>
+    <ol id="iEndList"></ol>
+    <div class="row"><button id="iAgain" type="button">Spill igjen</button><button id="iChange" type="button" class="alt">Endre spillere</button></div>
+  </div>
+</div>
+
 
 <style>
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:6000;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));animation:fade .2s}
@@ -170,6 +285,13 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 .stats{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
 .stats th,.stats td{padding:7px 4px;border-bottom:1px solid #efe9db;text-align:right}
 .stats th:first-child,.stats td:first-child{text-align:left;font-weight:400}
+.stackb{display:grid;gap:10px;margin-top:8px}.stackb button{min-height:58px;font-size:19px}
+.hrow{border:2px solid #e6dfcf;border-radius:14px;padding:12px 14px;margin:10px 0}
+.hrow.cur{border-color:#1d6b39;background:#f3f8f2}
+.hhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.hhead b{font-size:20px;letter-spacing:.02em;font-variant-numeric:tabular-nums}.hhead span{font-size:15px;color:#5b5546}
+.hmeta{font-size:15px;margin:2px 0 4px}.hrow button{margin-top:8px;width:100%}
+.sb td,.sb th{font-size:15px}.sb small{color:#6a6455}.sb tr.me td{background:#fff1b8;font-weight:700}
+#winBoard{text-align:left;margin-top:6px}
 #pending{background:#fff4cf;border-radius:12px;padding:12px;margin-top:12px}
 #pending[hidden]{display:none}
 details{margin-top:8px}
@@ -188,6 +310,23 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <h2 id="askT">Starte et nytt spill?</h2>
     <p>Spillet du holder på med blir avsluttet.</p>
     <div class="row"><button id="askYes" type="button">Ja, nytt spill</button><button id="askNo" type="button" class="alt">Nei, fortsett</button></div>
+  </div>
+</div>
+<div class="modal" id="newm" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="newT">
+    <h2 id="newT">Nytt spill</h2>
+    <p class="note" id="newWarn">Spillet du holder på med blir avsluttet.</p>
+    <div class="stackb"><button id="nNew" type="button">Nytt spill</button><button id="nRestart" type="button" class="alt">Start dette spillet på nytt</button><button id="nHist" type="button" class="alt">Tidligere spill og poengtavler</button></div>
+    <p class="note" id="newId" style="margin-top:14px"></p>
+    <div class="row"><button id="nClose" type="button" class="alt">Avbryt</button></div>
+  </div>
+</div>
+<div class="modal" id="hist" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="histT">
+    <h2 id="histT">Tidligere spill</h2>
+    <p class="note">Hvert spill har sin egen ID. Spiller du det igjen, får du nøyaktig samme kort.</p>
+    <div id="histList"></div>
+    <div class="row"><button id="hClose" type="button" class="alt">Lukk</button></div>
   </div>
 </div>
 <div class="modal" id="reset" hidden>
@@ -240,7 +379,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <p id="winTxt"></p>
     <div class="big3" id="winNums"></div>
     <p id="recs"></p>
-    <div class="row"><button id="winNew" type="button">Nytt spill</button><button id="winClose" type="button" class="alt">Se på kortene</button></div>
+    <div id="winBoard"></div>
+    <div class="row"><button id="winNew" type="button">Nytt spill</button><button id="winReplay" type="button" class="alt">Spill samme spill igjen</button><button id="winClose" type="button" class="alt">Se på kortene</button></div>
   </div>
 </div>
 
@@ -267,7 +407,7 @@ const suit=id=>Math.floor(id/13),rank=id=>id%13+1,red=id=>{const s=suit(id);retu
 const $=i=>document.getElementById(i),top=a=>a[a.length-1];
 const board=$('board'),stage=$('stage'),KEY='kabal-v2';
 const sideMQ=matchMedia('(orientation:landscape) and (max-height:560px)');
-const DEF={mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'art',letters:'en',back:0,left:false,anim:true,sound:true};
+const DEF={solvable:true,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'art',letters:'en',back:0,left:false,anim:true,sound:true};
 const blankStat=()=>({played:0,won:0,best:0,fast:0,streak:0,bestStreak:0});
 let S=null,hist=[],set={...DEF},stats={classic:blankStat(),pair:blankStat()},L={},drag=null,sel=null,busy=false,casc=null,autoT=0;
 const anim=()=>set.anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -316,9 +456,10 @@ const canMove=(ids,to)=>to.p==='f'?ids.length===1&&canF(ids[0],to.i):to.p==='t'&
 const isPair=(id,k)=>S.t[k].length&&PART[suit(top(S.t[k]))]===suit(id);
 
 function shuffle(){const d=[...Array(52).keys()],r=new Uint32Array(52);crypto.getRandomValues(r);for(let i=51;i>0;i--){const j=r[i]%(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
-function deal(){
-  const d=shuffle();
-  S={stock:[],waste:[],f:[[],[],[],[]],t:[[],[],[],[],[],[],[]],up:Array(52).fill(false),moves:0,draw:set.draw,mode:set.mode,score:0,time:0,streak:0,won:false,counted:false,bonus:0};
+function deal(seed,draw){
+  if(seed==null)seed=window.KabalSolver.cryptoSeed();
+  const d=window.KabalSolver.seedDeck(seed);
+  S={stock:[],waste:[],f:[[],[],[],[]],t:[[],[],[],[],[],[],[]],up:Array(52).fill(false),moves:0,draw:draw||set.draw,mode:set.mode,seed:seed>>>0,score:0,time:0,streak:0,won:false,counted:false,bonus:0,solv:false};
   let k=0;
   for(let i=0;i<7;i++)for(let j=0;j<=i;j++){const id=d[k++];S.t[i].push(id);if(j===i)S.up[id]=true}
   S.stock=d.slice(k);hist=[];
@@ -356,14 +497,14 @@ function drawStock(){
     snd('flip');bump();return;
   }
   snap();
-  const n=Math.min(S.draw,S.stock.length);
-  for(let i=0;i<n;i++){const id=S.stock.pop();S.up[id]=true;S.waste.push(id)}
-  snd('flip');bump();schedAuto();
+  const n=Math.min(S.draw,S.stock.length),air=[];
+  for(let i=0;i<n;i++){const id=S.stock.pop();S.up[id]=true;S.waste.push(id);if(anim()){const e=els[id];e._air=1;e.style.transitionDuration='.55s';e.style.transitionDelay=i*110+'ms';air.push([e,i*110])}}
+  snd('flip');bump();air.forEach(([e,d])=>airFlip(e,d));schedAuto();
   if(!S.stock.length&&S.waste.length)toast('Bunken er tom. Trykk på pilen for å snu den.');
 }
 function bump(){
   S.moves++;
-  if(!S.counted){S.counted=true;st().played++}
+  if(!S.counted){S.counted=true;st().played++;touchGame()}
   render();
   if(!S.won&&S.f.every(a=>a.length===13))win();
   save();
@@ -426,11 +567,11 @@ const canAuto=()=>set.autoFinish&&!S.won&&!S.stock.length&&!S.waste.length&&S.t.
 /* ---------- layout ---------- */
 function geo(){
   const W=stage.clientWidth,H=stage.clientHeight,side=sideMQ.matches;
-  const g=Math.round(Math.max(4,Math.min(18,Math.min(W,H*1.4)*.013)));
+  const g=W<500?4:Math.round(Math.max(4,Math.min(18,Math.min(W,H*1.4)*.013)));
   let cw=side?Math.min((W-11*g)/10,(H-3*g)/2.9,170):Math.min((W-8*g)/7,(H-4*g)/5.2,170);
   cw=Math.max(30,Math.floor(cw));
   const ch=Math.round(cw*1.4),cols=side?10:7,ox=Math.max(0,(W-(cols*cw+(cols+1)*g))/2),X=i=>Math.round(ox+g+i*(cw+g));
-  const fi=Math.round(cw*(cw<64?.36:cw<100?.31:.27));
+  const fi=Math.round(cw*(cw<64?.4:cw<100?.31:.27));
   const l=set.left;
   const o={W,H,g,cw,ch,side,fi,r:Math.round(cw*.09),minUp:Math.round(fi*1.12+cw*.07)};
   if(side){
@@ -457,7 +598,8 @@ function pos(id,x,y,z,up){
   e._z=z;
   if(e._up!==up){
     const was=e._up;e._up=up;
-    if(was===false&&up&&!quiet&&anim()){
+    if(e._air){}
+    else if(was===false&&up&&!quiet&&anim()){
       const dl=(parseFloat(e.style.transitionDelay)||0)+120;
       setTimeout(()=>{if(!e._up)return;e.classList.add('flip');setTimeout(()=>{if(e._up)e.classList.remove('down')},140);setTimeout(()=>e.classList.remove('flip'),300)},dl);
     }else e.classList.toggle('down',!up);
@@ -467,7 +609,7 @@ const place=(el,x,y,h)=>{el.style.left=Math.round(x)+'px';el.style.top=Math.roun
 function render(){
   L=geo();
   const{g,cw,ch,ty,W,H}=L;
-  board.style.setProperty('--cw',cw+'px');board.style.setProperty('--ch',ch+'px');board.style.setProperty('--fi',L.fi+'px');board.style.setProperty('--r',L.r+'px');board.style.setProperty('--band',Math.round(Math.max(ch*.3,L.minUp*1.2))+'px');
+  board.style.setProperty('--cw',cw+'px');board.style.setProperty('--ch',ch+'px');board.style.setProperty('--fi',L.fi+'px');board.style.setProperty('--r',L.r+'px');
   place(slots.s,...L.stock);
   for(let k=0;k<4;k++){place(slots['f'+k],...L.found(k));slots['f'+k].style.zIndex=k}
   for(let k=0;k<7;k++)place(slots['t'+k],L.tx(k),ty);
@@ -478,9 +620,11 @@ function render(){
   S.f.forEach((a,k)=>a.forEach((id,i)=>pos(id,...L.found(k),200+k*20+i,true)));
   els.forEach(e=>e.classList.remove('lit'));
   const avail=H-ty-g;let maxY=ty+ch;
+  const dD0=Math.max(ch*.1,cw*.1),dUall=Math.round(Math.min(ch*.5,Math.max(L.minUp*1.2,ch*.3,(avail-ch-6*dD0*1.3)/12)));
+  board.style.setProperty('--band',dUall+'px');L.band=dUall;
   S.t.forEach((a,k)=>{
     const nD=a.filter(id=>!S.up[id]).length,nU=a.length-nD;
-    let dD=Math.max(ch*.1,cw*.1),dU=Math.max(ch*.3,L.minUp*1.2);
+    let dD=dD0*1.3,dU=dUall;
     const need=()=>ch+nD*dD+Math.max(0,nU-1)*dU;
     if(need()>avail&&nU>1)dU=Math.max(L.minUp,(avail-ch-nD*dD)/(nU-1));
     if(need()>avail&&nD)dD=Math.max(ch*.05,(avail-ch-Math.max(0,nU-1)*dU)/nD);
@@ -490,7 +634,7 @@ function render(){
   board.style.height=Math.max(H,maxY+g)+'px';
   $('vScore').textContent=S.score;$('vMoves').textContent=S.moves;$('vTime').textContent=fmt(S.time);
   $('cScore').hidden=!set.showScore;$('cTime').hidden=!set.showTime;$('cMoves').hidden=!set.showMoves;
-  $('modeTag').hidden=S.mode!=='pair';
+  $('modeTag').hidden=S.mode!=='pair';$('cSolv').hidden=!S.solv;
   $('bUndo').disabled=!hist.length||busy;
   $('auto').hidden=!canAuto()||busy;
   document.body.classList.toggle('noanim',!anim());
@@ -628,15 +772,106 @@ function autoFinish(){
 function newGame(){
   hide('win');hide('ask');stopCasc();clearSel();clearTimeout(autoT);
   if(S&&S.counted&&!S.won)st().streak=0;
-  deal();
+  if(!set.solvable){startDeal(null);return}
+  if(nextDeal&&nextDeal.draw===set.draw){const d=nextDeal.seed;nextDeal=null;startDeal(d,true);prefetch();return}
+  $('finding').hidden=false;busy=true;
+  const done=()=>{if(!busy)return;busy=false;$('finding').hidden=true;clearTimeout(waitT);
+    if(nextDeal&&nextDeal.draw===set.draw){const d=nextDeal.seed;nextDeal=null;startDeal(d,true)}
+    else{startDeal(null);toast('Fant ikke et sjekket spill i tide, så dette spillet er tilfeldig.')}
+    prefetch()};
+  waiting=done;const waitT=setTimeout(()=>{waiting=null;done()},15000);
+  prefetch();
+}
+function startDeal(seed,solv,draw){
+  if(S&&S.counted&&!S.won)recordAttempt(false);
+  hide('newm');hide('hist');hide('win');stopCasc();clearSel();clearTimeout(autoT);
+  deal(seed,draw);S.solv=!!solv;
   L=geo();
   board.classList.add('nt');
   els.forEach(e=>{e.style.left=L.stock[0]+'px';e.style.top=L.stock[1]+'px';e._x=L.stock[0];e._y=L.stock[1];e._up=false;e.classList.add('down')});
   void board.offsetWidth;board.classList.remove('nt');
-  if(anim()){let k=0;for(let r=0;r<7;r++)for(let c=r;c<7;c++){els[S.t[c][r]].style.transitionDelay=(k++)*32+'ms'}}
+  const tops=[];
+  if(anim()){let k=0;for(let r=0;r<7;r++)for(let c=r;c<7;c++){const e=els[S.t[c][r]];e.style.transitionDelay=(k++)*32+'ms';if(r===c){e._air=1;e.style.transitionDuration='.55s';tops.push([e,(k-1)*32])}}}
   render();save();
-  setTimeout(()=>els.forEach(e=>e.style.transitionDelay=''),1500);
+  tops.forEach(([e,d])=>airFlip(e,d));
+  setTimeout(()=>els.forEach(e=>{if(!e._air)e.style.transitionDelay=''}),1500);
   if(anim()&&set.sound)setTimeout(()=>snd('flip'),300);
+}
+/* ---------- card lifted, flipped in the air, landed ---------- */
+function airFlip(e,delay){
+  if(!anim()){e._air=0;e.classList.toggle('down',!e._up);e.style.transitionDuration='';e.style.transitionDelay='';return}
+  setTimeout(()=>{
+    e.style.zIndex=4000;
+    const a=e.animate([
+      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)',filter:'drop-shadow(0 0 0 rgba(0,0,0,0))'},
+      {transform:'perspective(700px) translateY(-38%) scale(1.24) rotateY(90deg)',filter:'drop-shadow(0 16px 12px rgba(0,0,0,.35))',offset:.45},
+      {transform:'perspective(700px) translateY(-14%) scale(1.1) rotateY(0deg)',filter:'drop-shadow(0 10px 8px rgba(0,0,0,.3))',offset:.75},
+      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)',filter:'drop-shadow(0 0 0 rgba(0,0,0,0))'}],{duration:620,easing:'ease-in-out'});
+    setTimeout(()=>e.classList.toggle('down',!e._up),280);
+    const end=()=>{e._air=0;e.style.transitionDuration='';e.style.transitionDelay='';e.style.zIndex=e._z;e.classList.toggle('down',!e._up)};
+    a.onfinish=end;a.oncancel=end;
+  },delay);
+}
+/* ---------- history: every deal has an ID ---------- */
+const HKEY='kabal-hist';let H={g:{},o:[]};
+try{const h=JSON.parse(localStorage.getItem(HKEY));if(h&&h.g)H=h}catch(_){}
+const saveH=()=>{try{localStorage.setItem(HKEY,JSON.stringify(H))}catch(_){}};
+const gkey=(seed,draw)=>seed+'-'+draw;
+const gid=seed=>{const h=(seed>>>0).toString(16).toUpperCase().padStart(8,'0');return h.slice(0,4)+'-'+h.slice(4)};
+function touchGame(){
+  if(S.legacy)return;
+  const k=gkey(S.seed,S.draw);
+  if(!H.g[k])H.g[k]={seed:S.seed,draw:S.draw,solv:!!S.solv,a:[]};
+  H.g[k].last=Date.now();H.o=[k,...H.o.filter(x=>x!==k)].slice(0,60);
+  for(const x in H.g)if(!H.o.includes(x))delete H.g[x];
+  saveH();
+}
+function recordAttempt(won){
+  if(!S||!S.counted||S.rec)return;S.rec=true;
+  const g=H.g[gkey(S.seed,S.draw)];if(!g)return;
+  g.a.push({d:Date.now(),score:won?S.score+S.bonus:S.score,time:Math.floor(S.time),moves:S.moves,won,mode:S.mode});
+  g.a=g.a.slice(-25);g.last=Date.now();saveH();
+}
+const when=t=>new Date(t).toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function board3(g,hl){
+  const a=g.a.map((x,i)=>({...x,i})).sort((x,y)=>(y.won-x.won)||(y.score-x.score)||(x.time-y.time));
+  if(!a.length)return '<p class="note">Ingen forsøk registrert ennå.</p>';
+  return '<table class="stats sb"><thead><tr><th>#</th><th>Poeng</th><th>Tid</th><th>Trekk</th><th>Når</th></tr></thead><tbody>'+a.slice(0,8).map((x,r)=>'<tr'+(x.i===hl?' class="me"':'')+'><td>'+(r+1)+'</td><td>'+x.score+(x.won?'':' <small>(ikke ferdig)</small>')+'</td><td>'+fmt(x.time)+'</td><td>'+x.moves+'</td><td>'+when(x.d)+'</td></tr>').join('')+'</tbody></table>';
+}
+function showHist(){
+  const rows=H.o.map(k=>{const g=H.g[k];if(!g)return'';
+    const won=g.a.filter(x=>x.won),best=won.length?Math.max(...won.map(x=>x.score)):null,cur=S&&gkey(S.seed,S.draw)===k;
+    return '<div class="hrow'+(cur?' cur':'')+'"><div class="hhead"><b>'+gid(g.seed)+'</b><span>'+(g.draw===3?'3 kort':'1 kort')+' · '+when(g.last)+'</span></div>'+
+      '<div class="hmeta">'+(won.length?'Vunnet '+won.length+' av '+g.a.length+' · beste '+best+' poeng':g.a.length?'Ikke vunnet ennå · '+g.a.length+' forsøk':(cur?'Pågår nå':'Ikke fullført'))+(cur?' · <b>dette spillet</b>':'')+'</div>'+
+      '<details><summary>Poengtavle</summary>'+board3(g,-1)+'</details><button type="button" data-k="'+k+'">Spill dette spillet igjen</button></div>'}).join('');
+  $('histList').innerHTML=rows||'<p>Ingen spill ennå. Spill et spill, så dukker det opp her.</p>';
+  hide('newm');show('hist');
+}
+$('histList').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const g=H.g[b.dataset.k];if(!g)return;if(S&&S.counted&&!S.won)st().streak=0;startDeal(g.seed,g.solv,g.draw);prefetch()});
+/* ---------- solvable deals ---------- */
+let nextDeal=null,wk=null,waiting=null,syncRun=0;
+function gotDeal(d,draw){if(d!=null)nextDeal={draw,seed:d};if(waiting){const w=waiting;waiting=null;w()}else if(nextDeal&&nextDeal.draw!==set.draw){nextDeal=null;prefetch()}}
+function prefetch(){
+  if(!set.solvable||wk||syncRun)return;
+  if(nextDeal&&nextDeal.draw===set.draw){if(waiting)gotDeal(null);return}
+  const draw=set.draw;
+  try{
+    wk=new Worker('solver.js');
+    wk.onmessage=e=>{wk.terminate();wk=null;gotDeal(e.data.seed,e.data.draw)};
+    wk.onerror=e=>{try{wk.terminate()}catch(_){}wk=null;if(e&&e.preventDefault)e.preventDefault();syncSearch(draw)};
+    wk.postMessage({draw,limit:60000,max:80});
+  }catch(_){wk=null;syncSearch(draw)}
+}
+function syncSearch(draw){
+  const K=window.KabalSolver;if(!K){gotDeal(null);return}
+  syncRun=1;let n=0;
+  const tick=()=>{
+    const sd=K.cryptoSeed(),r=K.solve(K.seedDeck(sd),draw,25000);n++;
+    if(r.ok){syncRun=0;gotDeal(sd,draw);return}
+    if(n>=80){syncRun=0;gotDeal(null);return}
+    setTimeout(tick,0);
+  };
+  setTimeout(tick,0);
 }
 const show=i=>{$(i).hidden=false;const b=$(i).querySelector('button');b&&b.focus({preventScroll:true})};
 const hide=i=>{$(i).hidden=true};
@@ -649,7 +884,7 @@ function win(){
   s.won++;s.played=Math.max(s.played,s.won);s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);
   if(total>s.best){if(s.best)recs.push('Ny poengrekord!');s.best=total}
   if(!s.fast||S.time<s.fast){if(s.fast)recs.push('Raskeste seier!');s.fast=Math.floor(S.time)}
-  S.recs=recs;save();
+  S.recs=recs;recordAttempt(true);save();
   snd('win');
   setTimeout(()=>cascade(),anim()?450:0);
   setTimeout(showWin,anim()?4200:300);
@@ -660,6 +895,8 @@ function showWin(){
   const n=[['Poeng',S.score+S.bonus],['Tid',fmt(S.time)],['Tidsbonus','+'+S.bonus]];
   $('winNums').innerHTML=n.map(x=>'<div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('');
   $('recs').textContent=[...(S.recs||[]),'Du har vunnet '+st().won+' av '+st().played+' spill.'].join(' ');
+  const g=H.g[gkey(S.seed,S.draw)];
+  $('winBoard').innerHTML=g?'<p class="note" style="margin:6px 0">Poengtavle for spill '+gid(S.seed)+'</p>'+board3(g,g.a.length-1):'';
   show('win');
 }
 function cardCanvas(id){
@@ -668,7 +905,7 @@ function cardCanvas(id){
   const r=L.r;x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath();
   const col=red(id)?'#c41e2a':'#15171c',rr=rank(id),s=suit(id),im=imgs[rr+'-'+s],pic=set.style!=='simple'&&ART[rr]&&im&&im.complete&&im.naturalWidth;
   x.save();x.clip();x.fillStyle=pic?TINT[s]:'#fffdf6';x.fillRect(0,0,w,h);
-  const band=Math.round(Math.max(h*.3,L.minUp*1.2))+2;
+  const band=(L.band||Math.round(h*.3))+2;
   if(pic){const ah=h-band,sc=Math.max(w/im.naturalWidth,ah/im.naturalHeight),sw=w/sc,sh=ah/sc;x.drawImage(im,(im.naturalWidth-sw)/2,rr===1?(im.naturalHeight-sh)/2:(im.naturalHeight-sh)*.18,sw,sh,0,band,w,ah)}
   x.restore();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.stroke();
   const suitAt=(cx,cy,sz)=>{x.save();x.translate(cx-sz/2,cy-sz/2);x.scale(sz/100,sz/100);x.fillStyle=col;P2D[s].forEach(p=>x.fill(p));x.restore()};
@@ -714,7 +951,7 @@ function stopCasc(){if(casc)casc.stop=true;casc=null;const cv=$('fx');cv.hidden=
 /* ---------- settings ---------- */
 const SW={
   swShow:[['showScore','Vis poeng'],['showTime','Vis tid'],['showMoves','Vis antall trekk']],
-  swHelp:[['tap','Trykk for å flytte kort','Av: trykk først på kortet, og så der det skal'],['autoPlay','Legg opp sikre kort automatisk','Ess, toere og kort som ikke trengs mer på bordet'],['autoFinish','Tilby «Legg opp alle» til slutt']],
+  swHelp:[['solvable','Bare spill som kan vinnes','Hvert spill er sjekket på forhånd. Det finnes alltid en vei til seier, men den kan kreve at du angrer og prøver noe annet.'],['tap','Trykk for å flytte kort','Av: trykk først på kortet, og så der det skal'],['autoPlay','Legg opp sikre kort automatisk','Ess, toere og kort som ikke trengs mer på bordet'],['autoFinish','Tilby «Legg opp alle» til slutt']],
   swLook:[['left','Venstrehendt oppsett','Bunken på høyre side'],['anim','Animasjoner'],['sound','Lyd']]
 };
 for(const box in SW)$(box).innerHTML=SW[box].map(([k,t,s])=>'<label class="sw"><span>'+t+(s?'<small>'+s+'</small>':'')+'</span><input type="checkbox" data-k="'+k+'"></label>').join('');
@@ -732,10 +969,11 @@ $('setm').addEventListener('change',e=>{
   else if(i.name==='draw'||i.name==='back')set[i.name]=+i.value;
   else set[i.name]=i.value;
   if(i.name==='mode'||i.name==='draw'){if(S.moves===0&&!S.won){S.mode=set.mode;S.draw=set.draw}}
-  if(i.name==='style'||i.name==='letters')paintFaces();
+  if(i.name==='style'||i.name==='letters'){paintFaces();window.Idiot&&window.Idiot.repaint()}
   if(i.name==='back')applyBack();
   if(i.dataset.k==='sound'&&set.sound){audio();snd('found')}
   if(i.dataset.k==='autoPlay')schedAuto();
+  if(i.dataset.k==='solvable'||i.name==='draw')prefetch();
   if(i.dataset.k==='tap')clearSel();
   syncSet();render();save();
 });
@@ -744,14 +982,18 @@ $('resetStats').onclick=()=>show('reset');
 $('resYes').onclick=()=>{stats={classic:blankStat(),pair:blankStat()};save();hide('reset');syncSet()};
 $('resNo').onclick=()=>hide('reset');
 $('bUndo').onclick=undo;$('bHint').onclick=hint;$('auto').onclick=autoFinish;
-$('bNew').onclick=()=>{if(busy)return;if(S.moves>0&&!S.won)show('ask');else newGame()};
+$('bNew').onclick=()=>{if(busy)return;$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(S.solv?' · kan vinnes':'');show('newm')};
+$('nNew').onclick=()=>{hide('newm');newGame()};
+$('nRestart').onclick=()=>{if(S.counted&&!S.won)st().streak=0;startDeal(S.seed,S.solv,S.draw);prefetch()};
+$('nHist').onclick=showHist;$('nClose').onclick=()=>hide('newm');$('hClose').onclick=()=>hide('hist');
+$('winReplay').onclick=()=>{startDeal(S.seed,S.solv,S.draw);prefetch()};
 $('askYes').onclick=newGame;$('askNo').onclick=()=>hide('ask');
 $('bMenu').onclick=()=>{syncSet();show('setm');$('setm').querySelector('.box').scrollTop=0};
 $('setClose').onclick=()=>hide('setm');
 $('winNew').onclick=newGame;$('winClose').onclick=()=>{hide('win');stopCasc()};
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='win')m.hidden=true}));
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){['ask','setm','reset'].forEach(hide)}
+  if(e.key==='Escape'){['ask','setm','reset','newm','hist'].forEach(hide)}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
 });
 let rt;const relayout=()=>{if(!S)return;clearTimeout(rt);rt=setTimeout(()=>{board.classList.add('nt');quiet=true;render();quiet=false;requestAnimationFrame(()=>board.classList.remove('nt'))},60)};
@@ -760,7 +1002,7 @@ new ResizeObserver(relayout).observe(stage);
 
 /* ---------- clock ---------- */
 setInterval(()=>{
-  if(!S||S.won||!S.counted||document.hidden||!$('win').hidden)return;
+  if(!S||S.won||!S.counted||document.hidden||!$('win').hidden||document.body.dataset.game==='idiot')return;
   S.time++;$('vTime').textContent=fmt(S.time);if(S.time%5===0)save();
 },1000);
 
@@ -778,15 +1020,28 @@ function start(d){
   if(d&&d.st)stats={classic:{...blankStat(),...d.st.classic},pair:{...blankStat(),...d.st.pair}};
   applyBack();paintFaces();
   if(d&&d.g&&d.g.t){
-    S={mode:'classic',score:0,time:0,streak:0,bonus:0,draw:1,...d.g};hist=d.h||[];
+    S={mode:'classic',score:0,time:0,streak:0,bonus:0,draw:1,...d.g};hist=d.h||[];if(S.seed==null)S.legacy=true;
     board.classList.add('nt');quiet=true;render();quiet=false;void board.offsetWidth;board.classList.remove('nt');
     if(S.won)showWin();
   }else newGame();
   window.claude?.hot?.snapshot?.(data);
+  setTimeout(prefetch,800);
 }
+window.KabalCards={faceHTML,snd,audio,anim,toast};
+function switchGame(g){
+  document.body.dataset.game=g;try{localStorage.setItem('kort-spill',g)}catch(_){}
+  hide('games');
+  if(g==='idiot'){window.Idiot&&window.Idiot.enter()}else{window.Idiot&&window.Idiot.leave();relayout()}
+}
+window.switchGame=switchGame;window.showGames=()=>show('games');
+$('gameBtn').onclick=()=>show('games');
+$('games').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b)switchGame(b.dataset.g);else if(e.target.id==='gClose')hide('games')});
+const _paint=paintFaces;
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
+<script src="idiot.js"></script>
+<script>try{if(localStorage.getItem('kort-spill')==='idiot')window.switchGame('idiot')}catch(_){}</script>
 </body>
 </html>
