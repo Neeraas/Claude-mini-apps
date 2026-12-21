@@ -177,6 +177,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 #iStage .seat.col{flex-direction:column;white-space:normal;text-align:center;gap:4px}
 #iStage .seat.col .act,#iStage .seat.col .ct{text-align:center;max-width:none}
 .prow .pnum{flex:none;font-size:14px;color:var(--on-paper-2);min-width:4.6em}
+@media (max-width:520px){.prow{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.prow .pnum{grid-column:1/-1}}
 #iStage .seat .act{font-size:14px;opacity:.95;max-width:22em;white-space:normal;line-height:1.25;text-align:left}
 #iDeckN[hidden]{display:none}
 #iDeckN{position:absolute;z-index:500;min-width:28px;height:28px;border-radius:14px;background:#15171c;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;padding:0 6px;pointer-events:none}
@@ -237,7 +238,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <label class="sw"><span>Sjansekort når kortstokken er tom<small>Når kortstokken er brukt opp, trekkes sjansekortet tilfeldig fra den utstikkede bunken</small></span><input type="checkbox" data-r="chanceBurned"></label>
     <h3>Spillfunksjoner</h3>
     <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur</small></span><input type="checkbox" data-r="hide"></label>
-    <div class="row"><button id="iStart" type="button">Start spillet</button><button id="iSetupClose" type="button" class="alt">Avbryt</button></div>
+    <div class="row foot"><button id="iSetupClose" type="button" class="alt">Avbryt</button><button id="iStart" type="button">Start spillet</button></div>
   </div>
 </div>
 <div class="modal" id="iAsk" hidden>
@@ -283,6 +284,8 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .box h3:first-of-type{border-top:0;padding-top:0;margin-top:8px}
 .box p{margin:0 0 10px}
 .box .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.box .row.foot{position:sticky;bottom:-22px;z-index:2;flex-wrap:nowrap;justify-content:space-between;margin:18px -22px -22px;padding:12px 22px 16px;background:var(--paper);border-top:1px solid #ddd5c4;border-radius:0 0 22px 22px}
+.box .row.foot button{flex:0 1 auto;min-width:min(42%,11em)}
 .box button{background:var(--btn);color:#fff;min-height:52px;padding:0 20px;font-size:18px}
 .box button.alt{background:var(--btn-2);color:var(--on-paper)}
 .note{color:var(--on-paper-2);font-size:15px}
@@ -351,9 +354,9 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="newT">
     <h2 id="newT">Nytt spill</h2>
     <p class="note" id="newWarn">Spillet du holder på med blir avsluttet.</p>
-    <div class="stackb"><button id="nNew" type="button">Nytt spill</button><button id="nRestart" type="button" class="alt">Start dette spillet på nytt</button><button id="nHist" type="button" class="alt">Tidligere spill og poengtavler</button></div>
+    <div class="stackb"><button id="nRestart" type="button" class="alt">Start dette spillet på nytt</button><button id="nHist" type="button" class="alt">Tidligere spill og poengtavler</button></div>
     <p class="note" id="newId" style="margin-top:14px"></p>
-    <div class="row"><button id="nClose" type="button" class="alt">Avbryt</button></div>
+    <div class="row foot"><button id="nClose" type="button" class="alt">Avbryt</button><button id="nNew" type="button">Start nytt spill</button></div>
   </div>
 </div>
 <div class="modal" id="hist" hidden>
