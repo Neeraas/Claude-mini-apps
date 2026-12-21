@@ -11,7 +11,7 @@
   const ROT = { bottom: 0, left: 90, top: 180, right: -90 };
   const DEF_RULES = { five: true, chance: true, swap: true, hide: true };
 
-  let setup = { n: 2, players: [{ name: 'Du', human: true }, { name: 'Maskin 1', human: false }, { name: 'Maskin 2', human: false }, { name: 'Maskin 3', human: false }], rules: { ...DEF_RULES } };
+  let setup = { n: 2, players: [{ name: 'Du', human: true }, { name: 'Maskin 1', human: false }, { name: 'Maskin 2', human: false }, { name: 'Maskin 3', human: false }], rules: { ...DEF_RULES }, hints: true, act: true };
   let G = null, sel = [], busy = false, aiT = 0, L = null, airQ = [];
 
   /* ---------- kort-elementer ---------- */
@@ -47,7 +47,7 @@
     const t = topV();
     if (t === null || t === 2) return 'hva som helst';
     if (G.rules.five && t === 5) return '5 eller lavere, eller 2 eller 10';
-    return t + ' eller høyere, eller 2 eller 10';
+    return (NAMES[t] ? NAMES[t][0] : t) + ' eller høyere, eller 2 eller 10';
   }
   function zoneOf(p) { return p.hand.length ? 'hand' : p.up.length ? 'up' : p.down.length ? 'down' : null; }
   function zoneCards(p, z) { return z === 'hand' ? p.hand : z === 'up' ? p.up : p.down; }
@@ -60,7 +60,7 @@
   /* ---------- nytt spill ---------- */
   function seatsFor(list) {
     const n = list.length;
-    const pos = n === 2 ? ['bottom', 'top'] : n === 3 ? (list.filter(p => p.human).length >= 2 ? ['bottom', 'left', 'top'] : ['bottom', 'left', 'right']) : ['bottom', 'left', 'top', 'right'];
+    const pos = n === 2 ? ['bottom', 'top'] : n === 3 ? ['bottom', 'left', 'top'] : ['bottom', 'left', 'top', 'right'];
     const pri = ['bottom', 'top', 'left', 'right'].filter(s => pos.includes(s));
     const hs = list.filter(p => p.human), cs = list.filter(p => !p.human);
     const out = [];
@@ -97,6 +97,7 @@
     G.turn = best;
     const p = G.players[best];
     G.last = subj(p) + (isYou(p) ? ' har' : ' har') + ' laveste kort og begynner';
+    p.act = 'Har laveste kort og begynner';
   }
 
   /* ---------- handlinger ---------- */
@@ -113,6 +114,7 @@
     G.pile.push(...ids);
     const v = VAL(ids[0]);
     G.last = subj(p) + ' la ' + words(v, ids.length) + (how ? ' ' + how : '');
+    p.act = 'La ' + words(v, ids.length) + (how ? ' ' + how : '');
     K.snd(v === 10 ? 'found' : 'place');
     refill(p);
     const burn = burnCheck(ids);
@@ -120,7 +122,7 @@
       busy = true; render();
       setTimeout(() => {
         G.burned.push(...G.pile); G.pile = [];
-        G.last += ' og brant bunken';
+        G.last += ' og brant bunken'; p.act += ' og brant bunken';
         K.snd('pair'); burnFx();
         busy = false; endTurn(pi, true);
       }, 650);
@@ -128,8 +130,9 @@
     }
     endTurn(pi, false);
   }
-  function pickUp(pi, extra) {
+  function pickUp(pi, extra, actX) {
     const p = G.players[pi], n = G.pile.length;
+    p.act = (actX ? actX + ', og tok' : 'Tok') + ' opp bunken (' + n + ' kort)';
     p.hand.push(...G.pile); G.pile = [];
     const who = isYou(p) ? 'du' : p.name;
     G.last = extra ? extra + ', så ' + who + ' tok opp bunken (' + n + ' kort)' : subj(p) + ' tok opp bunken (' + n + ' kort)';
@@ -142,7 +145,7 @@
     setTimeout(() => {
       busy = false; G.pile.pop();
       if (ok) doPlay(pi, [c], 'fra sjansekortet');
-      else { G.pile.push(c); pickUp(pi, 'Sjansekortet var ' + words(VAL(c), 1)); }
+      else { G.pile.push(c); pickUp(pi, 'Sjansekortet var ' + words(VAL(c), 1), 'Prøvde sjansekort (' + words(VAL(c), 1) + ')'); }
     }, 1000);
   }
   function blind(pi, id) {
@@ -152,7 +155,7 @@
     setTimeout(() => {
       busy = false; G.pile.pop();
       if (ok) doPlay(pi, [id], 'fra bordet');
-      else { G.pile.push(id); pickUp(pi, (isYou(p) ? 'Du' : p.name) + ' snudde ' + words(VAL(id), 1)); }
+      else { G.pile.push(id); pickUp(pi, (isYou(p) ? 'Du' : p.name) + ' snudde ' + words(VAL(id), 1), 'Snudde ' + words(VAL(id), 1)); }
     }, 950);
   }
   function endTurn(pi, again) {
@@ -161,6 +164,7 @@
     if (!p.place && isOut(p)) {
       G.places.push(pi); p.place = G.places.length;
       G.last += isYou(p) ? ' – du er ferdig!' : ' – ' + p.name + ' er ferdig!';
+      p.act = (p.act || '') + ' – ferdig!';
       again = false;
     }
     const left = G.players.filter(q => !q.place);
@@ -248,7 +252,7 @@
     else if (hi < 0) return;
     else if (a === 'play') playSel();
     else if (a === 'take') pickUp(hi);
-    else if (a === 'chance') chanceFix(hi);
+    else if (a === 'chance') { sel = []; chanceFix(hi); }
     else if (a === 'all') { const v = VAL(sel[0]), p = G.players[hi]; sel = zoneCards(p, zoneOf(p)).filter(id => VAL(id) === v); render(); }
   });
   $('iPileHit').addEventListener('click', () => { if (sel.length) playSel(); });
@@ -258,8 +262,13 @@
     const W = stage.clientWidth, H = stage.clientHeight, P = G.players;
     const has = s => P.some(p => p.seat === s), hum = s => P.some(p => p.seat === s && p.human);
     const wide = W > H * 1.15;
-    const Th = cw => wide ? 74 + 1.3 * cw * 1.4 : 74 + 2.42 * cw * 1.4, Tc = cw => wide ? 46 + 1.15 * cw * 1.4 : 40 + 1.62 * cw * 1.4;
-    const Tseat = (s, cw, hu) => (wide && (s === 'top' || s === 'bottom')) ? (hu ? Th(cw) : Tc(cw)) : (hu ? 74 + 2.42 * cw * 1.4 : 40 + 1.62 * cw * 1.4);
+    const TB = 0.74, CT = 0.85;                       // bordkort i forhold til håndkort (menneske / maskin)
+    const ThS = cw => 8 + 1.1 * TB * cw * 1.4 + 10 + 1.32 * cw * 1.4 + 62;   // stablet: bord, hånd, knapper
+    const ThW = cw => 8 + 1.32 * cw * 1.4 + 60;                               // én rad: bord og hånd side om side
+    const TcS = cw => 8 + 1.1 * CT * cw * 1.4 + .5 * cw * 1.4 + 34;   // maskin: hånden ligger halvt under bordkortene
+    const TcW = cw => 8 + 1.14 * cw * 1.4 + 34;
+    const isRow = s => wide && (s === 'top' || s === 'bottom');
+    const Tseat = (s, cw, hu) => hu ? (isRow(s) ? ThW(cw) : ThS(cw)) : (isRow(s) ? TcW(cw) : TcS(cw));
     const cwOf = (s, sc) => hum(s) ? sc : Math.round(sc * .58);
     const T = (s, sc) => has(s) ? Tseat(s, cwOf(s, sc), hum(s)) : 0;
     let sc = 26;
@@ -269,7 +278,7 @@
       if (tb + tt + (wide ? chP + 56 : chP * 1.8) > H) continue;
       if (tl + tr + cwP * 3.2 > W) continue;
       const spanTB = W - tl - tr - 16;
-      const needW = c => wide ? c * 7 : c * 3.3;
+      const needW = c => wide ? c * 6.3 : c * 2.9;
       if (has('top') && needW(cwOf('top', x)) > spanTB) continue;
       if (needW(cwOf('bottom', x)) > spanTB) continue;
       if (has('left') && cwOf('left', x) * 3.3 > H - 120) continue;
@@ -279,8 +288,9 @@
     const tb = T('bottom', sc), tt = T('top', sc), tl = T('left', sc), tr = T('right', sc);
     for (const p of P) {
       const s = p.seat, cw = cwOf(s, sc);
-      const corner = (s === 'top' && !tl && !tr) ? 130 : 0;
-      o.seats[s] = { cw, wide: wide && (s === 'top' || s === 'bottom'), ch: Math.round(cw * 1.4), T: T(s, sc), span: s === 'top' || s === 'bottom' ? W - tl - tr - 16 - corner : H - 120, human: p.human };
+      const corner = 0;
+      const tcw = Math.round(cw * (p.human ? TB : CT));
+      o.seats[s] = { cw, tcw, tch: Math.round(tcw * 1.4), wide: isRow(s), ch: Math.round(cw * 1.4), T: T(s, sc), span: s === 'top' || s === 'bottom' ? W - tl - tr - 16 - corner : H - 120, human: p.human };
     }
     o.cx = tl + (W - tl - tr) / 2; o.cy = tt + (H - tt - tb) / 2; o.reg = { t: tt, b: H - tb, l: tl, r: W - tr };
     o.cwP = Math.round(sc * .78); o.chP = Math.round(o.cwP * 1.4);
@@ -324,53 +334,55 @@
       const bw = Math.min(s.span, p.seat === 'top' || p.seat === 'bottom' ? s.span : s.span);
       bg.style.cssText = 'width:' + bw + 'px;height:' + (s.T - 6) + 'px;left:' + (bx - bw / 2) + 'px;top:' + (by - (s.T - 6) / 2) + 'px;transform:rotate(' + rot + 'deg)';
       stage.appendChild(bg);
-      // navn og knapper
+      // navn og knapper, mellom hånden og midten
       const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (p.human ? ' hum' : ' cpu');
       bar.innerHTML = seatHTML(p, pi, on);
       stage.appendChild(bar);
-      const ly = p.human ? 34 : 18;
-      const [x, y] = toG(p.seat, 0, ly);
+      const [x, y] = toG(p.seat, 0, s.T - (p.human ? 34 : 17));
       bar.style.left = (x - bar.offsetWidth / 2) + 'px'; bar.style.top = (y - bar.offsetHeight / 2) + 'px';
       bar.style.transform = 'rotate(' + rot + 'deg)';
-      // kort
-      const cw = s.cw, ch = s.ch;
-      const z = zoneOf(p), myTurn = pi === hi;
-      // bord og hånd
-      const tabStep = cw * 1.1, vis = showHand(p);
+      // kort: bordkortene nærmest kanten, hånden (større) innenfor
+      const cw = s.cw, ch = s.ch, tcw = s.tcw, tch = s.tch;
+      const z = zoneOf(p), myTurn = pi === hi, vis = showHand(p);
       const hand = p.hand.slice().sort((a, b) => VAL(a) - VAL(b) || a - b), n = hand.length;
-      let lyD, lyU, lyH, tabX, handC, handW;
+      const tabStep = tcw * 1.1;
+      const lyU = 8 + tch / 2, lyD = lyU + tch * .1;
+      let tabX, handC, handW, lyH;
       if (s.wide) {
-        const base = p.human ? 66 : 46;
-        lyD = base + ch * .62; lyU = lyD - ch * .1; lyH = base + ch * .55;
-        const left = -s.span / 2 + cw / 2 + 6;
+        const left = -s.span / 2 + tcw / 2 + 6;
         tabX = k => left + k * tabStep;
-        const hs = left + 2 * tabStep + cw / 2 + cw * .45, he = s.span / 2 - 6;
-        handC = (hs + he) / 2; handW = he - hs;
+        const hs = left + 2 * tabStep + tcw / 2 + cw * .45, he = s.span / 2 - 6;
+        handC = (hs + he) / 2; handW = he - hs; lyH = 8 + ch / 2;
       } else {
-        lyD = p.human ? 66 + ch * 1.8 : 40 + ch * 1.12; lyU = lyD - ch * .1; lyH = p.human ? 66 + ch / 2 : 40 + ch * .42;
         tabX = k => (k - 1) * tabStep; handC = 0; handW = s.span - 10;
+        lyH = p.human ? 8 + tch * 1.1 + 10 + ch / 2 : 8 + tch * 1.1 - ch * .05;
       }
-      p.down.forEach((id, k) => { const [gx, gy] = toG(p.seat, tabX(k), lyD); place(id, gx, gy, rot, cw, 10 + k, false, myTurn && z === 'down' && G.phase === 'play' ? 'can' : ''); });
+      p.down.forEach((id, k) => { const [gx, gy] = toG(p.seat, tabX(k), lyD); place(id, gx, gy, rot, tcw, 10 + k, false, setup.hints && myTurn && z === 'down' && G.phase === 'play' ? 'can' : ''); });
       p.up.forEach((id, k) => {
-        const lift = sel.includes(id) ? ch * .16 : 0;
+        const lift = sel.includes(id) ? tch * .16 : 0;
         const [gx, gy] = toG(p.seat, tabX(k), lyU + lift);
         let cls = sel.includes(id) ? 'selc' : '';
-        if (myTurn && G.phase === 'play' && z === 'up') cls += legal(VAL(id)) ? ' can' : ' dim';
+        if (setup.hints && myTurn && G.phase === 'play' && z === 'up') cls += legal(VAL(id)) ? ' can' : ' dim';
         if (myTurn && G.phase === 'swap') cls += ' can';
-        place(id, gx, gy, rot, cw, 20 + k, true, cls);
+        place(id, gx, gy, rot, tcw, 20 + k, true, cls);
       });
-      const step = n > 1 ? Math.min(p.human ? cw * 1.06 : cw * .3, (handW - cw) / (n - 1)) : 0;
+      const step = n > 1 ? Math.min(p.human ? cw * .9 : cw * .3, (handW - cw) / (n - 1)) : 0;
+      const spread = n > 1 ? Math.min(p.human ? 26 : 16, (p.human ? 8 : 3) * (n - 1)) : 0;   // vifte: total vinkel
       hand.forEach((id, k) => {
-        const lift = sel.includes(id) ? ch * .2 : 0;
-        const [gx, gy] = toG(p.seat, handC + (k - (n - 1) / 2) * step, lyH + lift);
+        const u = n > 1 ? k / (n - 1) * 2 - 1 : 0, ang = u * spread / 2;
+        const lift = sel.includes(id) ? ch * .2 : 0, drop = u * u * ch * (p.human ? .07 : .05);
+        const [gx, gy] = toG(p.seat, handC + (k - (n - 1) / 2) * step, lyH + (p.human ? ch * .1 : ch * .05) + lift - drop);
         let cls = sel.includes(id) ? 'selc' : '';
-        if (myTurn && vis && G.phase === 'play' && z === 'hand') cls += legal(VAL(id)) ? ' can' : ' dim';
+        if (setup.hints && myTurn && vis && G.phase === 'play' && z === 'hand') cls += legal(VAL(id)) ? ' can' : ' dim';
         if (myTurn && vis && G.phase === 'swap') cls += ' can';
-        place(id, gx, gy, rot, cw, (p.human ? 40 : 5) + k, vis, cls);
+        place(id, gx, gy, rot + ang, cw, (p.human ? 40 : s.wide ? 30 : 2) + k, vis, cls);
       });
     });
     // midten: kortstokk, bunke, brente kort
-    const cwP = L.cwP, chP = L.chP, dx = L.cx - cwP * .9, px = L.cx + cwP * .55;
+    const cwP = L.cwP, chP = L.chP;
+    let dx = L.cx - cwP * .9, px = L.cx + cwP * .55;
+    if (setup.hints && L.reg.r - (px + cwP * .62) < 170) { dx = L.reg.l + 8 + cwP / 2 + 16; px = dx + cwP * 1.45; }  // lag plass til hint til høyre
+    L.px = px; L.dx = dx;
     G.deck.forEach((id, k) => place(id, dx - Math.min(k, 8) * .6, L.cy - Math.min(k, 8) * .6, 0, cwP, 100 + k, false, ''));
     const n = G.pile.length;
     G.pile.forEach((id, k) => {
@@ -388,27 +400,60 @@
     const msg = $('iMsg');
     const ap = G.phase === 'swap' ? G.players[G.swapper] : G.phase === 'play' ? G.players[G.turn] : null;
     const reader = ap && ap.human ? ap : (G.players.find(p => p.human) || G.players[0]);
-    const seat = reader.seat;
-    msg.innerHTML = '<span class="l1"></span><span class="l2"></span>';
-    msg.querySelector('.l1').textContent = G.phase === 'swap' ? 'Bytt kort: trykk et kort på hånden og så et kort på bordet' : (G.last || '');
-    msg.querySelector('.l2').textContent = G.phase === 'over' ? 'Spillet er over' : ap ? turnText(ap) : '';
-    const dir = { bottom: [0, 1], top: [0, -1], left: [-1, 0], right: [1, 0] }[seat];
-    const room = { bottom: L.reg.b - L.cy, top: L.cy - L.reg.t, left: L.cx - L.reg.l, right: L.reg.r - L.cx }[seat] - 30;
-    const off = Math.min(dir[1] ? chP * .5 + 32 : cwP * 1.55 + 34, room);
+    const seat = reader.seat, rr = ROT[seat], vert = rr === 90 || rr === -90;
+    msg.innerHTML = '<span class="l1"></span>';
+    msg.querySelector('.l1').textContent = hintText(ap);
+    const R = L.reg, pileR = px + cwP * .62, deckL = dx - cwP * .62;
+    const cands = [
+      { x0: pileR, x1: R.r - 8, y0: R.t + 8, y1: R.b - 8 },
+      { x0: R.l + 8, x1: deckL, y0: R.t + 8, y1: R.b - 8 },
+      { x0: R.l + 8, x1: R.r - 8, y0: L.cy + chP / 2 + 10, y1: R.b - 8 },
+      { x0: R.l + 8, x1: R.r - 8, y0: R.t + 8, y1: L.cy - chP / 2 - 10 }];
+    let best = null, bestS = -1, bestMW = 0;
+    msg.hidden = false; msg.style.transform = 'none';
+    for (const c of cands) {
+      const w = c.x1 - c.x0, h = c.y1 - c.y0, along = vert ? h : w, across = vert ? w : h;
+      if (along < 110 || across < 34) continue;
+      const mw = Math.min(380, along - 8);
+      msg.style.maxWidth = mw + 'px';
+      const mh = msg.offsetHeight, mwid = msg.offsetWidth;
+      if (mh > across - 6 || mwid > along) continue;
+      const sc = Math.min(along, 380) * Math.min(across, 110);
+      if (sc > bestS) { bestS = sc; best = c; bestMW = mw; }
+    }
+    const b = best || cands[2];
+    const fits = !!best;
+    msg.style.maxWidth = (bestMW || 200) + 'px';
     msg.style.left = '0'; msg.style.top = '0';
-    msg.style.transform = 'translate(-50%,-50%) translate(' + (L.cx + dir[0] * off) + 'px,' + (L.cy + dir[1] * off) + 'px) rotate(' + ROT[seat] + 'deg)';
+    msg.style.transform = 'translate(-50%,-50%) translate(' + ((b.x0 + b.x1) / 2) + 'px,' + ((b.y0 + b.y1) / 2) + 'px) rotate(' + rr + 'deg)';
+    msg.hidden = !msg.textContent || !fits;
+    // tellere i topplinjen
+    $('iTurn').hidden = !ap && G.phase !== 'over';
+    $('iTurn').textContent = G.phase === 'over' ? 'Runden er ferdig' : G.phase === 'swap' ? ap.name + ': bytt kort, trykk Klar' : ap ? turnText(ap) : '';
+    $('iDeckC').hidden = false;
+    $('iDeckV').textContent = G.deck.length;
+    $('iDeckC').setAttribute('aria-label', 'Kortstokk ' + G.deck.length + (G.burned.length ? ', brent ' + G.burned.length : ''));
     $('iDeckN').textContent = G.deck.length ? G.deck.length : '';
     $('iDeckN').style.cssText = 'left:' + (dx - cwP / 2 - 10) + 'px;top:' + (L.cy - chP / 2 - 10) + 'px';
     $('iDeckN').hidden = !G.deck.length;
-    $('iBurnN').textContent = G.burned.length ? 'Brent: ' + G.burned.length : '';
+    $('iBurnN').textContent = '';
     $('iBurnN').style.cssText = 'left:' + (px + cwP * .62) + 'px;top:' + (L.cy - chP / 2) + 'px';
     document.body.classList.toggle('noanim', !K.anim());
     const q = airQ; airQ = [];
     q.forEach((id, k) => fly(els[id], k * 110));
     schedule();
   }
+  function hintText(ap) {
+    if (!setup.hints || !ap || !ap.human || busy) return '';
+    if (G.phase === 'swap') return 'Bytt kort: trykk et kort på hånden og så et kort på bordet. Trykk «Klar» når du er ferdig.';
+    if (G.phase !== 'play') return '';
+    const z = zoneOf(ap), ch = G.rules.chance && G.deck.length && z !== 'down';
+    if (z === 'down') return 'Trykk et av kortene med baksiden opp. Passer det ikke, tar du opp bunken.';
+    if (!hasLegal(ap)) return 'Ingen kort passer (du trenger ' + need() + '). Ta opp bunken' + (ch ? ' eller prøv sjansekort.' : '.');
+    return 'Legg ' + need() + '.' + (ch ? ' Eller prøv sjansekort.' : '');
+  }
   function turnText(p) {
-    if (!p.human) return p.name + ' tenker …';
+    if (!p.human) return p.name + ' sin tur';
     const nm = isYou(p) ? '' : ', ' + p.name;
     if (G.phase === 'swap') return 'Din tur til å bytte' + nm;
     return 'Din tur' + nm;
@@ -417,16 +462,18 @@
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const cnt = p.hand.length + ' på hånden';
     let h = '<span class="nm">' + esc(p.name) + (p.place ? ' · ' + (p.place === G.players.length ? 'Idiot' : p.place + '. plass') : '') + '</span>';
-    if (!p.human) return h + '<span class="ct">' + (on && G.phase === 'play' ? 'tenker …' : cnt) + '</span>';
+    const act = setup.act && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
+    if (!p.human) return h + '<span class="ct">' + (on && G.phase === 'play' ? 'tenker …' : cnt) + '</span>' + act;
     if (G.phase === 'swap' && on) return h + '<button type="button" data-a="ready" class="go">Klar</button>';
-    if (G.phase !== 'play' || !on || busy) return h + (p.place ? '' : '<span class="ct">' + (showHand(p) ? '' : cnt) + '</span>');
+    if (G.phase !== 'play' || !on || busy) return h + (p.place ? '' : '<span class="ct">' + (showHand(p) ? '' : cnt) + '</span>') + act;
     const z = zoneOf(p);
     if (sel.length) {
       const same = zoneCards(p, z).filter(id => VAL(id) === VAL(sel[0])).length;
       return h + (same > sel.length ? '<button type="button" data-a="all">Velg alle ' + same + '</button>' : '') + '<button type="button" data-a="play" class="go">Legg ut ' + (sel.length > 1 ? sel.length + ' kort' : 'kortet') + '</button>';
     }
-    if (z !== 'down' && !hasLegal(p)) return h + (G.rules.chance && G.deck.length ? '<button type="button" data-a="chance" class="go">Prøv sjansekort</button>' : '') + '<button type="button" data-a="take">Ta opp bunken</button>';
-    return h + '<span class="ct">' + (z === 'down' ? 'Trykk et kort på bordet' : 'Velg kort å legge') + '</span>';
+    const chance = G.rules.chance && G.deck.length && z !== 'down';
+    if (z !== 'down' && !hasLegal(p)) return h + (chance ? '<button type="button" data-a="chance" class="go">Prøv sjansekort</button>' : '') + '<button type="button" data-a="take">Ta opp bunken</button>';
+    return h + (chance ? '<button type="button" data-a="chance">Sjansekort</button>' : '<span class="ct">' + (z === 'down' ? 'Trykk et kort på bordet' : 'Velg kort å legge') + '</span>');
   }
   // Kortet løftes ut av stokken, snus i luften og lander.
   function fly(e, delay) {
@@ -447,7 +494,7 @@
   }
   function burnFx() {
     if (!K.anim()) return;
-    const f = $('iBurn'); f.style.left = (L.cx + L.cwP * .55) + 'px'; f.style.top = L.cy + 'px';
+    const f = $('iBurn'); f.style.left = (L.px || L.cx + L.cwP * .55) + 'px'; f.style.top = L.cy + 'px';
     f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
   }
   function dealAnim() {
@@ -460,7 +507,7 @@
     render();
     setTimeout(() => els.forEach(e => e.style.transitionDelay = ''), 1200);
   }
-  function hideAll() { ['iSetup', 'iMenu', 'iEnd', 'iAsk', 'iRules'].forEach(i => $(i).hidden = true); }
+  function hideAll() { ['iSetup', 'iEnd', 'iAsk', 'iRules'].forEach(i => $(i).hidden = true); }
 
   /* ---------- slutt ---------- */
   function showEnd() {
@@ -499,15 +546,16 @@
   $('iStart').onclick = () => { if (!setup.players.slice(0, setup.n).some(p => p.human)) return; $('iSetup').hidden = true; newRound(); };
 
   /* ---------- meny ---------- */
-  $('iMenuBtn').onclick = () => { $('iMenu').hidden = false; };
-  $('iMenuClose').onclick = () => { $('iMenu').hidden = true; };
-  $('iNew').onclick = () => { $('iMenu').hidden = true; if (G && G.phase === 'play') $('iAsk').hidden = false; else newRound(); };
+  $('iNewB').onclick = () => { if (G && G.phase === 'play') $('iAsk').hidden = false; else { hideAll(); renderSetup(); if (G) newRound(); else $('iSetup').hidden = false; } };
   $('iAskYes').onclick = () => { $('iAsk').hidden = true; newRound(); };
   $('iAskNo').onclick = () => { $('iAsk').hidden = true; };
-  $('iSetBtn').onclick = () => { $('iMenu').hidden = true; renderSetup(); $('iSetup').hidden = false; };
-  $('iRulesBtn').onclick = () => { $('iMenu').hidden = true; $('iRules').hidden = false; };
+  $('iPlB').onclick = () => { renderSetup(); $('iSetup').hidden = false; };
+  $('iRuleB').onclick = () => { $('iHints').checked = !!setup.hints; $('iAct').checked = !!setup.act; $('iRules').hidden = false; };
+  $('iHints').onchange = e => { setup.hints = e.target.checked; save(); if (G) render(); };
+  $('iAct').onchange = e => { setup.act = e.target.checked; save(); if (G) render(); };
   $('iRulesClose').onclick = () => { $('iRules').hidden = true; };
-  $('iGames').onclick = () => { $('iMenu').hidden = true; window.showGames(); };
+  $('iOptB').onclick = () => window.openSettings();
+  $('iGameBtn').onclick = () => window.showGames();
   $('iAgain').onclick = () => { $('iEnd').hidden = true; newRound(); };
   $('iChange').onclick = () => { $('iEnd').hidden = true; renderSetup(); $('iSetup').hidden = false; };
   $('iSetupClose').onclick = () => { $('iSetup').hidden = true; if (!G) window.switchGame('kabal'); };
@@ -516,7 +564,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ setup, G })); } catch (_) { } }
   function saveSetup() { save(); }
   function load() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.setup) { setup = { ...setup, ...d.setup, rules: { ...DEF_RULES, ...d.setup.rules } }; } if (d && d.G && d.G.players) G = d.G; } catch (_) { }
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.setup) { setup = { ...setup, hints: true, act: true, ...d.setup, rules: { ...DEF_RULES, ...d.setup.rules } }; } if (d && d.G && d.G.players) G = d.G; } catch (_) { }
   }
 
   /* ---------- inn og ut ---------- */
@@ -526,7 +574,7 @@
       paintFaces();
       if (!ro && window.ResizeObserver) { ro = new ResizeObserver(() => { if (G) { stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); } }); ro.observe(stage); }
       if (G && G.phase !== 'over') { busy = false; stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); }
-      else { G = null; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0'); renderSetup(); $('iSetup').hidden = false; }
+      else { G = null; $('iTurn').hidden = true; $('iDeckC').hidden = true; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0'); renderSetup(); $('iSetup').hidden = false; }
     },
     leave() { clearTimeout(aiT); },
     repaint() { paintFaces(); els.forEach(e => e._cw = 0); if (G) render(); }

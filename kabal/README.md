@@ -5,15 +5,17 @@ Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, nors
 **Adresse:** https://neeraas.github.io/Claude-mini-apps/kabal/
 
 ## Funksjoner
-- **Spillmeny:** trykk på «Kabal» øverst for å bytte til **Idiot** (2–4 spillere, mennesker og maskiner på samme skjerm, hver på sin kant).
+- **Spillmeny:** trykk på «Kabal» øverst for å bytte til **Idiot** (2–4 spillere, mennesker og maskiner på samme skjerm, hver på sin kant). Kortene på hånden holdes som en vifte og er større enn bordkortene. Hjelp-knappen slår hint og aktivitet (hva hver spiller gjorde sist) av og på. Sjansekort kan trekkes når som helst på din tur.
 - **Bare spill som kan vinnes:** hvert kabalspill sjekkes av en løser (`solver.js`) i bakgrunnen før det deles ut.
 - **Historikk:** hvert kabalspill har en ID (f.eks. `9151-A537`), kan startes på nytt og spilles igjen, med poengtavle per spill.
-- Klassisk modus og **Fargepar**, der kløver på ruter og hjerter på spar (begge veier) gir bonuspoeng, og par på rad gir mer.
+- **Hva spiller du om?** Sju mål i kabal: Klassisk, På tid (−2 poeng hvert 10. sekund, stor tidsbonus), Vegas (−52 kr, +5 kr per kort, begrenset antall runder i bunken, valgfri samlet konto), Færrest trekk, Fargepar (kløver på ruter og hjerter på spar gir bonus), Åpen kabal (alle kort synlige) og Avslappet (uten poeng og klokke).
+- **Egne bilder:** velg bilder fra enheten til baksiden og til hvert bildekort (ess, knekt, dame, konge i hver farge). Bildene lagres bare på enheten.
+- **Felles verktøylinje** øverst i begge spill, alltid på én rad. Ikoner og tall skalerer med skjermen.
 - Poeng, tid og antall trekk kan slås av og på.
 - Trykk for å flytte eller velg-og-legg, automatisk opplegging av sikre kort og «Legg opp alle».
 - Seks illustrerte baksider pluss en enkel, kortforsider med symboler, store tall eller enkel stil, J/Q/K eller Kn/D/K.
 - Venstrehendt oppsett, animasjoner og lyd kan slås av og på.
-- Statistikk per modus. Fungerer i stående og liggende format på alle iPhone- og iPad-størrelser.
+- Statistikk per spillmål. Fungerer i stående og liggende format på alle iPhone- og iPad-størrelser.
 
 Kortkunsten er laget med Nano Banana Pro i Higgsfield. Hver farge er en «familie»: spar (svart hår, gotisk), hjerter (blond, rødt), ruter (kobberrødt hår, gull og brokade) og kløver (kastanjebrunt hår, nordisk). Tallkortene har like mange symboler som tallet.
 

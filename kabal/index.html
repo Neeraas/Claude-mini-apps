@@ -32,30 +32,51 @@ button:active:not(:disabled){transform:scale(.96)}
 <body>
 
 <style>
-#app{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);padding:calc(env(safe-area-inset-top) + min(env(safe-area-inset-top),14px)) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-#top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 12px 4px;max-width:1240px;width:100%;margin:0 auto}
-#top h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:0 6px 0 0}
-.gbtn{font:inherit;background:none;color:inherit;display:flex;align-items:center;gap:2px;padding:0 6px 0 0;min-height:44px;border-radius:10px}
-.gbtn svg{width:.8em;height:.8em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
-.chip{font-size:15px;line-height:1;padding:7px 10px;border-radius:99px;background:rgba(0,0,0,.22);white-space:nowrap;font-variant-numeric:tabular-nums}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tbar{--u:min(16px,3.9vw);flex:none;display:flex;flex-wrap:nowrap;align-items:center;gap:calc(var(--u)*.4);padding:calc(env(safe-area-inset-top) + min(env(safe-area-inset-top),8px) + var(--u)*.3) calc(var(--u)*.5) calc(var(--u)*.3);background:rgba(0,0,0,.26);color:var(--on-felt);font-size:var(--u)}
+.tbar .ttl{display:flex;align-items:center;flex-wrap:nowrap;gap:calc(var(--u)*.3);flex:1 1 auto;min-width:0;overflow:hidden}
+.tbar h1{font-size:1.3em;line-height:1;margin:0;flex:none}
+.gbtn{font:inherit;background:none;color:inherit;display:flex;align-items:center;gap:1px;padding:0;min-height:2.75em;border-radius:10px;white-space:nowrap}
+.gbtn svg{width:.75em;height:.75em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.chip{display:inline-flex;align-items:center;gap:.3em;font-size:.95em;line-height:1;padding:.4em .55em;border-radius:99px;background:rgba(0,0,0,.28);color:var(--on-felt);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .chip b{font-weight:700}
 .chip[hidden]{display:none}
-#modeTag{background:var(--gold);color:#3b2b00;font-weight:700}
-@media (min-width:700px){.chip{font-size:17px;padding:8px 13px}}
-@media (max-width:360px){.chip{font-size:13px;padding:6px 7px}#top{gap:4px 5px;padding:6px 8px 3px}#top h1{font-size:21px}}
+.chip.gold,#modeTag{background:var(--gold);color:#3b2b00;font-weight:700}
+.cgrp{display:contents}
+.chip.fit{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block}
+.chip .ci{display:none;width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tnav{display:flex;gap:calc(var(--u)*.3);flex:none}
+.tnav button{display:flex;align-items:center;justify-content:center;gap:.4em;min-height:2.75em;min-width:2.75em;padding:0 .6em;font-size:1em;background:rgba(255,255,255,.13);color:var(--on-felt);border-radius:.7em;white-space:nowrap}
+.tnav button.gold{background:var(--gold);color:#3b2b00}
+.tnav svg{width:1.6em;height:1.6em;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.tnav .lg,.tnav .sm{display:none}
+@media (min-width:1100px){.tnav .lg{display:inline}}
+@media (min-width:900px) and (max-width:1099px){.tnav .sm{display:inline}}
+@media (max-width:700px){.chip .lb{display:none}.chip .ci{display:block}.chip{padding:.4em .45em;gap:.2em}.cgrp{display:inline-flex;align-items:center;gap:.6em;padding:.4em .6em;border-radius:99px;background:rgba(0,0,0,.28);flex:none}.cgrp .chip{background:none;padding:0}#cSolv,#modeTag,#cBank{display:none!important}}
+@media (max-width:480px){.tbar h1{font-size:1.15em}.cgrp{gap:.5em;padding:.4em .5em}#cTime .ci{display:none}.tnav button{padding:0 .3em;min-width:2.7em}.tnav{gap:calc(var(--u)*.25)}}
+@media (orientation:landscape) and (max-height:500px){.tbar{--u:min(15px,3.6vh)}}
 </style>
 <div id="app">
-<header id="top">
+<header id="top" class="tbar">
+  <div class="ttl">
   <h1><button id="gameBtn" class="gbtn" type="button" aria-label="Bytt spill">Kabal<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></h1>
   <span class="chip" id="modeTag" hidden>Fargepar &#9827;&#xFE0E;&#9830;&#xFE0E; &#9829;&#xFE0E;&#9824;&#xFE0E;</span>
   <span class="chip" id="cSolv" hidden>Kan vinnes</span>
-  <span class="chip" id="cScore">Poeng <b id="vScore">0</b></span>
-  <span class="chip" id="cTime">Tid <b id="vTime">0:00</b></span>
-  <span class="chip" id="cMoves">Trekk <b id="vMoves">0</b></span>
+  <span class="cgrp"><span class="chip" id="cScore" aria-label="Poeng"><svg class="ci" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="lb" id="lScore">Poeng</span><b id="vScore">0</b></span>
+  <span class="chip" id="cBank" hidden><svg class="ci" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span class="lb">Konto</span><b id="vBank">0</b></span>
+  <span class="chip" id="cTime" aria-label="Tid"><svg class="ci" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span class="lb">Tid</span><b id="vTime">0:00</b></span>
+  <span class="chip" id="cMoves" aria-label="Trekk"><svg class="ci" viewBox="0 0 24 24"><path d="M4 12h13M13 7l5 5-5 5"/></svg><span class="lb">Trekk</span><b id="vMoves">0</b></span></span>
+  </div>
+  <nav id="bar" class="tnav" aria-label="Kabal">
+  <button id="bNew" type="button" aria-label="Nytt spill" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg><span class="lg">Nytt spill</span><span class="sm">Nytt</span></button>
+  <button id="bUndo" type="button" aria-label="Angre"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lg">Angre</span><span class="sm">Angre</span></button>
+  <button id="bHint" type="button" aria-label="Tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span class="lg">Tips</span><span class="sm">Tips</span></button>
+  <button id="bMenu" type="button" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lg">Innstillinger</span><span class="sm">Meny</span></button>
+</nav>
 </header>
 
 <style>
-#stage{position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#stage{flex:1 1 auto;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #stage::-webkit-scrollbar{display:none}
 #board{position:relative;width:100%}
 #board.nt .c{transition:none!important}
@@ -107,57 +128,15 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 <div id="stage"><div id="board" aria-label="Kortbordet"></div></div>
 
 <style>
-#bar{position:relative;display:flex;justify-content:center;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(0,0,0,.24)}
-#bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:300px;background:inherit;pointer-events:none}
-#bar button{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font-size:15px;background:transparent}
-#bar .sm{display:none}@media (max-width:360px){#bar .lg{display:none}#bar .sm{display:inline}}
-#bar button.gold{color:var(--gold)}
-#bar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media (min-width:700px) and (min-height:600px){#bar button{flex-direction:row;gap:10px;font-size:18px;min-height:60px;background:rgba(255,255,255,.1)}#bar button.gold{background:var(--gold);color:#3b2b00}}
-@media (orientation:landscape){
-  :root{--rail:clamp(86px,10vw,132px)}
-  #app{grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-  #stage{grid-column:1;grid-row:1/3}
-  #top{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:var(--rail);padding:8px 6px 6px;margin:0;gap:6px;background:rgba(0,0,0,.24)}
-  #top h1{font-size:clamp(17px,2vw,24px);margin:0}
-  .gbtn{justify-content:center;width:100%;padding:0}
-  .chip{font-size:clamp(12px,1.3vw,15px);padding:6px 4px;text-align:center;border-radius:10px;white-space:normal}
-  .chip b{display:block;font-size:1.3em;margin-top:2px}
-  #modeTag,#cSolv{font-size:clamp(11px,1.1vw,14px)}
-  #bar{grid-column:2;grid-row:2;flex-direction:column;justify-content:flex-start;padding:0 6px 8px;gap:6px;width:var(--rail)}
-  #bar button,#bar button.gold{flex:1 1 0;width:100%;max-width:none;max-height:120px;min-height:52px;flex-direction:column;gap:4px;font-size:clamp(12px,1.3vw,16px);background:rgba(255,255,255,.09)}
-  #bar button.gold{background:var(--gold);color:#3b2b00}
-  #bar::after{display:none}
-  #auto,#msg{bottom:calc(16px + env(safe-area-inset-bottom));margin-left:calc(var(--rail) / -2)}
-}
-@media (orientation:landscape) and (max-height:400px){
-  #top h1{font-size:15px}
-  .chip{font-size:11px;padding:2px}
-  .chip b{display:inline;font-size:1.1em;margin:0}
-  #bar button,#bar button.gold{min-height:0!important;font-size:11px;gap:1px}
-  #bar svg{width:18px!important;height:18px!important}
-}
-@media (orientation:landscape) and (max-height:560px){
-  #top{padding:4px 4px;gap:4px}
-  .chip{padding:3px 2px}
-  #bar{gap:4px;padding-bottom:4px}
-  #bar button,#bar button.gold{min-height:40px}
-  #bar svg{width:22px;height:22px}
-}
-#auto{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4800;background:var(--gold);color:#3b2b00;font-size:20px;min-height:58px;padding:0 26px;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:pop .4s ease-out}
+#auto{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4800;background:var(--gold);color:#3b2b00;font-size:20px;min-height:58px;padding:0 26px;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:pop .4s ease-out}
 #auto[hidden]{display:none}
 @keyframes pop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
-#msg{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;font-size:18px;padding:12px 20px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5000;width:max-content;max-width:90vw;text-align:center}
+#msg{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;font-size:18px;padding:12px 20px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5000;width:max-content;max-width:90vw;text-align:center}
 #msg.on{opacity:1}
 #fx{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:5500}
 #fx[hidden]{display:none}
 </style>
-<nav id="bar">
-  <button id="bNew" type="button" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg>Nytt spill</button>
-  <button id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Angre</button>
-  <button id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Tips</button>
-  <button id="bMenu" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lg">Innstillinger</span><span class="sm">Meny</span></button>
-</nav>
+
 </div>
 <button id="auto" type="button" hidden>Legg opp alle kortene</button>
 <div id="msg" role="status" aria-live="polite"></div>
@@ -166,10 +145,10 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 <style>.spin{width:44px;height:44px;margin:4px auto;border-radius:50%;border:5px solid #e3dccb;border-top-color:#1d6b39;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
 <script src="solver.js"></script>
 <style>
-#idiot{position:fixed;top:0;right:0;bottom:0;left:0;display:none;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-body[data-game=idiot] #idiot{display:block}
+#idiot{position:fixed;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;overflow:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body[data-game=idiot] #idiot{display:flex}
 body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
-#iStage{position:absolute;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}
+#iStage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 #iStage.nt .ic{transition:none!important}
 .ic{transition:left .42s cubic-bezier(.2,.8,.25,1),top .42s cubic-bezier(.2,.8,.25,1),transform .42s cubic-bezier(.2,.8,.25,1),opacity .4s,box-shadow .15s,filter .2s!important}
 .ic.slow{transition:left .64s cubic-bezier(.3,.7,.3,1),top .64s cubic-bezier(.3,.7,.3,1),opacity .4s!important}
@@ -190,17 +169,18 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 #iPileHit{position:absolute;border-radius:14px;z-index:150;border:2px dashed transparent;transition:border-color .2s,background .2s}
 #iPileHit[data-empty="1"]{border-color:rgba(255,255,255,.4)}
 #iPileHit.ready{border-color:var(--gold);background:rgba(255,205,60,.12);z-index:600;animation:turn 1.4s infinite;cursor:pointer}
-#iMsg{position:absolute;z-index:550;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;pointer-events:none;max-width:min(80vw,520px);transition:transform .4s}
-#iMsg .l1{font-size:15px;background:rgba(0,0,0,.38);padding:4px 12px;border-radius:99px}
+#iMsg[hidden]{display:none!important}
+#iMsg{position:absolute;z-index:550;width:max-content;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;pointer-events:none;max-width:min(80vw,520px)}
+#iMsg .l1{font-size:17px;line-height:1.3;background:rgba(0,0,0,.45);color:var(--on-felt);padding:8px 14px;border-radius:14px}
 #iMsg .l1:empty{display:none}
 #iMsg .l2{font-size:19px;font-weight:700;color:var(--gold);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#iStage .seat .act{font-size:14px;opacity:.95;max-width:22em;white-space:normal;line-height:1.25;text-align:left}
+#iDeckN[hidden]{display:none}
 #iDeckN{position:absolute;z-index:500;min-width:28px;height:28px;border-radius:14px;background:#15171c;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;padding:0 6px;pointer-events:none}
 #iBurnN{position:absolute;z-index:500;font-size:13px;opacity:.75;white-space:nowrap;pointer-events:none}
 #iBurn{position:absolute;z-index:700;width:10px;height:10px;margin:-5px;border-radius:50%;pointer-events:none;opacity:0}
 #iBurn.on{animation:burn .8s ease-out}
 @keyframes burn{0%{opacity:1;box-shadow:0 0 0 0 rgba(255,140,40,.9)}100%{opacity:0;box-shadow:0 0 0 120px rgba(255,140,40,0)}}
-.iround{position:absolute;z-index:800;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-items:center}
-.iround svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
 .prow input[type=text]{font:inherit;font-size:17px;min-height:50px;padding:0 12px;border:2px solid #ddd5c4;border-radius:12px;background:#fff;color:#15171c;-webkit-user-select:text;user-select:text}
 .seg.sm label{min-width:0}.seg.sm span{min-height:50px;padding:0 10px;font-size:15px}
@@ -211,8 +191,20 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 #iEndList{font-size:20px;padding-left:0;list-style:none}#iEndList li{padding:6px 0;border-bottom:1px solid #efe9db}#iEndList b{display:inline-block;min-width:64px}
 </style>
 <div id="idiot">
+  <header class="tbar" id="iTop">
+    <div class="ttl">
+      <h1><button id="iGameBtn" class="gbtn" type="button" aria-label="Bytt spill">Idiot<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></h1>
+      <span class="chip gold fit" id="iTurn" hidden></span>
+      <span class="chip" id="iDeckC" hidden><svg class="ci" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 7v11a2 2 0 0 0 2 2"/></svg><span class="lb">Kortstokk</span><b id="iDeckV"></b></span>
+    </div>
+    <nav class="tnav" aria-label="Idiot">
+      <button id="iNewB" type="button" aria-label="Ny runde" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg><span class="lg">Ny runde</span><span class="sm">Ny</span></button>
+      <button id="iPlB" type="button" aria-label="Spillere og regler"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span class="lg">Spillere og regler</span><span class="sm">Spillere</span></button>
+      <button id="iRuleB" type="button" aria-label="Hjelp og hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17.2v.3"/></svg><span class="lg">Hjelp og hint</span><span class="sm">Hjelp</span></button>
+      <button id="iOptB" type="button" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lg">Innstillinger</span><span class="sm">Meny</span></button>
+    </nav>
+  </header>
   <div id="iStage"><div id="iPileHit"></div><div id="iMsg"></div><div id="iDeckN"></div><div id="iBurnN"></div><div id="iBurn"></div></div>
-  <button id="iMenuBtn" class="iround" type="button" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 <div class="modal" id="games" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="gT">
@@ -234,17 +226,10 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <p class="note" id="iSetNote"></p>
     <h3>Regler</h3>
     <label class="sw"><span>5 betyr at neste må legge 5 eller lavere</span><input type="checkbox" data-r="five"></label>
-    <label class="sw"><span>Sjansekort<small>Kan du ikke legge, kan du snu øverste kort i kortstokken og prøve det</small></span><input type="checkbox" data-r="chance"></label>
+    <label class="sw"><span>Sjansekort<small>På din tur kan du snu øverste kort i kortstokken og legge det rett på bunken, i stedet for å legge fra hånden. Passer det ikke, tar du opp bunken.</small></span><input type="checkbox" data-r="chance"></label>
     <label class="sw"><span>Bytt kort før start<small>Bytt kort mellom hånden og kortene med forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
     <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur</small></span><input type="checkbox" data-r="hide"></label>
     <div class="row"><button id="iStart" type="button">Start spillet</button><button id="iSetupClose" type="button" class="alt">Avbryt</button></div>
-  </div>
-</div>
-<div class="modal" id="iMenu" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="imT">
-    <h2 id="imT">Meny</h2>
-    <div class="stackb"><button id="iNew" type="button">Ny runde</button><button id="iSetBtn" type="button" class="alt">Spillere og regler</button><button id="iRulesBtn" type="button" class="alt">Slik spiller du</button><button id="iGames" type="button" class="alt">Bytt spill</button></div>
-    <div class="row"><button id="iMenuClose" type="button" class="alt">Lukk</button></div>
   </div>
 </div>
 <div class="modal" id="iAsk" hidden>
@@ -253,13 +238,16 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 </div>
 <div class="modal" id="iRules" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="irT">
-    <h2 id="irT">Slik spiller du Idiot</h2>
+    <h2 id="irT">Hjelp</h2>
+    <label class="sw"><span>Vis hint<small>Forteller hva du kan gjøre når det er din tur, og lyser opp kortene du kan legge.</small></span><input type="checkbox" id="iHints"></label>
+    <label class="sw"><span>Vis aktivitet<small>Viser ved hver spiller hva de gjorde sist. Teksten står til spilleren har gjort noe nytt.</small></span><input type="checkbox" id="iAct"></label>
+    <h3>Slik spiller du Idiot</h3>
     <p>Målet er å bli kvitt alle kortene sine. Den som sitter igjen med kort til slutt, er Idiot.</p>
     <p>Alle får tre kort med baksiden opp og tre med forsiden opp på bordet, og tre kort på hånden. Før start kan du bytte kort mellom hånden og kortene med forsiden opp.</p>
     <p>Den med laveste kort begynner. Legg ett kort, eller flere like, som er like høyt eller høyere enn det øverste i bunken. Ess er høyest. Så lenge kortstokken varer, trekker du opp til tre kort på hånden.</p>
     <p><b>2</b> kan alltid legges, og etter en 2-er kan neste legge hva som helst. <b>10</b> kan alltid legges og brenner bunken. <b>Fire like</b> på rad brenner også bunken. Når bunken brennes, legger samme spiller igjen.</p>
     <p><b>5</b> (hvis regelen er på): neste må legge 5 eller lavere, eller en 2-er eller 10-er.</p>
-    <p>Kan du ikke legge, kan du prøve sjansekort fra kortstokken. Passer det ikke, tar du opp hele bunken.</p>
+    <p><b>Sjansekort</b> (hvis regelen er på): så lenge det er kort igjen i kortstokken, kan du på din tur velge å snu øverste kort i stokken i stedet for å legge fra hånden, også når du har kort du kan legge. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken.</p>
     <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
     <p><b>Slik legger du:</b> trykk på et kort, trykk på flere like kort hvis du vil legge dem sammen, og trykk «Legg ut» eller på bunken. Trykker du to ganger på samme kort, legges det med en gang.</p>
     <div class="row"><button id="iRulesClose" type="button">Lukk</button></div>
@@ -288,6 +276,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .box button{background:var(--btn);color:#fff;min-height:52px;padding:0 20px;font-size:18px}
 .box button.alt{background:var(--btn-2);color:var(--on-paper)}
 .note{color:var(--on-paper-2);font-size:15px}
+.sw[hidden]{display:none!important}
 .mode{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:12px 14px;border:2px solid #ddd5c4;border-radius:14px;margin:8px 0;cursor:pointer}
 .mode input{width:24px;height:24px;margin:0;accent-color:#1d6b39;grid-row:span 2}
 .mode small{grid-column:2;font-size:15px;color:var(--on-paper-2);line-height:1.35}
@@ -303,6 +292,14 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .sw input::after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .sw input:checked{background:#1d6b39}
 .sw input:checked::after{transform:translateX(22px)}
+.owngrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+#ownFaces h4{margin:12px 0 0;font-size:16px;color:var(--on-paper)}
+.owntile{position:relative}
+.box .owntile .pick{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:0;min-height:0;background:none;color:var(--on-paper);font-size:14px;line-height:1.2;border-radius:8px}
+.owntile i{display:block;width:100%;aspect-ratio:5/7;border-radius:8px;background:#ddd5c4 center/cover no-repeat;box-shadow:0 0 0 2px #ddd5c4;font-style:normal}
+.owntile.has i{box-shadow:0 0 0 3px #1d6b39}
+.owntile i.add{display:grid;place-items:center;font-size:34px;color:var(--on-paper-2)}
+.box .owntile .x{position:absolute;top:-10px;right:-10px;width:34px;height:34px;min-height:0;padding:0;border-radius:17px;background:#15171c;color:#fff;font-size:16px;display:grid;place-items:center}
 .backs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:8px}
 .backs label{cursor:pointer}
 .backs input{position:absolute;opacity:0}
@@ -319,6 +316,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .hmeta{font-size:15px;margin:2px 0 4px}.hrow button{margin-top:8px;width:100%}
 .sb td,.sb th{font-size:15px}.sb small{color:var(--on-paper-2)}.sb tr.me td{background:#fff1b8;font-weight:700}
 #winBoard{text-align:left;margin-top:6px}
+body[data-game=idiot] .konly{display:none}
 #pending{background:#fff4cf;border-radius:12px;padding:12px;margin-top:12px}
 #pending[hidden]{display:none}
 details{margin-top:8px}
@@ -366,9 +364,10 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <div class="modal" id="setm" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="setT">
     <h2 id="setT">Innstillinger</h2>
-    <h3>Spillmodus</h3>
-    <label class="mode"><input type="radio" name="mode" value="classic"><b>Klassisk</b><small>Vanlig 7-kabal.</small></label>
-    <label class="mode"><input type="radio" name="mode" value="pair"><b>Fargepar</b><small>Samme regler, men du får bonuspoeng når du legger kløver på ruter (eller ruter på kløver), eller hjerter på spar (eller spar på hjerter). Flere fargepar på rad gir mer bonus.</small></label>
+    <div class="konly">
+    <h3>Hva spiller du om?</h3>
+    <div id="modes"></div>
+    <label class="sw" id="vegasCumRow"><span>Vegas: samlet konto<small>Pengene fra hvert Vegas-spill legges sammen, så du kan se om du går i pluss over tid.</small></span><input type="checkbox" data-k="vegasCum"></label>
     <h3>Kort fra bunken</h3>
     <div class="seg"><label><input type="radio" name="draw" value="1"><span>1 kort (lettere)</span></label><label><input type="radio" name="draw" value="3"><span>3 kort (vanskeligere)</span></label></div>
     <div id="pending"><p class="note" style="margin:0 0 10px">Spillmodus og antall kort gjelder fra neste spill.</p><button id="applyNew" type="button">Start nytt spill med disse valgene</button></div>
@@ -376,6 +375,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <div id="swShow"></div>
     <h3>Hjelp under spillet</h3>
     <div id="swHelp"></div>
+    </div>
     <h3>Utseende og lyd</h3>
     <p class="note" style="margin:0">Kortdesign</p>
     <div class="seg"><label><input type="radio" name="style" value="art"><span>Symboler</span></label><label><input type="radio" name="style" value="num"><span>Store tall</span></label><label><input type="radio" name="style" value="simple"><span>Enkle</span></label></div>
@@ -385,8 +385,20 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <p class="note" style="margin:12px 0 0">Bakside</p>
     <div class="backs" id="backs"></div>
     <div id="swLook" style="margin-top:8px"></div>
+    <h3>Egne bilder</h3>
+    <label class="sw"><span>Bruk egne bilder<small>Velg bilder fra enheten til baksiden og til ess, knekt, dame og konge. Bildene blir bare lagret på denne enheten. Ingenting lastes opp.</small></span><input type="checkbox" id="ownOn"></label>
+    <div id="ownBox" hidden>
+      <p class="note" style="margin:10px 0 0">Bakside</p>
+      <div class="owngrid" id="ownBack"></div>
+      <p class="note" style="margin:12px 0 0">Bildekort. Trykk på et kort for å velge bilde. Trykk på ✕ for å gå tilbake til det vanlige bildet.</p>
+      <div id="ownFaces"></div>
+      <p class="note" id="ownSimple" style="margin:8px 0 0" hidden>Kortdesignet «Enkle» viser ikke bilder. Velg «Symboler» eller «Store tall» for å se dem.</p>
+      <button type="button" class="alt" id="ownClear" style="margin-top:12px">Fjern alle egne bilder</button>
+    </div>
+    <input type="file" id="ownFile" accept="image/*" hidden>
+    <div class="konly">
     <h3>Statistikk</h3>
-    <table class="stats"><thead><tr><th></th><th>Klassisk</th><th>Fargepar</th></tr></thead><tbody id="statBody"></tbody></table>
+    <p class="note" style="margin:0 0 6px" id="statFor"></p><table class="stats"><tbody id="statBody"></tbody></table>
     <div class="row"><button id="resetStats" type="button" class="alt">Nullstill statistikk</button></div>
     <h3>Slik spiller du</h3>
     <details><summary>Vis forklaring</summary>
@@ -396,6 +408,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <p><b>Poeng:</b> kort fra bunken til bordet +5, kort til de øverste bunkene +10, snu et kort på bordet +5, kort tilbake fra de øverste bunkene −15, snu bunken −50 (1 kort) eller −20 (3 kort). Du får tidsbonus når du vinner på under 10 minutter.</p>
       <p><b>Fargepar:</b> +10 for hvert fargepar, og +5 ekstra for hvert par på rad.</p>
     </details>
+    </div>
     <div class="row"><button id="setClose" type="button">Lukk</button></div>
   </div>
 </div>
@@ -435,9 +448,20 @@ const $=i=>document.getElementById(i),top=a=>a[a.length-1];
 const board=$('board'),stage=$('stage'),KEY='kabal-v2';
 const HOT=window.claude&&window.claude.hot;
 const sideMQ=matchMedia('(orientation:landscape) and (max-height:560px)');
-const DEF={bigIdx:true,autoSolve:true,solvable:true,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'art',letters:'en',back:0,left:false,anim:true,sound:true};
-const blankStat=()=>({played:0,won:0,best:0,fast:0,streak:0,bestStreak:0});
-let S=null,hist=[],set={...DEF},stats={classic:blankStat(),pair:blankStat()},L={},drag=null,sel=null,busy=false,casc=null,autoT=0;
+const MODES={
+  classic:{n:'Klassisk',d:'Vanlig 7-kabal med poeng. 10 poeng for hvert kort du legger opp, 5 for kort fra bunken til bordet og 5 for hvert kort du snur. Jo raskere du vinner, jo større tidsbonus.',m:'score'},
+  timed:{n:'På tid',d:'Som klassisk, men klokka teller: du mister 2 poeng hvert 10. sekund. Vinner du raskt, får du en stor tidsbonus (700 000 delt på antall sekunder).',m:'score'},
+  vegas:{n:'Vegas',d:'Du «betaler» 52 kr for kortstokken og får 5 kr for hvert kort du legger opp. Du kan bare gå gjennom bunken én gang (tre ganger med 3 kort). Klarer du mer enn 11 kort, går du i pluss.',m:'score'},
+  moves:{n:'Færrest trekk',d:'Ingen poeng. Målet er å vinne på så få trekk som mulig. Poengtavlen viser de beste forsøkene med færrest trekk.',m:'moves'},
+  pair:{n:'Fargepar',d:'Som klassisk, men du får bonuspoeng når du legger kløver på ruter (eller ruter på kløver), eller hjerter på spar (eller spar på hjerter). Flere fargepar på rad gir mer bonus.',m:'score'},
+  open:{n:'Åpen kabal',d:'Alle kortene på bordet ligger med forsiden opp fra start, så du kan planlegge hele veien. Vanlige poeng, men ingen poeng for å snu kort.',m:'score'},
+  relax:{n:'Avslappet',d:'Ingen poeng og ingen klokke. Bare legg kabalen i ditt eget tempo.',m:'none'}
+};
+const MKEYS=Object.keys(MODES);
+const DEF={vegasCum:false,bigIdx:true,autoSolve:true,solvable:true,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'art',letters:'en',back:0,left:false,anim:true,sound:true};
+const blankStat=()=>({played:0,won:0,best:null,fast:0,streak:0,bestStreak:0,least:0,bank:0});
+const allStats=()=>{const o={};MKEYS.forEach(m=>o[m]=blankStat());return o};
+let S=null,hist=[],set={...DEF},stats=allStats(),L={},drag=null,sel=null,busy=false,casc=null,autoT=0;
 const fiOf=cw=>Math.round(Math.min(cw*.44,cw*(cw<64?.4:cw<100?.33:.3)*(set.bigIdx?1.15:1)));
 const anim=()=>set.anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -447,12 +471,17 @@ const mk=(cls,txt,key)=>{const d=document.createElement('div');d.className='slot
 mk('st','','s');for(let k=0;k<4;k++)mk('fd','A','f'+k);for(let k=0;k<7;k++)mk('td','K','t'+k);
 const els=[];
 for(let id=0;id<52;id++){const d=document.createElement('div');d.className='c down';d.dataset.id=id;board.appendChild(d);els.push(d)}
+const OKEY='kabal-own';
+let OWN={on:false,back:'',faces:{}};
+try{const o=JSON.parse(localStorage.getItem(OKEY)||'null');if(o&&o.faces)OWN=o}catch(_){}
+const artURL=(r,s)=>(OWN.on&&OWN.faces[ART[r]+'-'+s])||('img/'+ART[r]+'-'+s+'.webp');
 const imgs={};
-for(const r of [1,11,12,13])for(let s=0;s<4;s++){const im=new Image();im.src='img/'+ART[r]+'-'+s+'.webp';imgs[r+'-'+s]=im}
+function loadImgs(){for(const r of [1,11,12,13])for(let s=0;s<4;s++){const u=artURL(r,s);if(imgs[r+'-'+s]&&imgs[r+'-'+s].src.slice(-40)===u.slice(-40))continue;const im=new Image();im.src=u;imgs[r+'-'+s]=im}}
+loadImgs();
 function faceHTML(id){
   const r=rank(id),s=suit(id),lab=LAB[set.letters][r],art=set.style!=='simple';
   let mid,pic=art&&ART[r];
-  if(pic)mid='<div class="art'+(r===1?' ace':'')+'" style="background-image:url(img/'+ART[r]+'-'+s+'.webp)"></div>';
+  if(pic)mid='<div class="art'+(r===1?' ace':'')+'" style="background-image:url('+artURL(r,s)+')"></div>';
   else if(set.style==='num'&&PIPS[r])mid='<div class="bnum'+(r===10?' two':'')+'">'+lab+'</div>';
   else if(art&&PIPS[r])mid='<div class="pips">'+PIPS[r].map(([x,y])=>svgS(s,'left:'+x*100+'%;top:'+y*100+'%')).join('')+'</div>';
   else if(r>10)mid='<div class="big"><span class="court">'+lab+'</span></div>';
@@ -461,7 +490,7 @@ function faceHTML(id){
 }
 function paintFaces(){els.forEach((e,id)=>e.innerHTML=faceHTML(id))}
 function applyBack(){
-  const b=BACKS[set.back];
+  const b=set.back===7?(OWN.on&&OWN.back)||BACKS[0]:BACKS[set.back];
   document.documentElement.style.setProperty('--back',b?'#7a1a26 url('+b+') center/cover':'#a32232 repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)');
 }
 
@@ -490,11 +519,14 @@ function deal(seed,draw){
   const d=window.KabalSolver.seedDeck(seed);
   S={stock:[],waste:[],f:[[],[],[],[]],t:[[],[],[],[],[],[],[]],up:Array(52).fill(false),moves:0,draw:draw||set.draw,mode:set.mode,seed:seed>>>0,score:0,time:0,streak:0,won:false,counted:false,bonus:0,solv:false};
   let k=0;
-  for(let i=0;i<7;i++)for(let j=0;j<=i;j++){const id=d[k++];S.t[i].push(id);if(j===i)S.up[id]=true}
+  for(let i=0;i<7;i++)for(let j=0;j<=i;j++){const id=d[k++];S.t[i].push(id);if(j===i||S.mode==='open')S.up[id]=true}
+  if(S.mode==='vegas')S.score=-52;
   S.stock=d.slice(k);hist=[];
 }
 function snap(){hist.push(JSON.stringify(S));if(hist.length>300)hist.shift()}
 const st=()=>stats[S.mode]||stats.classic;
+const MD=()=>MODES[S.mode]||MODES.classic;
+const passesLeft=()=>S.mode!=='vegas'?Infinity:(S.draw===1?1:3)-1-(S.recyc||0);
 
 /* ---------- moves ---------- */
 let fxQ=[];
@@ -503,6 +535,13 @@ function doMove(w,to,auto){
   const a=pile(w.p,w.i),dest=pile(to.p,to.i),under=top(dest),ids=a.splice(w.x);
   dest.push(...ids);
   let pts=0,msg='',kind='';
+  const flipped=w.p==='t'&&a.length&&!S.up[top(a)];
+  if(flipped)S.up[top(a)]=true;
+  if(S.mode==='vegas'){
+    if(to.p==='f'){if(w.p!=='f')pts=5;kind='found'}else{if(w.p==='f')pts=-5;kind='place'}
+    S.score+=pts;
+    fxQ.push({ids,kind,txt:pts>0?'+'+pts+' kr':pts<0?pts+' kr':'',neg:pts<0});bump();if(!auto)schedAuto();return;
+  }
   if(to.p==='f'){if(w.p!=='f')pts+=10;kind='found'}
   else{
     if(w.p==='w')pts+=5;if(w.p==='f')pts-=15;kind='place';
@@ -511,7 +550,8 @@ function doMove(w,to,auto){
       else S.streak=0;
     }
   }
-  if(w.p==='t'&&a.length&&!S.up[top(a)]){S.up[top(a)]=true;pts+=5}
+  if(flipped)pts+=5;
+  if(MD().m!=='score'){pts=0;msg=''}
   S.score=Math.max(0,S.score+pts);
   fxQ.push({ids,kind,txt:msg||(pts>0?'+'+pts:pts<0?String(pts):''),neg:pts<0});
   bump();
@@ -521,15 +561,17 @@ function drawStock(){
   clearSel();
   if(!S.stock.length){
     if(!S.waste.length){toast('Bunken er tom.');return}
+    if(passesLeft()<=0){toast(S.draw===1?'I Vegas kan du bare gå gjennom bunken én gang.':'I Vegas kan du bare gå gjennom bunken tre ganger.');return}
     snap();S.stock=S.waste.reverse();S.waste=[];S.stock.forEach(id=>S.up[id]=false);
-    const pen=S.draw===1?50:20;S.score=Math.max(0,S.score-pen);
+    if(S.mode==='vegas')S.recyc=(S.recyc||0)+1;
+    else if(MD().m==='score'){const pen=S.draw===1?50:20;S.score=Math.max(0,S.score-pen)}
     snd('flip');bump();return;
   }
   snap();
   const n=Math.min(S.draw,S.stock.length),air=[];
   for(let i=0;i<n;i++){const id=S.stock.pop();S.up[id]=true;S.waste.push(id);if(anim()){const e=els[id];e._air=1;e.style.transitionDuration='.55s';e.style.transitionDelay=i*110+'ms';air.push([e,i*110])}}
   snd('flip');bump();air.forEach(([e,d])=>airFlip(e,d));schedAuto();
-  if(!S.stock.length&&S.waste.length)toast('Bunken er tom. Trykk på pilen for å snu den.');
+  if(!S.stock.length&&S.waste.length)toast(passesLeft()<=0?'Bunken er tom. I Vegas kan du ikke snu den igjen.':S.mode==='vegas'?'Bunken er tom. Du kan snu den '+(passesLeft()===1?'én gang':passesLeft()+' ganger')+' til.':'Bunken er tom. Trykk på pilen for å snu den.');
 }
 function bump(){
   S.moves++;
@@ -571,6 +613,7 @@ function findHint(){
     return tabMoves[0];
   }
   const rest=[...S.stock,...S.waste];
+  if(!S.stock.length&&passesLeft()<=0)return null;
   if(rest.some(id=>[0,1,2,3].some(k=>canF(id,k))||[0,1,2,3,4,5,6].some(k=>canT(id,k))))return'stock';
   return null;
 }
@@ -650,7 +693,7 @@ function render(){
   place(slots.s,...L.stock);
   for(let k=0;k<4;k++){place(slots['f'+k],...L.found(k));slots['f'+k].style.zIndex=k}
   for(let k=0;k<7;k++)place(slots['t'+k],L.tx(k),ty);
-  slots.s.classList.toggle('re',!S.stock.length&&S.waste.length>0);
+  slots.s.classList.toggle('re',!S.stock.length&&S.waste.length>0&&passesLeft()>0);
   S.stock.forEach((id,i)=>pos(id,L.stock[0],L.stock[1],10+i,false));
   const wl=S.waste.length,s0=Math.max(0,wl-3);
   S.waste.forEach((id,i)=>{const n=S.draw===3&&i>s0?i-s0:0;pos(id,L.waste[0]+n*L.fan[0],L.waste[1]+n*L.fan[1],100+i,true)});
@@ -669,9 +712,8 @@ function render(){
     a.forEach((id,i)=>{pos(id,L.tx(k),y,300+i,S.up[id]);if(i>0&&!S.up[a[i-1]])els[id].classList.add('lit');if(i===a.length-1)maxY=Math.max(maxY,y+ch);y+=S.up[id]?dU:dD});
   });
   board.style.height=Math.max(H,maxY+g)+'px';
-  $('vScore').textContent=S.score;$('vMoves').textContent=S.moves;$('vTime').textContent=fmt(S.time);
-  $('cScore').hidden=!set.showScore;$('cTime').hidden=!set.showTime;$('cMoves').hidden=!set.showMoves;
-  $('modeTag').hidden=S.mode!=='pair';$('cSolv').hidden=!S.solv;
+  paintChips();
+  $('cSolv').hidden=!S.solv||S.mode==='vegas';
   $('bUndo').disabled=!hist.length||busy;
   $('auto').hidden=!canAuto()||busy;
   if(set.autoSolve&&!autoRun&&!busy&&!drag&&allOpen()){autoRun=true;setTimeout(()=>{if(allOpen()&&!busy)autoFinish();else autoRun=false},anim()?450:0)}
@@ -721,6 +763,7 @@ const onDown=e=>{
   const c=e.target.closest('.c'),sl=e.target.closest('.slot');
   if(c){
     const id=+c.dataset.id,w=where(id);
+    if(!w)return;
     if(w.p==='s'){drawStock();return}
     const ids=movable(w);
     drag={w,ids,sx:e.clientX,sy:e.clientY,on:false,o:ids&&ids.map(i=>[els[i]._x,els[i]._y])};
@@ -876,22 +919,25 @@ function touchGame(){
 }
 function recordAttempt(won){
   if(!S||!S.counted||S.rec)return;S.rec=true;
+  if(S.mode==='vegas'){stats.vegas.bank=(stats.vegas.bank||0)+S.score;save()}
   const g=H.g[gkey(S.seed,S.draw)];if(!g)return;
   g.a.push({d:Date.now(),score:won?S.score+S.bonus:S.score,time:Math.floor(S.time),moves:S.moves,won,mode:S.mode});
   g.a=g.a.slice(-25);g.last=Date.now();saveH();
 }
 const when=t=>new Date(t).toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function board3(g,hl){
-  const a=g.a.map((x,i)=>({...x,i})).sort((x,y)=>(y.won-x.won)||(y.score-x.score)||(x.time-y.time));
+function board3(g,hl,mode){
+  mode=mode||(S&&S.mode)||'classic';const M=MODES[mode]||MODES.classic;
+  const a=g.a.filter(x=>(x.mode||'classic')===mode).map((x,i)=>({...x,i:g.a.indexOf(x)})).sort((x,y)=>(y.won-x.won)||(M.m==='moves'?x.moves-y.moves:M.m==='score'?y.score-x.score:0)||(x.time-y.time));
+  if(!a.length&&g.a.length)return '<p class="note">Ingen forsøk i «'+M.n+'» ennå.</p>';
   if(!a.length)return '<p class="note">Ingen forsøk registrert ennå.</p>';
-  return '<table class="stats sb"><thead><tr><th>#</th><th>Poeng</th><th>Tid</th><th>Trekk</th><th>Når</th></tr></thead><tbody>'+a.slice(0,8).map((x,r)=>'<tr'+(x.i===hl?' class="me"':'')+'><td>'+(r+1)+'</td><td>'+x.score+(x.won?'':' <small>(ikke ferdig)</small>')+'</td><td>'+fmt(x.time)+'</td><td>'+x.moves+'</td><td>'+when(x.d)+'</td></tr>').join('')+'</tbody></table>';
+  return '<table class="stats sb"><thead><tr><th>#</th><th>'+(M.m==='score'?(mode==='vegas'?'Resultat':'Poeng'):'')+'</th><th>Tid</th><th>Trekk</th><th>Når</th></tr></thead><tbody>'+a.slice(0,8).map((x,r)=>'<tr'+(x.i===hl?' class="me"':'')+'><td>'+(r+1)+'</td><td>'+(M.m==='score'?x.score+(mode==='vegas'?' kr':''):x.won?'Vunnet':'')+(x.won?'':' <small>(ikke ferdig)</small>')+'</td><td>'+fmt(x.time)+'</td><td>'+x.moves+'</td><td>'+when(x.d)+'</td></tr>').join('')+'</tbody></table>';
 }
 function showHist(){
   const rows=H.o.map(k=>{const g=H.g[k];if(!g)return'';
-    const won=g.a.filter(x=>x.won),best=won.length?Math.max(...won.map(x=>x.score)):null,cur=S&&gkey(S.seed,S.draw)===k;
+    const won=g.a.filter(x=>x.won),best=won.length?Math.max(...won.map(x=>x.score)):null,bestM=won.length?Math.min(...won.map(x=>x.moves)):null,cur=S&&gkey(S.seed,S.draw)===k;
     return '<div class="hrow'+(cur?' cur':'')+'"><div class="hhead"><b>'+gid(g.seed)+'</b><span>'+(g.draw===3?'3 kort':'1 kort')+' · '+when(g.last)+'</span></div>'+
-      '<div class="hmeta">'+(won.length?'Vunnet '+won.length+' av '+g.a.length+' · beste '+best+' poeng':g.a.length?'Ikke vunnet ennå · '+g.a.length+' forsøk':(cur?'Pågår nå':'Ikke fullført'))+(cur?' · <b>dette spillet</b>':'')+'</div>'+
-      '<details><summary>Poengtavle</summary>'+board3(g,-1)+'</details><button type="button" data-k="'+k+'">Spill dette spillet igjen</button></div>'}).join('');
+      '<div class="hmeta">'+(won.length?'Vunnet '+won.length+' av '+g.a.length+' · færrest trekk '+bestM:g.a.length?'Ikke vunnet ennå · '+g.a.length+' forsøk':(cur?'Pågår nå':'Ikke fullført'))+(cur?' · <b>dette spillet</b>':'')+'</div>'+
+      '<details><summary>Poengtavle</summary>'+board3(g,-1,set.mode)+'</details><button type="button" data-k="'+k+'">Spill dette spillet igjen</button></div>'}).join('');
   $('histList').innerHTML=rows||'<p>Ingen spill ennå. Spill et spill, så dukker det opp her.</p>';
   hide('newm');show('hist');
 }
@@ -927,11 +973,13 @@ const hide=i=>{$(i).hidden=true};
 /* ---------- winning ---------- */
 function win(){
   S.won=true;clearTimeout(autoT);
-  S.bonus=Math.max(0,600-Math.floor(S.time));
+  const t=Math.floor(S.time),M=MD();
+  S.bonus=S.mode==='timed'?(t>=30?Math.round(700000/t):0):M.m==='score'&&S.mode!=='vegas'?Math.max(0,600-t):0;
   const total=S.score+S.bonus,s=st(),recs=[];
   s.won++;s.played=Math.max(s.played,s.won);s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);
-  if(total>s.best){if(s.best)recs.push('Ny poengrekord!');s.best=total}
-  if(!s.fast||S.time<s.fast){if(s.fast)recs.push('Raskeste seier!');s.fast=Math.floor(S.time)}
+  if(M.m==='score'&&(s.best==null||total>s.best)){if(s.best!=null)recs.push(S.mode==='vegas'?'Nytt beste Vegas-resultat!':'Ny poengrekord!');s.best=total}
+  if(!s.least||S.moves<s.least){if(s.least&&M.m==='moves')recs.push('Færrest trekk hittil!');s.least=S.moves}
+  if(!s.fast||t<s.fast){if(s.fast)recs.push('Raskeste seier!');s.fast=t}
   S.recs=recs;recordAttempt(true);save();
   snd('win');
   setTimeout(()=>cascade(),anim()?450:0);
@@ -939,12 +987,17 @@ function win(){
 }
 function showWin(){
   if(!S.won)return;
-  $('winTxt').textContent='Du la kabalen på '+S.moves+' trekk'+(S.mode==='pair'?' i Fargepar-modus.':'.');
-  const n=[['Poeng',S.score+S.bonus],['Tid',fmt(S.time)],['Tidsbonus','+'+S.bonus]];
+  const M=MD(),kr=v=>(v>0?'+':'')+v+' kr';
+  $('winTxt').textContent='Du la kabalen på '+S.moves+' trekk'+(S.mode==='classic'?'.':' i «'+M.n+'».');
+  let n;
+  if(S.mode==='vegas')n=[['Resultat',kr(S.score)],['Tid',fmt(S.time)],...(set.vegasCum?[['Konto',kr(stats.vegas.bank||0)]]:[['Trekk',S.moves]])];
+  else if(M.m==='moves')n=[['Trekk',S.moves],['Tid',fmt(S.time)],['Færrest hittil',st().least]];
+  else if(M.m==='none')n=[['Trekk',S.moves],['Tid',fmt(S.time)]];
+  else n=[['Poeng',S.score+S.bonus],['Tid',fmt(S.time)],['Tidsbonus','+'+S.bonus]];
   $('winNums').innerHTML=n.map(x=>'<div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('');
-  $('recs').textContent=[...(S.recs||[]),'Du har vunnet '+st().won+' av '+st().played+' spill.'].join(' ');
+  $('recs').textContent=[...(S.recs||[]),'Du har vunnet '+st().won+' av '+st().played+' spill i «'+M.n+'».'].join(' ');
   const g=H.g[gkey(S.seed,S.draw)];
-  $('winBoard').innerHTML=g?'<p class="note" style="margin:6px 0">Poengtavle for spill '+gid(S.seed)+'</p>'+board3(g,g.a.length-1):'';
+  $('winBoard').innerHTML=g?'<p class="note" style="margin:6px 0">Poengtavle for spill '+gid(S.seed)+' («'+M.n+'»)</p>'+board3(g,g.a.length-1,S.mode):'';
   show('win');
 }
 function cardCanvas(id){
@@ -1003,13 +1056,69 @@ const SW={
   swLook:[['bigIdx','Ekstra store tall i hjørnet','Gjør tallet og symbolet i hjørnet av kortene større'],['left','Venstrehendt oppsett','Bunken på høyre side'],['anim','Animasjoner'],['sound','Lyd']]
 };
 for(const box in SW)$(box).innerHTML=SW[box].map(([k,t,s])=>'<label class="sw"><span>'+t+(s?'<small>'+s+'</small>':'')+'</span><input type="checkbox" data-k="'+k+'"></label>').join('');
-$('backs').innerHTML=BACKS.map((b,i)=>'<label title="Bakside '+(i+1)+'"><input type="radio" name="back" value="'+i+'"><i style="background:'+(b?'url('+b+') center/cover':'#a32232 repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)')+'"></i></label>').join('');
+function paintBacks(){
+  const list=BACKS.map((b,i)=>[i,b]);if(OWN.on&&OWN.back)list.push([7,OWN.back]);
+$('backs').innerHTML=list.map(([i,b])=>'<label title="'+(i===7?'Egen bakside':'Bakside '+(i+1))+'"><input type="radio" name="back" value="'+i+'"><i style="background:'+(b?'url('+b+') center/cover':'#a32232 repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)')+'"></i></label>').join('');
+}
+paintBacks();
+$('modes').innerHTML=MKEYS.map(k=>'<label class="mode"><input type="radio" name="mode" value="'+k+'"><b>'+MODES[k].n+'</b><small>'+MODES[k].d+'</small></label>').join('');
+/* ---------- egne bilder ---------- */
+const SUITN=['Spar','Hjerter','Ruter','Kløver'],ARTN={a:'ess',j:'knekt',q:'dame',k:'konge'};
+function paintOwn(){
+  $('ownOn').checked=!!OWN.on;$('ownBox').hidden=!OWN.on;$('ownSimple').hidden=set.style!=='simple';
+  const tile=(key,u,lab,has,pick)=>'<div class="owntile'+(has?' has':'')+'"><button type="button" class="pick" data-o="'+key+'" aria-label="'+(pick||'Velg bilde for '+lab)+'">'+(u?'<i style="background-image:url('+u+')"></i>':'<i class="add">+</i>')+'<span>'+lab+'</span></button>'+(has?'<button type="button" class="x" data-x="'+key+'" aria-label="Fjern eget bilde for '+lab+'">✕</button>':'')+'</div>';
+  $('ownBack').innerHTML=tile('back',OWN.back,OWN.back?'Egen bakside':'Velg bakside',!!OWN.back,'Velg bilde til baksiden');
+  $('ownFaces').innerHTML=[0,1,2,3].map(su=>'<h4>'+SUITN[su]+'</h4><div class="owngrid">'+['a','k','q','j'].map(a=>{const k=a+'-'+su,o=OWN.faces[k];return tile(k,o||'img/'+k+'.webp',SUITN[su].toLowerCase()+' '+ARTN[a],!!o)}).join('')+'</div>').join('');
+}
+function saveOwn(){
+  try{localStorage.setItem(OKEY,JSON.stringify(OWN));return true}
+  catch(_){toast('Det er ikke plass til flere bilder på enheten. Fjern noen bilder og prøv igjen.');return false}
+}
+function ownChanged(){loadImgs();paintFaces();applyBack();paintBacks();syncSet();paintOwn();window.Idiot&&window.Idiot.repaint();render()}
+function cropTo(file,w,h){
+  return new Promise((ok,bad)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      const iw=im.naturalWidth,ih=im.naturalHeight,want=w/h;let sw=iw,sh=ih,sx=0,sy=0;
+      if(iw/ih>want){sw=ih*want;sx=(iw-sw)/2}else{sh=iw/want;sy=(ih-sh)*.3}
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+      x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,sx,sy,sw,sh,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82));
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);bad()};im.src=u;
+  });
+}
+let ownTarget=null;
+$('ownOn').onchange=e=>{OWN.on=e.target.checked;if(!OWN.on&&set.back===7){set.back=0;save()}saveOwn();ownChanged()};
+$('ownBox').addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');
+  if(x){e.stopPropagation();const k=x.dataset.x;if(k==='back'){OWN.back='';if(set.back===7){set.back=0;save()}}else delete OWN.faces[k];saveOwn();ownChanged();return}
+  const t=e.target.closest('[data-o]');if(!t)return;ownTarget=t.dataset.o;$('ownFile').value='';$('ownFile').click();
+});
+$('ownFile').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f||!ownTarget)return;
+  try{
+    const d=await cropTo(f,420,588),k=ownTarget,old=k==='back'?OWN.back:OWN.faces[k];
+    if(k==='back')OWN.back=d;else OWN.faces[k]=d;
+    if(!saveOwn()){if(k==='back')OWN.back=old||'';else if(old)OWN.faces[k]=old;else delete OWN.faces[k];return}
+    if(k==='back'){set.back=7;save()}
+    ownChanged();toast('Bildet er lagt inn.');
+  }catch(_){toast('Klarte ikke å lese bildet. Prøv et annet bilde.')}
+};
+$('ownClear').onclick=()=>{if(!confirmOwn())return;OWN={on:true,back:'',faces:{}};if(set.back===7){set.back=0;save()}saveOwn();ownChanged()};
+function confirmOwn(){return !Object.keys(OWN.faces).length&&!OWN.back?true:window.confirm('Fjerne alle egne bilder? Du kan velge dem på nytt senere.')}
 function syncSet(){
-  document.querySelectorAll('#setm input[type=checkbox]').forEach(i=>i.checked=!!set[i.dataset.k]);
+  if($('ownOn'))paintOwn();
+  document.querySelectorAll('#setm input[type=checkbox][data-k]').forEach(i=>i.checked=!!set[i.dataset.k]);
   for(const n of['mode','draw','style','letters','back'])document.querySelectorAll('#setm input[name='+n+']').forEach(i=>i.checked=String(set[n])===i.value);
   $('pending').hidden=!(S.moves>0&&!S.won&&(S.mode!==set.mode||S.draw!==set.draw));
-  const rows=[['Spill','played'],['Vunnet','won'],['Vinnprosent',s=>s.played?Math.round(100*s.won/s.played)+' %':'–'],['Beste poeng',s=>s.best||'–'],['Raskeste seier',s=>s.fast?fmt(s.fast):'–'],['Seire på rad nå','streak'],['Flest seire på rad','bestStreak']];
-  $('statBody').innerHTML=rows.map(([t,f])=>'<tr><td>'+t+'</td>'+['classic','pair'].map(m=>'<td>'+(typeof f==='string'?stats[m][f]:f(stats[m]))+'</td>').join('')+'</tr>').join('');
+  $('vegasCumRow').hidden=set.mode!=='vegas';
+  const sm=stats[set.mode]||blankStat(),SM=MODES[set.mode]||MODES.classic,kr=v=>(v>0?'+':'')+v+' kr';
+  $('statFor').textContent='Statistikk for «'+SM.n+'»';
+  const rows=[['Spill',sm.played],['Vunnet',sm.won],['Vinnprosent',sm.played?Math.round(100*sm.won/sm.played)+' %':'–']];
+  if(SM.m==='score')rows.push([set.mode==='vegas'?'Beste resultat':'Beste poeng',sm.best==null?'–':set.mode==='vegas'?kr(sm.best):sm.best]);
+  if(set.mode==='vegas')rows.push(['Samlet konto',kr(sm.bank||0)]);
+  rows.push(['Færrest trekk',sm.least||'–'],['Raskeste seier',sm.fast?fmt(sm.fast):'–'],['Seire på rad nå',sm.streak],['Flest seire på rad',sm.bestStreak]);
+  $('statBody').innerHTML=rows.map(([t,v])=>'<tr><td>'+t+'</td><td>'+v+'</td></tr>').join('');
 }
 $('setm').addEventListener('change',e=>{
   const i=e.target;
@@ -1017,6 +1126,7 @@ $('setm').addEventListener('change',e=>{
   else if(i.name==='draw'||i.name==='back')set[i.name]=+i.value;
   else set[i.name]=i.value;
   if(i.name==='mode'||i.name==='draw'){if(S.moves===0&&!S.won){S.mode=set.mode;S.draw=set.draw}}
+  if(i.id==='ownOn'||i.id==='ownFile')return;
   if(i.name==='style'||i.name==='letters'){paintFaces();window.Idiot&&window.Idiot.repaint()}
   if(i.name==='back')applyBack();
   if(i.dataset.k==='sound'&&set.sound){audio();snd('found')}
@@ -1028,7 +1138,7 @@ $('setm').addEventListener('change',e=>{
 });
 $('applyNew').onclick=()=>{hide('setm');newGame()};
 $('resetStats').onclick=()=>show('reset');
-$('resYes').onclick=()=>{stats={classic:blankStat(),pair:blankStat()};save();hide('reset');syncSet()};
+$('resYes').onclick=()=>{stats=allStats();save();hide('reset');syncSet()};
 $('resNo').onclick=()=>hide('reset');
 $('bUndo').onclick=undo;$('bHint').onclick=hint;$('auto').onclick=autoFinish;
 $('bNew').onclick=()=>{if(busy)return;$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(S.solv?' · kan vinnes':'');show('newm')};
@@ -1037,7 +1147,8 @@ $('nRestart').onclick=()=>{if(S.counted&&!S.won)st().streak=0;startDeal(S.seed,S
 $('nHist').onclick=showHist;$('nClose').onclick=()=>hide('newm');$('hClose').onclick=()=>hide('hist');
 $('winReplay').onclick=()=>{startDeal(S.seed,S.solv,S.draw);prefetch()};
 $('askYes').onclick=newGame;$('askNo').onclick=()=>hide('ask');
-$('bMenu').onclick=()=>{syncSet();show('setm');$('setm').querySelector('.box').scrollTop=0};
+window.openSettings=()=>{syncSet();show('setm');$('setm').querySelector('.box').scrollTop=0};
+$('bMenu').onclick=window.openSettings;
 $('setClose').onclick=()=>hide('setm');
 $('winNew').onclick=newGame;$('winClose').onclick=()=>{hide('win');stopCasc()};
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='win')m.hidden=true}));
@@ -1049,10 +1160,29 @@ let rt;const relayout=()=>{if(!S)return;clearTimeout(rt);rt=setTimeout(()=>{boar
 addEventListener('resize',relayout);if(sideMQ.addEventListener)sideMQ.addEventListener('change',relayout);else if(sideMQ.addListener)sideMQ.addListener(relayout);
 if(window.ResizeObserver)new ResizeObserver(relayout).observe(stage);
 
+function fitBar(id){
+  const b=$(id);if(!b||!b.offsetParent)return;const t=b.querySelector('.ttl'),g=b.querySelector('.cgrp')||t;
+  let f=1;g.style.fontSize='';
+  while(t.scrollWidth>t.clientWidth+1&&f>.72){f-=.04;g.style.fontSize=f+'em'}
+}
+window.fitBar=fitBar;
+addEventListener('resize',()=>{fitBar('top');fitBar('iTop')});
+function paintChips(){
+  const m=MD(),veg=S.mode==='vegas';
+  $('vScore').textContent=veg?(S.score>0?'+':'')+S.score+' kr':S.score;$('vMoves').textContent=S.moves;$('vTime').textContent=fmt(S.time);
+  $('lScore').textContent=veg?'Vegas':'Poeng';
+  $('cScore').hidden=!set.showScore||m.m!=='score';$('cTime').hidden=!set.showTime||S.mode==='relax';$('cMoves').hidden=!(set.showMoves||m.m==='moves');
+  const bank=(stats.vegas.bank||0)+(S.counted&&!S.rec?S.score:0);
+  $('cBank').hidden=!(veg&&set.vegasCum&&set.showScore);$('vBank').textContent=(bank>0?'+':'')+bank+' kr';
+  $('modeTag').hidden=S.mode==='classic';$('modeTag').textContent=m.n;
+  fitBar('top');
+}
 /* ---------- clock ---------- */
 setInterval(()=>{
   if(!S||S.won||!S.counted||document.hidden||!$('win').hidden||document.body.dataset.game==='idiot')return;
-  S.time++;$('vTime').textContent=fmt(S.time);if(S.time%5===0)save();
+  S.time++;$('vTime').textContent=fmt(S.time);if(S.time%60===0||S.time<2)fitBar('top');
+  if(S.mode==='timed'&&S.time%10===0){S.score=Math.max(0,S.score-2);$('vScore').textContent=S.score}
+  if(S.time%5===0)save();
 },1000);
 
 /* ---------- saving ---------- */
@@ -1066,7 +1196,7 @@ function load(d){
 function start(d){
   d=load(d);
   if(d&&d.set)set={...DEF,...d.set};
-  if(d&&d.st)stats={classic:{...blankStat(),...d.st.classic},pair:{...blankStat(),...d.st.pair}};
+  if(d&&d.st){stats=allStats();for(const m in d.st)if(stats[m])stats[m]={...blankStat(),...d.st[m]}}
   applyBack();paintFaces();
   if(d&&d.g&&d.g.t){
     S={mode:'classic',score:0,time:0,streak:0,bonus:0,draw:1,...d.g};hist=d.h||[];if(S.seed==null)S.legacy=true;
