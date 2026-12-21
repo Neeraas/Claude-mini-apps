@@ -79,6 +79,10 @@ button:active:not(:disabled){transform:scale(.96)}
 .big{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:calc(var(--cw)*.6);line-height:1}
 .big.ace{font-size:calc(var(--cw)*.78);bottom:5%}
 .court{display:inline-block;font-size:.66em;border:calc(var(--cw)*.025) solid currentColor;border-radius:calc(var(--cw)*.07);padding:.08em .2em}
+.pips{position:absolute;left:14%;right:14%;top:calc(var(--fi)*1.25 + var(--cw)*.08);bottom:9%}
+.pips i{position:absolute;font-style:normal;font-size:calc(var(--cw)*.23);line-height:1;transform:translate(-50%,-50%)}
+.k .pips i{font-size:calc(var(--cw)*.27)}
+.pips i.u{transform:translate(-50%,-50%) rotate(180deg)}
 .art{position:absolute;left:6%;right:6%;top:calc(var(--fi)*1.15 + var(--cw)*.05);bottom:5%;background:center/cover no-repeat;border-radius:calc(var(--r)*.55)}
 .fl{position:absolute;z-index:4500;pointer-events:none;font-weight:700;color:var(--gold);font-size:max(16px,calc(var(--cw)*.22));text-shadow:0 2px 5px rgba(0,0,0,.65);white-space:nowrap;animation:fl 1.2s ease-out forwards}
 .fl.pair{color:#ffe68a;font-size:max(18px,calc(var(--cw)*.26))}
@@ -238,6 +242,10 @@ const SU=['\u2660\uFE0E','\u2665\uFE0E','\u2666\uFE0E','\u2663\uFE0E'];
 const LAB={en:['','A','2','3','4','5','6','7','8','9','10','J','Q','K'],no:['','A','2','3','4','5','6','7','8','9','10','Kn','D','K']};
 const ART={1:'a',11:'j',12:'q',13:'k'};
 const PART=[1,0,3,2];
+const A=.15,B=.85,M=.5,T3=1/3,T6=2/3;
+const PIPS={2:[[M,0],[M,1]],3:[[M,0],[M,.5],[M,1]],4:[[A,0],[B,0],[A,1],[B,1]],5:[[A,0],[B,0],[M,.5],[A,1],[B,1]],
+6:[[A,0],[B,0],[A,.5],[B,.5],[A,1],[B,1]],7:[[A,0],[B,0],[M,.25],[A,.5],[B,.5],[A,1],[B,1]],8:[[A,0],[B,0],[M,.25],[A,.5],[B,.5],[M,.75],[A,1],[B,1]],
+9:[[A,0],[B,0],[A,T3],[B,T3],[M,.5],[A,T6],[B,T6],[A,1],[B,1]],10:[[A,0],[B,0],[M,1/6],[A,T3],[B,T3],[A,T6],[B,T6],[M,5/6],[A,1],[B,1]]};
 const BACKS=['img/b-0.webp','img/b-1.webp','img/b-2.webp','img/b-3.webp','img/b-4.webp','img/b-5.webp',''];
 const suit=id=>Math.floor(id/13),rank=id=>id%13+1,red=id=>{const s=suit(id);return s===1||s===2};
 const $=i=>document.getElementById(i),top=a=>a[a.length-1];
@@ -260,6 +268,7 @@ function faceHTML(id){
   const r=rank(id),s=suit(id),lab=LAB[set.letters][r],sy=SU[s];
   let mid;
   if(set.style==='art'&&ART[r])mid='<div class="art" style="background-image:url(img/'+ART[r]+'-'+s+'.webp)"></div>';
+  else if(set.style==='art'&&PIPS[r])mid='<div class="pips">'+PIPS[r].map(([x,y])=>'<i'+(y>.5?' class="u"':'')+' style="left:'+x*100+'%;top:'+y*100+'%">'+sy+'</i>').join('')+'</div>';
   else if(r>10)mid='<div class="big"><span class="court">'+lab+'</span></div>';
   else mid='<div class="big'+(r===1?' ace':'')+'">'+sy+'</div>';
   return '<div class="f '+(red(id)?'r':'k')+'"><div class="cr"><b>'+lab+'</b><span>'+sy+'</span></div>'+mid+'</div>';
@@ -647,6 +656,9 @@ function cardCanvas(id){
   if(set.style==='art'&&ART[rr]&&im&&im.complete&&im.naturalWidth){
     const ax=w*.06,ay=L.fi*1.15+w*.05,aw=w*.88,ah=h*.95-ay,sc=Math.max(aw/im.naturalWidth,ah/im.naturalHeight),sw=aw/sc,sh=ah/sc;
     x.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,ax,ay,aw,ah);
+  }else if(set.style==='art'&&PIPS[rr]){
+    const l=w*.14,t=L.fi*1.25+w*.08,pw=w*.72,ph=h*.91-t;x.textAlign='center';x.textBaseline='middle';x.font='700 '+Math.round(w*.23)+'px Arial,sans-serif';
+    for(const[px,py]of PIPS[rr]){x.save();x.translate(l+px*pw,t+py*ph);if(py>.5)x.rotate(Math.PI);x.fillText(SU[s],0,0);x.restore()}
   }else{x.textAlign='center';x.textBaseline='bottom';x.font='700 '+Math.round(w*.6)+'px "Atkinson Hyperlegible",Arial,sans-serif';x.fillText(rr>10?LAB[set.letters][rr]:SU[s],w/2,h*.92)}
   return c;
 }

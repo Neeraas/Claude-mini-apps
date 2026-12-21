@@ -12,7 +12,7 @@ Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, nors
 - Venstrehendt oppsett, animasjoner og lyd kan slås av og på.
 - Statistikk per modus. Fungerer i stående og liggende format på alle iPhone- og iPad-størrelser.
 
-Kortkunsten er laget med Nano Banana Pro i Higgsfield.
+Kortkunsten er laget med Nano Banana Pro i Higgsfield. Hver farge er en «familie»: spar (svart hår, gotisk), hjerter (blond, rødt), ruter (kobberrødt hår, gull og brokade) og kløver (kastanjebrunt hår, nordisk). Tallkortene har like mange symboler som tallet.
 
 ## Installere (med nett, én gang)
 1. Åpne adressen i Safari og vent et par sekunder.
@@ -20,4 +20,4 @@ Kortkunsten er laget med Nano Banana Pro i Higgsfield.
 3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v2`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v3`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
