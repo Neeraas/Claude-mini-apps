@@ -500,7 +500,7 @@
     let h = '<span class="nm">' + esc(p.name) + (p.place ? ' · ' + (p.place === G.players.length ? 'Idiot' : p.place + '. plass') : '') + '</span>';
     const act = setup.act && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
     if (!p.human) return h + '<span class="ct">' + (on && G.phase === 'play' ? 'tenker …' : cnt) + '</span>' + act;
-    if (G.phase === 'swap' && on) return h + '<button type="button" data-a="ready" class="go">Klar</button>';
+    if (G.phase === 'swap' && on) return '<button type="button" data-a="ready" class="go" aria-label="' + esc(p.name) + ': ferdig med å bytte">Klar</button>';
     if (G.phase !== 'play' || !on || busy) return h + (p.place ? '' : '<span class="ct">' + (showHand(p) ? '' : cnt) + '</span>') + act;
     const z = zoneOf(p);
     if (sel.length) {
