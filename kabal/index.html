@@ -43,6 +43,8 @@ button:active:not(:disabled){transform:scale(.96)}
 .chip[hidden]{display:none}
 .chip.gold,#modeTag{background:var(--gold);color:#3b2b00;font-weight:700}
 .cgrp{display:contents}
+.chip.fit[hidden]{display:none!important}
+#iDeckN:empty{display:none}
 .chip.fit{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block}
 .chip .ci{display:none;width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tnav{display:flex;gap:calc(var(--u)*.3);flex:none}
@@ -109,15 +111,20 @@ button:active:not(:disabled){transform:scale(.96)}
 .court{display:inline-block;font-size:.66em;border:calc(var(--cw)*.025) solid currentColor;border-radius:calc(var(--cw)*.07);padding:.08em .2em}
 .sv{display:block;fill:currentColor}
 .cr .sv{width:calc(var(--fi)*.82);height:calc(var(--fi)*.82)}
-.pips{position:absolute;left:18%;right:18%;top:calc(var(--fi)*1.25 + var(--cw)*.22);bottom:10%}
-.pips .sv{position:absolute;width:calc(var(--cw)*.19);height:calc(var(--cw)*.19);transform:translate(-50%,-50%)}
+.hf{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}.hf.b{transform:rotate(180deg)}
+.pips{position:absolute;left:8%;right:8%;top:calc(var(--fi)*1.12 + var(--cw)*.15);bottom:calc(var(--fi)*1.12 + var(--cw)*.15)}
+.pips .sv{position:absolute;width:calc(var(--cw)*var(--ps));height:calc(var(--cw)*var(--ps));transform:translate(-50%,-50%)}
+.midt{position:absolute;left:16%;top:50%;transform:translateY(-50%)}.midt .sv{width:calc(var(--cw)*.3);height:calc(var(--cw)*.3)}
+.f.num .cr{font-size:calc(var(--cw)*.62)}.f.num .cr .sv{width:calc(var(--cw)*.36);height:calc(var(--cw)*.36)}
+.f.num.ten .cr{font-size:calc(var(--cw)*.55);letter-spacing:-.07em}.f.num.ten .cr .sv{width:calc(var(--cw)*.28);height:calc(var(--cw)*.28)}
+.cov .f.num .cr{font-size:var(--fi)}.cov .f.num .cr .sv{width:calc(var(--fi)*.82);height:calc(var(--fi)*.82)}
 .f.pic{background:var(--tint)}
 .f.pic .cr{z-index:1;text-shadow:0 0 3px var(--tint),0 0 6px var(--tint)}
 .f.pic .cr .sv{filter:drop-shadow(0 0 2px var(--tint))}
-.art{position:absolute;top:0;right:0;bottom:0;left:0;background:no-repeat center top/cover}
-.art.ace{background-position:center}
-.bnum{position:absolute;left:0;right:0;top:var(--band);bottom:3%;display:grid;place-items:center;font-size:calc(var(--cw)*.95);line-height:.9;letter-spacing:-.04em}
-.bnum.two{font-size:calc(var(--cw)*.74);letter-spacing:-.07em}
+.art{position:absolute;top:0;right:0;bottom:0;left:0;background:no-repeat center top/86% auto;-webkit-clip-path:polygon(0 0,100% 0,100% 44%,0 56%);clip-path:polygon(0 0,100% 0,100% 44%,0 56%)}
+.art.low{background-size:72% auto}
+.art.own{bottom:44%;background:no-repeat center 30%/cover;-webkit-clip-path:polygon(0 0,100% 0,100% 78.6%,0 100%);clip-path:polygon(0 0,100% 0,100% 78.6%,0 100%)}
+.art.ace{background-size:60% auto;background-position:-10% 50%;-webkit-clip-path:inset(27% 50% 27% 0);clip-path:inset(27% 50% 27% 0)}
 .big .sv{width:calc(var(--cw)*.5);height:calc(var(--cw)*.5);margin:0 auto}
 .fl{position:absolute;z-index:4500;pointer-events:none;font-weight:700;color:var(--gold);font-size:max(16px,calc(var(--cw)*.22));text-shadow:0 2px 5px rgba(0,0,0,.65);white-space:nowrap;animation:fl 1.2s ease-out forwards}
 .fl.pair{color:#ffe68a;font-size:max(18px,calc(var(--cw)*.26))}
@@ -148,9 +155,11 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 #idiot{position:fixed;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;overflow:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body[data-game=idiot] #idiot{display:flex}
 body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
-#iStage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+#iStage{touch-action:none;position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 #iStage.nt .ic{transition:none!important}
 .ic{transition:left .42s cubic-bezier(.2,.8,.25,1),top .42s cubic-bezier(.2,.8,.25,1),transform .42s cubic-bezier(.2,.8,.25,1),opacity .4s,box-shadow .15s,filter .2s!important}
+.ic.held{transition:none!important;box-shadow:0 16px 30px rgba(0,0,0,.45)!important;cursor:grabbing}
+#iPileHit.over{border-color:var(--gold);background:rgba(255,205,60,.18)}
 .ic.throw{transition:left .85s cubic-bezier(.45,0,.2,1),top .85s cubic-bezier(.45,0,.2,1),transform .85s cubic-bezier(.45,0,.2,1)!important}
 .ic.star{box-shadow:0 0 0 3px var(--gold),0 14px 28px rgba(0,0,0,.45)!important}
 .ic.fresh{box-shadow:0 0 0 3px rgba(255,214,102,.9),0 6px 14px rgba(0,0,0,.35)!important}
@@ -186,7 +195,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 #iStage .seat.col{flex-direction:column;white-space:normal;text-align:center;gap:4px}
 #iStage .seat.col .act,#iStage .seat.col .ct{text-align:center;max-width:none}
 .prow .pnum{flex:none;font-size:14px;color:var(--on-paper-2);min-width:4.6em}
-@media (max-width:520px){.prow{grid-template-columns:auto minmax(0,1fr);row-gap:6px;padding-bottom:6px;border-bottom:1px solid #ece6d8}.prow .pnum{min-width:0}.prow .seg{grid-column:1/-1;flex-wrap:nowrap;margin:0}.prow .seg label{flex:1 1 0}}
+@media (max-width:520px){#iPl .prow{grid-template-columns:auto minmax(0,1fr);row-gap:6px;padding-bottom:6px;border-bottom:1px solid #ece6d8}.prow .pnum{min-width:0}.prow .seg{grid-column:1/-1;flex-wrap:nowrap;margin:0}.prow .seg label{flex:1 1 0}}
 #iStage .seat .act{font-size:14px;opacity:.95;max-width:22em;white-space:normal;line-height:1.25;text-align:left}
 #iDeckN[hidden]{display:none}
 #iDeckN{position:absolute;z-index:500;min-width:28px;height:28px;border-radius:14px;background:#15171c;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;padding:0 6px;pointer-events:none}
@@ -239,15 +248,24 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <p class="note" id="iSetNote"></p>
     <h3>Regler</h3>
     <p class="note" style="margin:0 0 4px">I den rekkefølgen de kommer inn i spillet.</p>
-    <label class="sw"><span>Første runde: Bytt om kort<small>Før spillet starter kan du bytte kort mellom hånden og kortene på bordet som har forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
+    <label class="sw"><span>Første runde: Bytt om kort<small>Før spillet starter kan alle samtidig bytte kort mellom hånden og kortene på bordet som har forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
     <label class="sw"><span>Fritt opp til 5<small>Etter en 5-er må neste spiller legge 5 eller lavere. 2 og 10 kan alltid legges.</small></span><input type="checkbox" data-r="five"></label>
     <label class="sw"><span>Serie<small>Du kan legge flere kort i stigende rekkefølge på én gang, for eksempel 3, 4 og 5, hvis det første passer. Med «Fritt opp til 5» kan en serie slutte på 5, men ikke gå videre til 6. 2 og 10 kan ikke være med i en serie.</small></span><input type="checkbox" data-r="series"></label>
     <label class="sw"><span>Legg på nytt etter en 2-er<small>Den som legger en 2-er, får legge et nytt kort i samme tur</small></span><input type="checkbox" data-r="twoAgain"></label>
+    <label class="sw"><span>Fortsett med trukne kort<small>Trekker du kort fra kortstokken med samme tall som du nettopp la (eller neste tall i serien, hvis Serie er på), kan du legge dem på med en gang, igjen og igjen. Med kortene med baksiden opp til slutt kan du snu ett til så lenge det passer.</small></span><input type="checkbox" data-r="chain"></label>
     <label class="sw"><span>Sjansekort<small>På din tur kan du snu øverste kort i kortstokken og legge det rett på bunken i stedet for å legge selv, også når du har kort som passer. Passer det ikke, tar du opp bunken. Gjelder så lenge det er kort igjen i kortstokken.</small></span><input type="checkbox" data-r="chance"></label>
     <label class="sw"><span>Sjansekort når kortstokken er tom<small>Når kortstokken er brukt opp, trekkes sjansekortet tilfeldig fra den utstikkede bunken</small></span><input type="checkbox" data-r="chanceBurned"></label>
+    <label class="sw"><span>Snu og velg<small>Til slutt, når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du om du vil legge det eller ta det inn på hånden. Passer det ikke, tar du opp bunken med kortet.</small></span><input type="checkbox" data-r="peek"></label>
     <h3>Spillfunksjoner</h3>
-    <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur</small></span><input type="checkbox" data-r="hide"></label>
+    <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur. I byttefasen vises alle, siden dere bytter samtidig.</small></span><input type="checkbox" data-r="hide"></label>
     <div class="row foot"><button id="iSetupClose" type="button" class="alt">Avbryt</button><button id="iStart" type="button">Start spillet</button></div>
+  </div>
+</div>
+<div class="modal" id="iVote" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iVoteT">
+    <h2 id="iVoteT">Hvem skal begynne?</h2>
+    <p id="iVoteP"></p>
+    <div class="stackb" id="iVoteB"></div>
   </div>
 </div>
 <div class="modal" id="iAsk" hidden>
@@ -262,11 +280,15 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <h3>Slik spiller du Idiot</h3>
     <p>Målet er å bli kvitt alle kortene sine. Den som sitter igjen med kort til slutt, er Idiot.</p>
     <p>Alle får tre kort med baksiden opp og tre med forsiden opp på bordet, og tre kort på hånden. Før start kan du bytte kort mellom hånden og kortene med forsiden opp.</p>
-    <p>Den med laveste kort begynner. Legg ett kort, eller flere like, som er like høyt eller høyere enn det øverste i bunken. Ess er høyest. Så lenge kortstokken varer, trekker du opp til tre kort på hånden.</p>
+    <p>Den med laveste kort begynner (2 og 10 teller ikke). Er det likt, må den som begynte forrige runde vente. Er det fortsatt likt, stemmer dere eller kaster mynt, og blir stemmene like, avgjør en tilfeldig trekning.</p>
+    <p><b>Slik legger du kort:</b> dra kortet til bunken, eller trykk på det og så på bunken eller «Legg ut». Trykk på nytt på et valgt kort for å fjerne valget. Legger du de siste kortene på hånden og har samme tall (eller neste i serien) med forsiden opp på bordet, kan du legge dem på i samme tur.</p>
+    <p>Legg ett kort, eller flere like, som er like høyt eller høyere enn det øverste i bunken. Ess er høyest. Så lenge kortstokken varer, trekker du opp til tre kort på hånden.</p>
     <p><b>2</b> kan alltid legges, og etter en 2-er kan neste legge hva som helst. <b>10</b> kan alltid legges og brenner bunken. <b>Fire like</b> på rad brenner også bunken. Når bunken brennes, legger samme spiller igjen.</p>
     <p><b>Fritt opp til 5</b> (hvis regelen er på): etter en 5-er må neste legge 5 eller lavere, eller en 2-er eller 10-er.</p>
     <p><b>Sjansekort</b> (hvis regelen er på): så lenge det er kort igjen i kortstokken, kan du på din tur trykke på kortstokken for å snu øverste kort i stedet for å legge selv, også når du har kort som passer. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken. Med innstillingen «Sjansekort når kortstokken er tom» kan du fortsette å trekke fra den utstikkede bunken.</p>
     <p><b>Serie</b> (hvis regelen er på): har du kort i stigende rekkefølge, for eksempel 3, 4 og 5, kan du legge alle på én gang så lenge det første kortet passer. Trykk på kortene du vil legge, i hvilken som helst rekkefølge. Med «Fritt opp til 5» kan en serie slutte på 5, men ikke fortsette til 6.</p>
+    <p><b>Fortsett med trukne kort</b> (hvis regelen er på): trekker du kort med samme tall som du nettopp la, eller neste tall i serien, kan du legge dem på i samme tur, for eksempel 5, 6 og 7 eller knekt, knekt og dame. Trykk «Ferdig» når du vil stoppe. Til slutt, med kortene med baksiden opp, kan du snu ett til etter at du har lagt et; passer det ikke, tar du opp bunken.</p>
+    <p><b>Snu og velg</b> (hvis regelen er på): når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du «Legg det» eller «Ta det inn». Passer det ikke, tar du opp bunken med kortet.</p>
     <p><b>2-er:</b> nullstiller bunken, så alle kort kan legges på den. Med innstillingen «Legg på nytt etter en 2-er» får du legge et nytt kort i samme tur.</p>
     <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
     <p><b>Slik legger du:</b> trykk på et kort, trykk på flere like kort hvis du vil legge dem sammen, og trykk «Legg ut» eller på bunken. Trykker du to ganger på samme kort, legges det med en gang.</p>
@@ -462,9 +484,11 @@ const SUITP=[
 const svgS=(s,st)=>'<svg class="sv" viewBox="0 0 100 100"'+(st?' style="'+st+'"':'')+'>'+SUITP[s].map(d=>'<path d="'+d+'"/>').join('')+'</svg>';
 const P2D=SUITP.map(a=>a.map(d=>new Path2D(d)));
 const A=.15,B=.85,M=.5,T3=1/3,T6=2/3;
-const PIPS={2:[[M,0],[M,1]],3:[[M,0],[M,.5],[M,1]],4:[[A,0],[B,0],[A,1],[B,1]],5:[[A,0],[B,0],[M,.5],[A,1],[B,1]],
-6:[[A,0],[B,0],[A,.5],[B,.5],[A,1],[B,1]],7:[[A,0],[B,0],[M,.25],[A,.5],[B,.5],[A,1],[B,1]],8:[[A,0],[B,0],[M,.25],[A,.5],[B,.5],[M,.75],[A,1],[B,1]],
-9:[[A,0],[B,0],[A,T3],[B,T3],[M,.5],[A,T6],[B,T6],[A,1],[B,1]],10:[[A,0],[B,0],[M,1/6],[A,T3],[B,T3],[A,T6],[B,T6],[M,5/6],[A,1],[B,1]]};
+const PC=[.09,.295,.5,.705,.91],colP=(...c)=>[].concat(...c.map(([x,n])=>n===2?[[x,0],[x,1]]:[[x,.5]]));
+const PIPS={2:colP([.27,1],[.73,1]),3:colP([.14,1],[.5,1],[.86,1]),4:colP([.24,2],[.76,2]),5:colP([.16,2],[.5,1],[.84,2]),6:colP([.14,2],[.5,2],[.86,2]),
+7:colP([PC[0],2],[PC[1],1],[PC[2],1],[PC[3],1],[PC[4],2]),8:colP([.11,2],[.37,2],[.63,2],[.89,2]),9:colP([PC[0],2],[PC[1],2],[PC[2],1],[PC[3],2],[PC[4],2]),10:colP(...PC.map(x=>[x,2]))};
+const pipS=r=>r<4?.29:r<7?.2:.16;
+const pipDown=([x,y])=>y>.5||(y===.5&&x>.5);
 const BACKS=['img/b-0.webp','img/b-1.webp','img/b-2.webp','img/b-3.webp','img/b-4.webp','img/b-5.webp',''];
 const suit=id=>Math.floor(id/13),rank=id=>id%13+1,red=id=>{const s=suit(id);return s===1||s===2};
 const $=i=>document.getElementById(i),top=a=>a[a.length-1];
@@ -501,15 +525,16 @@ const artURL=(r,s)=>(OWN.on&&OWN.faces[ART[r]+'-'+s])||('img/'+ART[r]+'-'+s+'.we
 const imgs={};
 function loadImgs(){for(const r of [1,11,12,13])for(let s=0;s<4;s++){const u=artURL(r,s);if(imgs[r+'-'+s]&&imgs[r+'-'+s].src.slice(-40)===u.slice(-40))continue;const im=new Image();im.src=u;imgs[r+'-'+s]=im}}
 loadImgs();
+/* Kortet er likt opp ned: alt i hjørnene tegnes to ganger, der den andre er snudd 180 grader. */
+const twice=x=>'<div class="hf">'+x+'</div><div class="hf b">'+x+'</div>';
 function faceHTML(id){
-  const r=rank(id),s=suit(id),lab=LAB[set.letters][r],art=set.style!=='simple';
-  let mid,pic=art&&ART[r];
-  if(pic)mid='<div class="art'+(r===1?' ace':'')+'" style="background-image:url('+artURL(r,s)+')"></div>';
-  else if(set.style==='num'&&PIPS[r])mid='<div class="bnum'+(r===10?' two':'')+'">'+lab+'</div>';
-  else if(art&&PIPS[r])mid='<div class="pips">'+PIPS[r].map(([x,y])=>svgS(s,'left:'+x*100+'%;top:'+y*100+'%')).join('')+'</div>';
-  else if(r>10)mid='<div class="big"><span class="court">'+lab+'</span></div>';
-  else mid='<div class="big'+(r===1?' ace':'')+'">'+svgS(s)+'</div>';
-  return '<div class="f '+(red(id)?'r':'k')+(pic?' pic" style="--tint:'+TINT[s]:'')+'"><div class="cr"><b>'+lab+'</b>'+svgS(s)+'</div>'+mid+'</div>';
+  const r=rank(id),s=suit(id),lab=LAB[set.letters][r],art=set.style!=='simple',pic=art&&ART[r],num=set.style==='num'&&PIPS[r];
+  const own=pic&&OWN.on&&OWN.faces[ART[r]+'-'+s];
+  let mid='';
+  if(pic)mid=twice('<div class="art'+(own?' own':r===1?' ace':r===12&&s===1?' low':'')+'" style="background-image:url('+artURL(r,s)+')"></div>');
+  else if(art&&PIPS[r]&&!num)mid='<div class="pips" style="--ps:'+pipS(r)+'">'+PIPS[r].map(p=>svgS(s,'left:'+p[0]*100+'%;top:'+p[1]*100+'%'+(pipDown(p)?';transform:translate(-50%,-50%) rotate(180deg)':''))).join('')+'</div>';
+  else if(!num)mid=twice('<div class="midt">'+svgS(s)+'</div>');
+  return '<div class="f '+(red(id)?'r':'k')+(num?' num'+(r===10?' ten':''):'')+(pic?' pic" style="--tint:'+TINT[s]:'')+'">'+mid+twice('<div class="cr"><b>'+lab+'</b>'+svgS(s)+'</div>')+'</div>';
 }
 function paintFaces(){els.forEach((e,id)=>e.innerHTML=faceHTML(id))}
 function applyBack(){
@@ -721,7 +746,8 @@ function render(){
   const wl=S.waste.length,s0=Math.max(0,wl-3);
   S.waste.forEach((id,i)=>{const n=S.draw===3&&i>s0?i-s0:0;pos(id,L.waste[0]+n*L.fan[0],L.waste[1]+n*L.fan[1],100+i,true)});
   S.f.forEach((a,k)=>a.forEach((id,i)=>pos(id,...L.found(k),200+k*20+i,true)));
-  els.forEach(e=>e.classList.remove('lit'));
+  els.forEach(e=>e.classList.remove('lit','cov'));
+  S.t.concat([S.waste]).forEach(a=>a.slice(0,-1).forEach(id=>els[id].classList.add('cov')));
   const avail=H-ty-g;let maxY=ty+ch;
   const dD0=Math.max(ch*.1,cw*.1),dUall=Math.round(Math.min(ch*.5,Math.max(L.minUp*1.2,ch*.3,(avail-ch-6*dD0*1.3)/12)));
   board.style.setProperty('--band',dUall+'px');L.band=dUall;
@@ -1026,20 +1052,26 @@ function showWin(){
 function cardCanvas(id){
   const dpr=Math.min(2,devicePixelRatio||1),w=L.cw,h=L.ch,c=document.createElement('canvas');
   c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
-  const r=L.r;x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath();
+  const r=L.r,edge=()=>{x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath()};edge();
   const col=red(id)?'#c41e2a':'#15171c',rr=rank(id),s=suit(id),im=imgs[rr+'-'+s],pic=set.style!=='simple'&&ART[rr]&&im&&im.complete&&im.naturalWidth;
   x.save();x.clip();x.fillStyle=pic?TINT[s]:'#fffdf6';x.fillRect(0,0,w,h);
-  const band=(L.band||Math.round(h*.3))+2;
-  if(pic){const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/sc,sh=h/sc;x.drawImage(im,(im.naturalWidth-sw)/2,rr===1?(im.naturalHeight-sh)/2:0,sw,sh,0,0,w,h)}
-  x.restore();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.stroke();
-  const suitAt=(cx,cy,sz)=>{x.save();x.translate(cx-sz/2,cy-sz/2);x.scale(sz/100,sz/100);x.fillStyle=col;P2D[s].forEach(p=>x.fill(p));x.restore()};
-  x.fillStyle=col;x.font='700 '+L.fi+'px "Atkinson Hyperlegible",Arial,sans-serif';x.textBaseline='top';x.textAlign='left';
-  x.fillText(LAB[set.letters][rr],w*.06,h*.03);suitAt(w*.94-L.fi*.41,h*.03+L.fi*.5,L.fi*.82);
-  if(!pic){
-    if(set.style==='num'&&PIPS[rr]){x.textAlign='center';x.textBaseline='middle';x.font='700 '+Math.round(w*(rr===10?.74:.95))+'px "Atkinson Hyperlegible",Arial,sans-serif';x.fillText(LAB[set.letters][rr],w/2,(band+h*.97)/2)}
-    else if(set.style==='art'&&PIPS[rr]){const l=w*.18,t=L.fi*1.25+w*.22,pw=w*.64,ph=h*.9-t;for(const[px,py]of PIPS[rr])suitAt(l+px*pw,t+py*ph,w*.19)}
-    else if(rr>10){x.textAlign='center';x.textBaseline='bottom';x.font='700 '+Math.round(w*.4)+'px "Atkinson Hyperlegible",Arial,sans-serif';x.fillText(LAB[set.letters][rr],w/2,h*.9)}
-    else suitAt(w/2,h*.62,w*(rr===1?.66:.5));
+  const nm=set.style==='num'&&PIPS[rr],ten=rr===10,fz=nm?w*(ten?.55:.62):L.fi,sz=nm?w*(ten?.28:.36):L.fi*.82,own=pic&&OWN.on&&OWN.faces[ART[rr]+'-'+s];
+  const both=f=>{f();x.save();x.translate(w,h);x.rotate(Math.PI);f();x.restore()};
+  if(pic)both(()=>{
+    x.save();if(rr!==1||own){x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.lineTo(w,h*.44+.5);x.lineTo(0,h*.56+.5);x.closePath();x.clip()}
+    const iw=im.naturalWidth,ih=im.naturalHeight;
+    if(own){const bh=h*.56,sc=Math.max(w/iw,bh/ih);x.drawImage(im,(w-iw*sc)/2,(bh-ih*sc)*.3,iw*sc,ih*sc)}
+    else if(rr===1){x.beginPath();x.rect(0,h*.27,w*.5,h*.46);x.clip();const dw=w*.6,dh=dw*ih/iw;x.drawImage(im,-.1*(w-dw),(h-dh)/2,dw,dh)}
+    else{const dw=w*(rr===12&&s===1?.72:.86),dh=dw*ih/iw;x.drawImage(im,(w-dw)/2,0,dw,dh)}
+    x.restore();
+  });
+  x.restore();edge();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.stroke();
+  const suitAt=(cx,cy,sz,dn)=>{x.save();x.translate(cx,cy);if(dn)x.rotate(Math.PI);x.scale(sz/100,sz/100);x.translate(-50,-50);x.fillStyle=col;P2D[s].forEach(p=>x.fill(p));x.restore()};
+  both(()=>{x.fillStyle=col;x.font='700 '+fz+'px "Atkinson Hyperlegible",Arial,sans-serif';x.textBaseline='top';x.textAlign='left';
+    x.fillText(LAB[set.letters][rr],w*.06,h*.03);suitAt(w*.94-sz/2,h*.03+fz*.5,sz)});
+  if(!pic&&!nm){
+    if(set.style==='art'&&PIPS[rr]){const l=w*.08,t=L.fi*1.12+w*.15,pw=w*.84,ph=h-2*t;for(const p of PIPS[rr])suitAt(l+p[0]*pw,t+p[1]*ph,w*pipS(rr),pipDown(p))}
+    else both(()=>suitAt(w*.31,h/2,w*.3));
   }
   return c;
 }

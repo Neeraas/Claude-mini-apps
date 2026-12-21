@@ -34,3 +34,10 @@ Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den ny
 
 ## Statistikk
 `node tools/stats.js <antall> <1|3> <nodegrense> [frø]` kjører løseren og tre simulerte spillere på samme utdelinger.
+
+## Nytt i v20
+
+- Kortene er like opp ned (speilvendt topp og bunn), også bildekortene.
+- Idiot: alle bytter kort samtidig, dra og slipp (bytte og legge ut), trykk på nytt fjerner valget, uavgjort start løses med forrige runde, stemming eller trekning.
+- Idiot: siste kort på hånden kan følges av like kort (eller neste i serien) fra bordet. Skjulte kort har faste plasser. Uten hint ligger bunken større midt på skjermen.
+- Nye valgfrie regler: «Fortsett med trukne kort» og «Snu og velg».
