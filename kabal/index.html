@@ -182,6 +182,9 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .seat.cpu .nm{font-size:14px;padding:4px 10px}
 .seat.on .nm{background:var(--gold);color:#3b2b00;animation:turn 1.6s ease-in-out infinite}
 @keyframes turn{50%{box-shadow:0 0 0 6px rgba(255,205,60,.3),0 0 24px rgba(255,205,60,.7)}}
+.live{background:#fff4cf;color:#3b2b00;border-radius:12px;padding:10px 14px;font-size:16px;margin:10px 0}.live[hidden]{display:none}
+.seat.hum .nm{padding:9px 16px;background:#123d27;box-shadow:0 0 0 2px rgba(255,255,255,.25)}.seat.hum.on .nm{background:var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.35)}.seat.hum button{min-height:44px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.seat.hum .act{background:rgba(9,38,23,.8);padding:5px 11px;border-radius:14px;opacity:1!important}
 .seat .ct{font-size:14px;opacity:.85}
 .seat button{min-height:46px;padding:0 16px;font-size:16px;background:#fffdf6;color:#15171c;border-radius:12px}
 .seat button.go{background:var(--gold);color:#3b2b00}
@@ -233,8 +236,8 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="gT">
     <h2 id="gT">Velg spill</h2>
     <div class="gtiles">
-      <button type="button" class="gtile" data-g="kabal"><img src="img/k-1.webp" alt=""><b>Kabal</b><small>7-kabal for én spiller</small></button>
-      <button type="button" class="gtile" data-g="idiot"><img src="img/j-3.webp" alt=""><b>Idiot</b><small>2–4 spillere, mennesker og maskiner</small></button>
+      <button type="button" class="gtile" data-g="kabal"><img data-c="13-1" alt=""><b>Kabal</b><small>7-kabal for én spiller</small></button>
+      <button type="button" class="gtile" data-g="idiot"><img data-c="11-3" alt=""><b>Idiot</b><small>2–4 spillere, mennesker og maskiner</small></button>
     </div>
     <div class="row"><button id="gClose" type="button" class="alt">Lukk</button></div>
   </div>
@@ -247,11 +250,12 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <h3>Spillere</h3>
     <div id="iPl"></div>
     <p class="note" id="iSetNote"></p>
+    <p class="live" id="iLive" hidden>Du er midt i en runde. Regler og navn gjelder med en gang. Antall spillere, menneske eller maskin og «Bytt om kort» gjelder fra neste runde.</p>
     <h3>Regler</h3>
     <p class="note" style="margin:0 0 4px">I den rekkefølgen de kommer inn i spillet.</p>
     <label class="sw"><span>Første runde: Bytt om kort<small>Før spillet starter kan alle samtidig bytte kort mellom hånden og kortene på bordet som har forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
     <label class="sw"><span>Fritt opp til 5<small>Etter en 5-er må neste spiller legge 5 eller lavere. 2 og 10 kan alltid legges.</small></span><input type="checkbox" data-r="five"></label>
-    <label class="sw"><span>Serie<small>Du kan legge flere kort i stigende rekkefølge på én gang, for eksempel 3, 4 og 5, hvis det første passer. Med «Fritt opp til 5» kan en serie slutte på 5, men ikke gå videre til 6. 2 og 10 kan ikke være med i en serie.</small></span><input type="checkbox" data-r="series"></label>
+    <label class="sw"><span>Serie<small>Du kan legge flere kort i stigende rekkefølge på én gang, for eksempel 3, 4 og 5, hvis det første passer. Knappen «Serie» legger den lengste for deg. Med «Fritt opp til 5» kan serien gå forbi 5, men slutter den på 5, må neste legge 5 eller lavere. 2 og 10 kan ikke være med.</small></span><input type="checkbox" data-r="series"></label>
     <label class="sw"><span>Legg på nytt etter en 2-er<small>Den som legger en 2-er, får legge et nytt kort i samme tur</small></span><input type="checkbox" data-r="twoAgain"></label>
     <label class="sw"><span>Fortsett med trukne kort<small>Trekker du kort fra kortstokken med samme tall som du nettopp la (eller neste tall i serien, hvis Serie er på), kan du legge dem på med en gang, igjen og igjen. Med kortene med baksiden opp til slutt kan du snu ett til så lenge det passer.</small></span><input type="checkbox" data-r="chain"></label>
     <label class="sw"><span>Sjansekort<small>På din tur kan du snu øverste kort i kortstokken og legge det rett på bunken i stedet for å legge selv, også når du har kort som passer. Passer det ikke, tar du opp bunken. Gjelder så lenge det er kort igjen i kortstokken.</small></span><input type="checkbox" data-r="chance"></label>
@@ -287,7 +291,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <p><b>2</b> kan alltid legges, og etter en 2-er kan neste legge hva som helst. <b>10</b> kan alltid legges og brenner bunken. <b>Fire like</b> på rad brenner også bunken. Når bunken brennes, legger samme spiller igjen.</p>
     <p><b>Fritt opp til 5</b> (hvis regelen er på): etter en 5-er må neste legge 5 eller lavere, eller en 2-er eller 10-er.</p>
     <p><b>Sjansekort</b> (hvis regelen er på): så lenge det er kort igjen i kortstokken, kan du på din tur trykke på kortstokken for å snu øverste kort i stedet for å legge selv, også når du har kort som passer. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken. Med innstillingen «Sjansekort når kortstokken er tom» kan du fortsette å trekke fra den utstikkede bunken.</p>
-    <p><b>Serie</b> (hvis regelen er på): har du kort i stigende rekkefølge, for eksempel 3, 4 og 5, kan du legge alle på én gang så lenge det første kortet passer. Trykk på kortene du vil legge, i hvilken som helst rekkefølge. Med «Fritt opp til 5» kan en serie slutte på 5, men ikke fortsette til 6.</p>
+    <p><b>Serie</b> (hvis regelen er på): har du kort i stigende rekkefølge, for eksempel 3, 4 og 5, kan du legge alle på én gang så lenge det første kortet passer. Trykk på kortene du vil legge, i hvilken som helst rekkefølge. Knappen «Serie» legger den lengste serien for deg. «Fritt opp til 5» gjelder bare neste spiller: Du kan gå forbi 5 i din egen serie, men slutter den på 5, må neste legge 5 eller lavere.</p>
     <p><b>Fortsett med trukne kort</b> (hvis regelen er på): trekker du kort med samme tall som du nettopp la, eller neste tall i serien, kan du legge dem på i samme tur, for eksempel 5, 6 og 7 eller knekt, knekt og dame. Trykk «Ferdig» når du vil stoppe. Til slutt, med kortene med baksiden opp, kan du snu ett til etter at du har lagt et; passer det ikke, tar du opp bunken.</p>
     <p><b>Snu og velg</b> (hvis regelen er på): når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du «Legg det» eller «Ta det inn». Passer det ikke, tar du opp bunken med kortet.</p>
     <p><b>2-er:</b> nullstiller bunken, så alle kort kan legges på den. Med innstillingen «Legg på nytt etter en 2-er» får du legge et nytt kort i samme tur.</p>
@@ -346,7 +350,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .owntile.has i{box-shadow:0 0 0 3px #1d6b39}
 .owntile i.add{display:grid;place-items:center;font-size:34px;color:var(--on-paper-2)}
 .box .owntile .x{position:absolute;top:-10px;right:-10px;width:34px;height:34px;min-height:0;padding:0;border-radius:17px;background:#15171c;color:#fff;font-size:16px;display:grid;place-items:center}
-.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.styles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
 .styles label{cursor:pointer;position:relative}.styles input{position:absolute;opacity:0}
 .styles span{display:block;border:3px solid #ddd5c4;border-radius:14px;padding:10px;background:#fff;text-align:center;font-weight:700;font-size:16px}
 .styles em{font-style:normal;display:flex;justify-content:center;gap:6px;margin-bottom:8px}.styles em .c{font-style:normal;position:relative;width:56px;height:78px;border-radius:5px;flex:none;--cw:56px;--ch:78px;--fi:22px;--r:5px;cursor:pointer}
@@ -432,7 +436,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <h3>Utseende og lyd</h3>
     <p class="note" style="margin:0">Kortdesign</p>
     <div class="styles" id="styles"></div>
-    <p class="note" style="margin:6px 0 0">Enkel er lettest å lese. I Kreativ er symbolene en del av en tegning. Avansert har malte figurer og gullkanter. Illustrert og Store tall er kortene fra før.</p>
+    <p class="note" style="margin:6px 0 0">Enkel er lettest å lese. I Kreativ er symbolene en del av en tegning. Avansert har malte figurer og gullkanter. Store tall har ekstra store tall og bokstaver i hjørnene.</p>
     <p class="note" style="margin:12px 0 0">Bokstaver på bildekortene</p>
     <div class="seg"><label><input type="radio" name="letters" value="en"><span>J &nbsp;Q &nbsp;K</span></label><label><input type="radio" name="letters" value="no"><span>Kn &nbsp;D &nbsp;K</span></label></div>
     <p class="note" style="margin:12px 0 0">Bakside</p>
@@ -530,9 +534,9 @@ for(let id=0;id<52;id++){const d=document.createElement('div');d.className='c do
 const OKEY='kabal-own';
 let OWN={on:false,back:'',faces:{}};
 try{const o=JSON.parse(localStorage.getItem(OKEY)||'null');if(o&&o.faces)OWN=o}catch(_){}
-const artURL=(r,s)=>(OWN.on&&OWN.faces[ART[r]+'-'+s])||('img/'+ART[r]+'-'+s+'.webp');
+const artURL=(r,s)=>(OWN.on&&OWN.faces[ART[r]+'-'+s])||'';      // bare egne bilder, resten tegnes av decks.js
 const imgs={};
-function loadImgs(){for(const r of [1,11,12,13])for(let s=0;s<4;s++){const u=artURL(r,s);if(imgs[r+'-'+s]&&imgs[r+'-'+s].src.slice(-40)===u.slice(-40))continue;const im=new Image();im.src=u;imgs[r+'-'+s]=im}}
+function loadImgs(){for(const r of [1,11,12,13])for(let s=0;s<4;s++){const u=artURL(r,s);if(!u){delete imgs[r+'-'+s];continue}if(imgs[r+'-'+s]&&imgs[r+'-'+s].src.slice(-40)===u.slice(-40))continue;const im=new Image();im.src=u;imgs[r+'-'+s]=im}}
 loadImgs();
 /* Kortet er likt opp ned: alt i hjørnene tegnes to ganger, der den andre er snudd 180 grader. */
 const twice=x=>'<div class="hf">'+x+'</div><div class="hf b">'+x+'</div>';
@@ -546,8 +550,10 @@ function needArt(){
   if(window.ART3)return Promise.resolve();
   return artWait||(artWait=new Promise(ok=>{const e=document.createElement('script');e.src='decks-art.js';e.onload=ok;e.onerror=()=>{artWait=null};document.head.appendChild(e)}));
 }
+const dkNow=(r,d=dkOf(r))=>d>2&&r>10&&!window.ART3?1:d;   // Enkel til de malte figurene er hentet
 function faceHTML(id,d=dkOf(rank(id))){
-  if(d&&!ownFace(rank(id),suit(id))&&!(d>2&&rank(id)>10&&!window.ART3)){
+  d=dkNow(rank(id),d);
+  if(d&&!ownFace(rank(id),suit(id))){
     const r=rank(id),s=suit(id);
     return '<div class="f dk d'+d+' '+(red(id)?'r':'k')+'"'+(d===4?' style="background:'+T4[s]+'"':'')+'><div class="dimg" style="background-image:url('+deckURI(r,s,d)+')"></div><div class="strip"'+(d===4?' style="background:'+T4[s]+'"':'')+'><div class="cr"><b>'+LAB[set.letters][r]+'</b>'+svgS(s)+'</div></div></div>';
   }
@@ -1104,8 +1110,7 @@ function cardCanvas(id){
   both(()=>{x.fillStyle=col;x.font='700 '+fz+'px "Atkinson Hyperlegible",Arial,sans-serif';x.textBaseline='top';x.textAlign='left';
     x.fillText(LAB[set.letters][rr],w*.06,h*.03);suitAt(w*.94-sz/2,h*.03+fz*.5,sz)});
   if(!pic&&!nm){
-    if(set.style==='art'&&PIPS[rr]){const l=w*.08,t=L.fi*1.12+w*.15,pw=w*.84,ph=h-2*t;for(const p of PIPS[rr])suitAt(l+p[0]*pw,t+p[1]*ph,w*pipS(rr),pipDown(p))}
-    else both(()=>suitAt(w*.31,h/2,w*.3));
+    both(()=>suitAt(w*.31,h/2,w*.3));
   }
   return c;
 }
@@ -1149,11 +1154,13 @@ function paintBacks(){
   const list=BACKS.map((b,i)=>[i,i===7?null:backURL(i)]).filter(x=>x[1]!==null);if(OWN.on&&OWN.back)list.push([7,OWN.back]);
 $('backs').innerHTML=list.map(([i,b])=>'<label title="'+(i===7?'Egen bakside':'Bakside '+(i+1))+'"><input type="radio" name="back" value="'+i+'"><i style="background:'+(b?'url('+b+') center/cover':'#a32232 repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)')+'"></i></label>').join('');
 }
+document.querySelectorAll('.gtile img').forEach(i=>{const c=i.dataset.c.split('-');i.src=deckURI(+c[0],+c[1],1)});
 paintBacks();
 $('modes').innerHTML=MKEYS.map(k=>'<label class="mode"><input type="radio" name="mode" value="'+k+'"><b>'+MODES[k].n+'</b><small>'+MODES[k].d+'</small></label>').join('');
 /* ---------- egne bilder ---------- */
+const ARTR={a:1,j:11,q:12,k:13};
 const SUITN=['Spar','Hjerter','Ruter','Kløver'],ARTN={a:'ess',j:'knekt',q:'dame',k:'konge'};
-const STYLES=[['d1','Enkel'],['d2','Kreativ'],['d3','Avansert'],['art','Illustrert'],['num','Store tall']];
+const STYLES=[['d1','Enkel'],['d2','Kreativ'],['d3','Avansert'],['num','Store tall']];
 function paintStyles(){
   const was=set.style,box=$('styles');
   box.innerHTML=STYLES.map(([k,n])=>{set.style=k;const h=[24,30].map(id=>'<i class="c">'+faceHTML(id)+'</i>').join('');return '<label><input type="radio" name="style" value="'+k+'"><span><em aria-hidden="true">'+h+'</em>'+n+'</span></label>'}).join('');
@@ -1164,7 +1171,7 @@ function paintOwn(){
   $('ownOn').checked=!!OWN.on;$('ownBox').hidden=!OWN.on;
   const tile=(key,u,lab,has,pick)=>'<div class="owntile'+(has?' has':'')+'"><button type="button" class="pick" data-o="'+key+'" aria-label="'+(pick||'Velg bilde for '+lab)+'">'+(u?'<i style="background-image:url('+u+')"></i>':'<i class="add">+</i>')+'<span>'+lab+'</span></button>'+(has?'<button type="button" class="x" data-x="'+key+'" aria-label="Fjern eget bilde for '+lab+'">✕</button>':'')+'</div>';
   $('ownBack').innerHTML=tile('back',OWN.back,OWN.back?'Egen bakside':'Velg bakside',!!OWN.back,'Velg bilde til baksiden');
-  $('ownFaces').innerHTML=[0,1,2,3].map(su=>'<h4>'+SUITN[su]+'</h4><div class="owngrid">'+['a','k','q','j'].map(a=>{const k=a+'-'+su,o=OWN.faces[k];return tile(k,o||'img/'+k+'.webp',SUITN[su].toLowerCase()+' '+ARTN[a],!!o)}).join('')+'</div>').join('');
+  $('ownFaces').innerHTML=[0,1,2,3].map(su=>'<h4>'+SUITN[su]+'</h4><div class="owngrid">'+['a','k','q','j'].map(a=>{const k=a+'-'+su,o=OWN.faces[k];return tile(k,o||deckURI(ARTR[a],su,dkNow(ARTR[a])),SUITN[su].toLowerCase()+' '+ARTN[a],!!o)}).join('')+'</div>').join('');
 }
 function saveOwn(){
   try{localStorage.setItem(OKEY,JSON.stringify(OWN));return true}
@@ -1224,7 +1231,7 @@ $('setm').addEventListener('change',e=>{
   else set[i.name]=i.value;
   if(i.name==='mode'||i.name==='draw'){if(S.moves===0&&!S.won){S.mode=set.mode;S.draw=set.draw}}
   if(i.id==='ownOn'||i.id==='ownFile')return;
-  if(i.name==='style'||i.name==='letters'||i.dataset.k==='bigIdx'){paintFaces();window.Idiot&&window.Idiot.repaint()}
+  if(i.name==='style'||i.name==='letters'||i.dataset.k==='bigIdx'){paintFaces();if(!window.ART3)needArt().then(paintOwn);else paintOwn();window.Idiot&&window.Idiot.repaint()}
   if(i.name==='back')applyBack();
   if(i.dataset.k==='sound'&&set.sound){audio();snd('found')}
   if(i.dataset.k==='autoPlay')schedAuto();
@@ -1292,7 +1299,7 @@ function load(d){
 }
 function start(d){
   d=load(d);
-  if(d&&d.set){set={...DEF,...d.set};if(!d.set.v){set.style=d.set.style==='num'?'num':'d1';set.v=21}if(set.style==='simple')set.style='d1'}
+  if(d&&d.set){set={...DEF,...d.set};if(!d.set.v){set.style=d.set.style==='num'?'num':'d1';set.v=21}if(set.style==='simple'||set.style==='art')set.style='d1'}
   if(d&&d.st){stats=allStats();for(const m in d.st)if(stats[m])stats[m]={...blankStat(),...d.st[m]}}
   applyBack();paintFaces();
   if(d&&d.g&&d.g.t){

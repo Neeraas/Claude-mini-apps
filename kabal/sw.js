@@ -1,6 +1,6 @@
 // Lagrer hele kabalen på enheten, slik at den virker uten internett.
 // Øk VERSJON når filene endres, så henter iPaden/iPhonen den nye utgaven neste gang den er på nett.
-const VERSJON = 'kabal-v22';
+const VERSJON = 'kabal-v23';
 const FILER = [
   './',
   'index.html',
@@ -14,28 +14,12 @@ const FILER = [
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'img/a-0.webp',
-  'img/a-1.webp',
-  'img/a-2.webp',
-  'img/a-3.webp',
   'img/b-0.webp',
   'img/b-1.webp',
   'img/b-2.webp',
   'img/b-3.webp',
   'img/b-4.webp',
-  'img/b-5.webp',
-  'img/j-0.webp',
-  'img/j-1.webp',
-  'img/j-2.webp',
-  'img/j-3.webp',
-  'img/k-0.webp',
-  'img/k-1.webp',
-  'img/k-2.webp',
-  'img/k-3.webp',
-  'img/q-0.webp',
-  'img/q-1.webp',
-  'img/q-2.webp',
-  'img/q-3.webp'
+  'img/b-5.webp'
 ];
 
 self.addEventListener('install', e => {

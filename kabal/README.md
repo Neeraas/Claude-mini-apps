@@ -44,4 +44,5 @@ Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den ny
 
 ## Nytt i v21
 
-- Tre nye kortdesign, tegnet med kode (`decks.js`): Enkel (standard), Kreativ og Avansert (malte figurer i `decks-art.js`). Hvert har sin egen bakside. Illustrert og Store tall finnes fortsatt.
+- Tre nye kortdesign, tegnet med kode (`decks.js`): Enkel (standard), Kreativ og Avansert (malte figurer i `decks-art.js`). Hvert har sin egen bakside. Store tall finnes fortsatt (Illustrert er fjernet).
+- Idiot: egen serie kan gå forbi 5 med «Fritt opp til 5», snarvei som legger den lengste serien, «Din tur»/«Legg ut» på kantlinjen, og regler og navn kan endres midt i en runde.

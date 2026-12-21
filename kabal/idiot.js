@@ -44,7 +44,7 @@
     return v >= t;
   }
   // Serie: kort i stigende rekkefølge (3, 4, 5), gjerne flere av samme verdi (3, 3, 4). Uten 2 og 10.
-  // Det laveste må passe på bunken, og med «Fritt opp til 5» kan serien ikke gå fra 5 til 6.
+  // Det laveste må passe på bunken, og «Fritt opp til 5» gjelder først for neste spiller, så din egen serie kan gå fra 5 til 6.
   function isSeries(ids) {
     if (!G.rules.series || ids.length < 2) return false;
     const v = [...new Set(ids.map(VAL))].sort((a, b) => a - b);
@@ -52,7 +52,6 @@
     for (let i = 0; i < v.length; i++) {
       if (v[i] === 2 || v[i] === 10) return false;
       if (i && v[i] !== v[i - 1] + 1) return false;
-      if (i && G.rules.five && v[i - 1] === 5) return false;
     }
     return legal(v[0]);
   }
@@ -60,7 +59,7 @@
     const out = []; let v = v0;
     while (v !== 2 && v !== 10) {
       const cs = cards.filter(id => VAL(id) === v); if (!cs.length) break;
-      out.push(...cs); if (G.rules.five && v === 5) break; v++;
+      out.push(...cs); v++;
     }
     return out;
   }
@@ -69,9 +68,8 @@
   // «Fortsett med trukne kort»: samme tall som øverst på bunken, eller (med Serie) neste tall.
   function fits(v) {
     const t = topV();
-    if (!legal(v)) return false;
-    if (v === t) return true;
-    return !!G.rules.series && v === t + 1 && t !== 2 && v !== 10 && !(G.rules.five && t === 5);
+    if (v === t + 1 && G.rules.series && t !== 2 && v !== 10) return true;
+    return legal(v) && v === t;
   }
   const chainCards = p => p.hand.filter(id => (G.drawn || []).includes(id) && fits(VAL(id)));
   const blindOK = v => G.cont === 'flip' ? fits(v) : legal(v);
@@ -99,8 +97,25 @@
     if (G.cont === 'draw') return chainCards(p).includes(id);
     if (G.cont === 'table') return tableCards(p).includes(id);
     if (p.hand.length && p.up.includes(id)) return handAll(p) && comboOK(sel.concat(id));
-    return legal(VAL(id));
+    return legal(VAL(id)) || (sel.length > 0 && isSeries(sel.concat(id)));
   };
+  // Lengste serie som kan legges nå (flest ulike tall, så flest kort).
+  function bestSeries(p) {
+    if (!G.rules.series || G.cont || G.peek != null) return [];
+    const z = zoneOf(p); if (!z || z === 'down') return [];
+    let cs = zoneCards(p, z); if (z === 'hand' && !G.deck.length) {
+      const all = cs.concat(p.up), r = [...new Set(cs.map(VAL))].filter(legal).map(v => seriesFrom(all, v)).find(r => cs.every(id => r.includes(id)));
+      if (r && nVals(r) > 1) return r;                      // hele hånden går med, og bordkort som følger etter
+    }
+    let best = [];
+    for (const v of new Set(cs.map(VAL))) {
+      if (!legal(v)) continue; const r = seriesFrom(cs, v);
+      if (nVals(r) > 1 && (nVals(r) > nVals(best) || (nVals(r) === nVals(best) && r.length > best.length))) best = r;
+    }
+    return best;
+  }
+  const short = v => ({ 11: 'J', 12: 'Q', 13: 'K', 14: 'A' })[v] || v;
+  const serName = r => { const v = r.map(VAL); return 'Serie ' + short(Math.min(...v)) + '–' + short(Math.max(...v)); };
   const isOut = p => !p.hand.length && !p.up.length && !p.down.length;
 
   /* ---------- nytt spill ---------- */
@@ -472,6 +487,7 @@
     else if (a === 'play') playSel();
     else if (a === 'take') pickUp(hi);
     else if (a === 'chance') { sel = []; chanceFix(hi); }
+    else if (a === 'series') { const r = bestSeries(G.players[hi]); if (r.length) doPlay(hi, r); }
     else if (a === 'done') endTurn(hi, false);
     else if (a === 'pplay' && G.peek != null) peekPlay(hi);
     else if (a === 'ptake' && G.peek != null) peekTake(hi);
@@ -504,7 +520,7 @@
     const swap = G.phase === 'swap';
     const cwOf = (s, sc) => hum(s) ? sc : Math.round(sc * .6);
     // tykkelse (fra kanten og inn) for hvert sete
-    const Thum = cw => { const ch = cw * 1.4; return 8 + ch * 1.16 + 8 + (swap ? ch : ch * SMALL) * 1.12 + 54; };
+    const Thum = cw => { const ch = cw * 1.4; return 8 + ch * 1.16 + 8 + (swap ? ch : ch * SMALL) * 1.12 + 30; };
     const Tcpu = (s, cw) => side(s) ? Math.max(cw * 1.5 + 14, 104) : 8 + cw * 1.4 * 1.14 + 38;
     const T = (s, sc) => !has(s) ? 0 : hum(s) ? Thum(cwOf(s, sc)) : Tcpu(s, cwOf(s, sc));
     // lengde langs kanten som setet trenger
@@ -533,7 +549,8 @@
       o.seats[s] = { cw, ch: Math.round(cw * 1.4), tcw, tch: Math.round(tcw * 1.4), T: T(s, sc), side: side(s),
         span: side(s) ? H - 8 : W - tl - tr - 16, human: p.human };
     }
-    o.cx = tl + (W - tl - tr) / 2; o.cy = tt + (H - tt - tb) / 2; o.reg = { t: tt, b: H - tb, l: tl, r: W - tr };
+    o.cx = tl + (W - tl - tr) / 2; o.cy = tt + (H - tt - tb) / 2; const pad = s => hum(s) ? 20 : 0;                      // knappene stikker litt ut over kantlinjen
+    o.reg = { t: tt + pad('top'), b: H - tb - pad('bottom'), l: tl + pad('left'), r: W - tr - pad('right') };
     o.cwP = Math.round(sc * .72); o.chP = Math.round(o.cwP * 1.4);
     return o;
   }
@@ -595,7 +612,9 @@
       if (swap && !p.ready) cls += ' can';
       place(id, gx, gy, rot + ang, cw, 40 + k, vis, cls);
     });
-    const [x, y] = toG(p.seat, 0, s.T - 30);
+    // oppå øvre kantlinje, ca. 75 % mot høyre, men alltid innenfor området
+    const bw = bar.offsetWidth, off = Math.max(0, Math.min(s.span * .25, s.span / 2 - bw / 2 - 10));
+    const [x, y] = toG(p.seat, off, s.T - 4);
     bar.style.left = (x - bar.offsetWidth / 2) + 'px'; bar.style.top = (y - bar.offsetHeight / 2) + 'px';
     bar.style.transform = 'rotate(' + rot + 'deg)';
   }
@@ -626,6 +645,7 @@
     const xx = (id, i) => tx0 + slotOf(p, id, i) * cw * 1.1;
     p.down.forEach((id, i) => place(id, xx(id, i) + cw * .06, rowY + ch * .05 * (top ? 1 : -1), 0, cw, 10 + i, false, ''));
     p.up.forEach((id, i) => place(id, xx(id, i), rowY, 0, cw, 20 + i, true, ''));
+    bar.style.maxWidth = (s.span - 12) + 'px';
     const by = top ? s.T - 19 : L.H - (s.T - 19);
     bar.style.left = (L.cx - bar.offsetWidth / 2) + 'px'; bar.style.top = (by - bar.offsetHeight / 2) + 'px'; bar.style.transform = 'none';
   }
@@ -754,8 +774,8 @@
     const z = zoneOf(ap), ch = canChance();
     if (z === 'down') return 'Trykk et av kortene med baksiden opp' + (ch ? ', eller trykk på kortstokken for sjansekort' : '') + '. Passer det ikke, tar du opp bunken.';
     if (!hasLegal(ap)) return 'Ingen kort passer (du trenger ' + need() + '). Trykk på bunken for å ta den opp' + (ch ? ', eller på kortstokken for sjansekort.' : '.');
-    const canSer = G.rules.series && zoneCards(ap, z).some(id => legal(VAL(id)) && nVals(seriesFrom(zoneCards(ap, z), VAL(id))) > 1);
-    return 'Legg ' + need() + '.' + (canSer ? ' Du kan legge en serie.' : '') + (ch ? ' Eller trykk på kortstokken for sjansekort.' : '');
+    const bs = bestSeries(ap), canSer = bs.length ? bs : null;
+    return 'Legg ' + need() + '.' + (canSer ? ' Trykk «' + serName(canSer) + '» for å legge hele serien.' : '') + (ch ? ' Eller trykk på kortstokken for sjansekort.' : '');
   }
   function turnText(p) {
     if (!p.human) return p.name + ' sin tur';
@@ -768,17 +788,20 @@
     let h = '<span class="nm">' + esc(p.name) + (p.place ? ' · ' + (p.place === G.players.length ? 'Idiot' : p.place + '. plass') : '') + '</span>';
     const act = setup.act && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
     if (!p.human) return h + '<span class="ct">' + (on && G.phase === 'play' ? 'tenker …' : cnt) + '</span>' + act;
-    if (G.phase === 'swap') return p.ready ? h + '<button type="button" data-a="ready" data-p="' + pi + '">Bytt mer</button>' : (humans() > 1 ? h : '') + '<button type="button" data-a="ready" data-p="' + pi + '" class="go" aria-label="' + esc(p.name) + ': ferdig med å bytte">Klar</button>';
-    if (G.phase !== 'play' || !on || busy) return h + (p.place ? '' : '<span class="ct">' + (showHand(p) ? '' : cnt) + '</span>') + act;
-    const z = zoneOf(p);
-    if (G.peek != null) return h + (blindOK(VAL(G.peek)) ? '<button type="button" data-a="ptake">Ta det inn</button><button type="button" data-a="pplay" class="go">Legg det</button>' : '<span class="ct">Passer ikke – du tar opp bunken</span>');
-    if (G.cont && !sel.length) return h + '<span class="ct">' + (G.cont === 'flip' ? 'Snu ett kort til?' : G.cont === 'table' ? 'Legg på fra bordet?' : 'Legg på kortet du trakk?') + '</span><button type="button" data-a="done" class="go">Ferdig</button>';
+    // Mennesker: én knapp på kantlinjen. Den viser turen, og blir til handlingen når du har valgt noe.
+    const many = humans() > 1, btn = (a, txt, go, extra) => '<button type="button" data-a="' + a + '"' + (go ? ' class="go"' : '') + (extra || '') + '>' + txt + '</button>';
+    const rd = ' data-p="' + pi + '"';
+    if (G.phase === 'swap') return p.ready ? btn('ready', (many ? esc(p.name) + ': ' : '') + 'Bytt mer', false, rd) : btn('ready', 'Klar' + (many ? ', ' + esc(p.name) : ''), true, rd);
+    if (G.phase !== 'play' || !on || busy) return act + h;
+    const z = zoneOf(p), turn = '<span class="nm">Din tur' + (many && p.name !== 'Du' ? ', ' + esc(p.name) : '') + '</span>';
+    if (G.peek != null) return blindOK(VAL(G.peek)) ? btn('ptake', 'Ta det inn') + btn('pplay', 'Legg det', true) : '<span class="nm">Passer ikke</span>';
+    if (G.cont && !sel.length) return btn('done', 'Ferdig', true);
+    const ser = bestSeries(p), sb = ser.length && ser.length > sel.length ? btn('series', serName(ser)) : '';
     if (sel.length) {
-      const same = sameVal(sel) ? zoneCards(p, z).filter(id => VAL(id) === VAL(sel[0]) && canPick(p, id)).length : 0;
-      return h + (same > sel.length ? '<button type="button" data-a="all">Velg alle ' + same + '</button>' : '') + '<button type="button" data-a="play" class="go">Legg ut ' + (sel.length > 1 ? sel.length + ' kort' : 'kortet') + '</button>';
+      const same = !sb && sameVal(sel) ? zoneCards(p, z).filter(id => VAL(id) === VAL(sel[0]) && canPick(p, id)).length : 0;
+      return sb + (same > sel.length ? btn('all', 'Velg alle ' + same) : '') + btn('play', 'Legg ut' + (sel.length > 1 ? ' ' + sel.length + ' kort' : ''), true);
     }
-    if (z !== 'down' && !hasLegal(p)) return h + '<span class="ct">Trykk på bunken for å ta den opp</span>';
-    return h + '<span class="ct">' + (z === 'down' ? 'Velg venstre, midten eller høyre' : 'Velg kort, eller dra det til bunken') + '</span>';
+    return sb + turn;
   }
   // Kortet løftes ut av stokken, snus i luften og lander.
   function fly(e, delay) {
@@ -834,6 +857,7 @@
   }
 
   /* ---------- oppsettskjerm ---------- */
+  const live = () => !!G && (G.phase === 'play' || G.phase === 'swap');
   function renderSetup() {
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     document.querySelectorAll('#iSetup input[name=in]').forEach(i => i.checked = +i.value === setup.n);
@@ -844,6 +868,8 @@
     const h = setup.players.slice(0, setup.n).filter(p => p.human).length;
     $('iSetNote').textContent = h === 0 ? 'Minst én spiller må være et menneske.' : h > 1 ? 'Menneskene sitter på hver sin kant av skjermen. Legg iPaden flatt på bordet.' : '';
     $('iStart').disabled = h === 0;
+    $('iLive').hidden = !live();
+    $('iSetupClose').textContent = live() ? 'Tilbake' : 'Avbryt'; $('iStart').textContent = live() ? 'Start ny runde' : 'Start spillet';
   }
   $('iSetup').addEventListener('change', e => {
     const i = e.target;
@@ -854,10 +880,16 @@
       if (p.human && /^Maskin/.test(p.name)) p.name = 'Spiller ' + (k + 1);
       if (!p.human && (/^Spiller/.test(p.name) || p.name === 'Du')) p.name = 'Maskin ' + k;
     }
-    else if (i.dataset.r) setup.rules[i.dataset.r] = i.checked;
+    else if (i.dataset.r) {
+      setup.rules[i.dataset.r] = i.checked;
+      if (live()) { G.rules[i.dataset.r] = i.checked; sel = []; if (!busy) render(); }
+    }
     renderSetup(); saveSetup();
   });
-  $('iSetup').addEventListener('input', e => { const m = /^pn(\d)$/.exec(e.target.id); if (m) { setup.players[+m[1]].name = e.target.value; saveSetup(); } });
+  $('iSetup').addEventListener('input', e => { const m = /^pn(\d)$/.exec(e.target.id); if (m) { setup.players[+m[1]].name = e.target.value;
+    const q = live() && G.players.find(p => p.seat === ['bottom', 'top', 'left', 'right'][+m[1]]);
+    if (q && q.human === setup.players[+m[1]].human && e.target.value.trim()) { q.name = e.target.value.trim(); if (!busy) render(); }
+    saveSetup(); } });
   $('iStart').onclick = () => { if (!setup.players.slice(0, setup.n).some(p => p.human)) return; $('iSetup').hidden = true; newRound(); };
 
   /* ---------- meny ---------- */
