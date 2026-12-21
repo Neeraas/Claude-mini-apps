@@ -45,9 +45,12 @@
   }
   // Serie: ett kort av hver verdi i stigende rekkefølge (uten 2 og 10). Det laveste må passe på bunken,
   // og med «Fritt opp til 5» kan serien ikke gå fra 5 til 6.
+  // Serie: kort i stigende rekkefølge (3, 4, 5), gjerne flere av samme verdi (3, 3, 4). Uten 2 og 10.
+  // Det laveste må passe på bunken, og med «Fritt opp til 5» kan serien ikke gå fra 5 til 6.
   function isSeries(ids) {
     if (!G.rules.series || ids.length < 2) return false;
-    const v = ids.map(VAL).sort((a, b) => a - b);
+    const v = [...new Set(ids.map(VAL))].sort((a, b) => a - b);
+    if (v.length < 2) return false;
     for (let i = 0; i < v.length; i++) {
       if (v[i] === 2 || v[i] === 10) return false;
       if (i && v[i] !== v[i - 1] + 1) return false;
@@ -55,14 +58,15 @@
     }
     return legal(v[0]);
   }
-  function seriesFrom(cards, v0) {            // lengste serie som starter på v0
+  function seriesFrom(cards, v0) {            // lengste serie fra v0, med alle kortene av hver verdi
     const out = []; let v = v0;
     while (v !== 2 && v !== 10) {
-      const c = cards.find(id => VAL(id) === v); if (!c) break;
-      out.push(c); if (G.rules.five && v === 5) break; v++;
+      const cs = cards.filter(id => VAL(id) === v); if (!cs.length) break;
+      out.push(...cs); if (G.rules.five && v === 5) break; v++;
     }
     return out;
   }
+  const nVals = ids => new Set(ids.map(VAL)).size;
   function need() {
     const t = topV();
     if (t === null || t === 2) return 'hva som helst';
@@ -127,8 +131,10 @@
   function doPlay(pi, ids, how) {
     const p = G.players[pi];
     for (const id of ids) for (const z of ['hand', 'up', 'down']) { const a = p[z], k = a.indexOf(id); if (k >= 0) a.splice(k, 1); }
+    sel = [];
     ids = ids.slice().sort((a, b) => VAL(a) - VAL(b));
-    G.pile.push(...ids);
+    G.pile.push(...ids); G.fresh = ids.slice();
+    if (!p.human && K.anim()) ids.forEach(id => { const e = els[id]; e.classList.add('slow'); setTimeout(() => e.classList.remove('slow'), 1000); });
     const ser = !sameVal(ids), v = VAL(ids[ids.length - 1]);
     const what = ser ? 'en serie: ' + ids.map(id => NAMES[VAL(id)] ? NAMES[VAL(id)][0] : VAL(id)).join(', ') : words(v, ids.length);
     G.last = subj(p) + ' la ' + what + (how ? ' ' + how : '');
@@ -139,13 +145,14 @@
     if (burn) {
       busy = true; render();
       const a = K.anim(), star = v === 10 ? [ids[ids.length - 1]] : G.pile.slice(-4);
-      setTimeout(() => { if (a) liftPile(star); K.snd('pair'); }, a ? 520 : 0);
+      setTimeout(() => { if (a) { lifting = star; liftPile(star); } K.snd('pair'); }, a ? 800 : 0);
       setTimeout(() => {
-        G.burned.push(...G.pile); G.pile = [];
+        lifting = null;
+        G.burned.push(...G.pile); G.pile = []; G.fresh = null;
         G.last += ' og stakk ut bunken'; p.act += ' og stakk ut bunken';
         if (a) throwQ = true;
         busy = false; endTurn(pi, true);
-      }, a ? 1500 : 300);
+      }, a ? 2500 : 300);
       return;
     }
     endTurn(pi, G.rules.twoAgain && v === 2 && !ser);
@@ -221,8 +228,8 @@
     const vals = Object.keys(groups).map(Number).filter(v => legal(v));
     const normal = vals.filter(v => v !== 2 && v !== 10).sort((a, b) => a - b);
     if (normal.length) {
-      const v0 = normal[0], run = G.rules.series && groups[v0].length === 1 ? seriesFrom(cards, v0) : [];
-      doPlay(pi, run.length > 1 ? run : groups[v0]); return;
+      const v0 = normal[0], run = G.rules.series ? seriesFrom(cards, v0) : [];
+      doPlay(pi, nVals(run) > 1 ? run : groups[v0]); return;
     }
     if (vals.includes(10) && (G.pile.length >= 4 || !vals.includes(2))) { doPlay(pi, [groups[10][0]]); return; }
     if (vals.includes(2)) { doPlay(pi, [groups[2][0]]); return; }
@@ -232,7 +239,7 @@
   function schedule() {
     clearTimeout(aiT);
     if (!G || G.phase !== 'play' || busy) return;
-    if (!G.players[G.turn].human) aiT = setTimeout(aiMove, K.anim() ? 1100 : 450);
+    if (!G.players[G.turn].human) aiT = setTimeout(aiMove, K.anim() ? 2000 : 900);
   }
 
   /* ---------- menneskelig spiller ---------- */
@@ -292,7 +299,22 @@
     else if (a === 'chance') { sel = []; chanceFix(hi); }
     else if (a === 'all') { const v = VAL(sel[0]), p = G.players[hi]; sel = zoneCards(p, zoneOf(p)).filter(id => VAL(id) === v); render(); }
   });
-  $('iPileHit').addEventListener('click', () => { if (sel.length) playSel(); });
+  // Bunken: med valgte kort legges de ut, uten valgte kort tas bunken opp (bare når ingen kort passer).
+  $('iPileHit').addEventListener('click', () => {
+    if (busy || !G || G.phase !== 'play') return;
+    if (sel.length) { playSel(); return; }
+    const hi = activeHuman(); if (hi < 0 || !G.pile.length) return;
+    const p = G.players[hi];
+    if (zoneOf(p) === 'down') { K.toast('Snu et av kortene dine på bordet.'); return; }
+    if (hasLegal(p)) { K.toast('Du har kort som passer. Legg et av dem' + (canChance() ? ', eller trykk på kortstokken for sjansekort.' : '.')); return; }
+    pickUp(hi);
+  });
+  // Kortstokken er sjansekortet.
+  $('iDeckHit').addEventListener('click', () => {
+    if (busy || !G || G.phase !== 'play') return;
+    const hi = activeHuman(); if (hi < 0 || !canChance()) return;
+    sel = []; chanceFix(hi);
+  });
 
   /* ---------- oppsett av bordet ---------- */
   const SMALL = 0.62;                                 // bordkort i forhold til håndkort
@@ -462,27 +484,34 @@
     L.px = px; L.dx = dx; L.bx = bxp;
     G.deck.forEach((id, k) => place(id, dx - Math.min(k, 8) * .6, L.cy - Math.min(k, 8) * .6, 0, cwP, 100 + k, false, ''));
     const n = G.pile.length;
-    G.pile.forEach((id, k) => {
+    if (lifting) liftPile(lifting); else G.pile.forEach((id, k) => {
       const back = n - 1 - k, show = back < 4, jit = (id * 37 % 11 - 5);
-      place(id, px + (show ? -back * cwP * .16 : -cwP * .48), L.cy + (show ? 0 : 0), show ? jit : jit, cwP, 200 + k, true, '');
+      place(id, px + (show ? -back * cwP * .16 : -cwP * .48), L.cy, jit, cwP, 200 + k, true, G.fresh && G.fresh.includes(id) && !G.players[G.turn].human ? 'fresh' : '');
     });
     // utstikket bunke til høyre: med baksiden opp og litt rotete
     const thrown = throwQ; throwQ = false;
     G.burned.forEach((id, k) => {
       const j = (id * 53 + k * 17) % 23 - 11, jy = (id * 29 + k * 7) % 13 - 6;
       const e = els[id];
-      if (thrown) e.style.transitionDelay = Math.min(k % 12, 10) * 25 + 'ms';
+      if (thrown && !e._thrown) { e.classList.add('throw'); e.style.transitionDelay = Math.min(k % 14, 13) * 45 + 'ms'; setTimeout(() => e.classList.remove('throw'), 1700); }
       place(id, bxp + j * cwP * .012, L.cy + jy * chP * .012, j * 2.2, cwP, 60 + k, false, '');
-      if (thrown && !e._thrown) { e._thrown = 1; e.classList.remove('down'); setTimeout(() => { e.classList.add('down'); }, 260 + Math.min(k % 12, 10) * 25); }
+      if (thrown && !e._thrown) { e._thrown = 1; e.classList.remove('down'); setTimeout(() => { e.classList.add('down'); }, 420 + Math.min(k % 14, 13) * 45); }
       e.style.pointerEvents = 'none';
     });
-    if (thrown) setTimeout(() => G && G.burned.forEach(id => els[id].style.transitionDelay = ''), 900);
+    if (thrown) setTimeout(() => G && G.burned.forEach(id => els[id].style.transitionDelay = ''), 1700);
     els.forEach((e, id) => { if (!G.burned.includes(id)) { e.style.pointerEvents = ''; e._thrown = 0; } });
     // treffområde for bunken
     const hit = $('iPileHit');
     hit.style.cssText = 'left:' + (px - cwP * .5 - 6) + 'px;top:' + (L.cy - chP / 2 - 6) + 'px;width:' + (cwP + 12) + 'px;height:' + (chP + 12) + 'px';
     hit.classList.toggle('ready', sel.length > 0 && G.phase === 'play');
     hit.dataset.empty = n ? '' : '1';
+    const hm = activeHuman(), dh = $('iDeckHit'), onDeck = G.deck.length > 0;
+    const dxx = onDeck ? dx : L.bx;
+    dh.style.cssText = 'left:' + (dxx - cwP * .5 - 6) + 'px;top:' + (L.cy - chP / 2 - 6) + 'px;width:' + (cwP + 12) + 'px;height:' + (chP + 12) + 'px';
+    const canD = G.phase === 'play' && hm >= 0 && !busy && canChance();
+    dh.hidden = !canD; dh.classList.toggle('ready', canD && setup.hints);
+    dh.classList.toggle('urge', canD && setup.hints && zoneOf(G.players[hm]) !== 'down' && !hasLegal(G.players[hm]));
+    hit.classList.toggle('take', G.phase === 'play' && hm >= 0 && !busy && n > 0 && !sel.length && zoneOf(G.players[hm]) !== 'down' && !hasLegal(G.players[hm]) && setup.hints);
     // beskjed i midten, vendt mot den som har tur
     const msg = $('iMsg');
     const ap = G.phase === 'swap' ? G.players[G.swapper] : G.phase === 'play' ? G.players[G.turn] : null;
@@ -535,10 +564,10 @@
     if (G.phase === 'swap') return 'Bytt kort: trykk et kort på hånden og så et kort på bordet. Trykk «Klar» når du er ferdig.';
     if (G.phase !== 'play') return '';
     const z = zoneOf(ap), ch = canChance();
-    if (z === 'down') return 'Trykk et av kortene med baksiden opp' + (ch ? ', eller prøv sjansekort' : '') + '. Passer det ikke, tar du opp bunken.';
-    if (!hasLegal(ap)) return 'Ingen kort passer (du trenger ' + need() + '). Ta opp bunken' + (ch ? ' eller prøv sjansekort.' : '.');
-    const canSer = G.rules.series && zoneCards(ap, z).some(id => legal(VAL(id)) && seriesFrom(zoneCards(ap, z), VAL(id)).length > 1);
-    return 'Legg ' + need() + '.' + (canSer ? ' Du kan legge en serie.' : '') + (ch ? ' Eller prøv sjansekort.' : '');
+    if (z === 'down') return 'Trykk et av kortene med baksiden opp' + (ch ? ', eller trykk på kortstokken for sjansekort' : '') + '. Passer det ikke, tar du opp bunken.';
+    if (!hasLegal(ap)) return 'Ingen kort passer (du trenger ' + need() + '). Trykk på bunken for å ta den opp' + (ch ? ', eller på kortstokken for sjansekort.' : '.');
+    const canSer = G.rules.series && zoneCards(ap, z).some(id => legal(VAL(id)) && nVals(seriesFrom(zoneCards(ap, z), VAL(id))) > 1);
+    return 'Legg ' + need() + '.' + (canSer ? ' Du kan legge en serie.' : '') + (ch ? ' Eller trykk på kortstokken for sjansekort.' : '');
   }
   function turnText(p) {
     if (!p.human) return p.name + ' sin tur';
@@ -559,9 +588,8 @@
       const same = sameVal(sel) ? zoneCards(p, z).filter(id => VAL(id) === VAL(sel[0])).length : 0;
       return h + (same > sel.length ? '<button type="button" data-a="all">Velg alle ' + same + '</button>' : '') + '<button type="button" data-a="play" class="go">Legg ut ' + (sel.length > 1 ? sel.length + ' kort' : 'kortet') + '</button>';
     }
-    const chance = canChance();
-    if (z !== 'down' && !hasLegal(p)) return h + (chance ? '<button type="button" data-a="chance" class="go">Prøv sjansekort</button>' : '') + '<button type="button" data-a="take">Ta opp bunken</button>';
-    return h + (chance ? '<button type="button" data-a="chance">Sjansekort</button>' : '<span class="ct">' + (z === 'down' ? 'Trykk et kort på bordet' : 'Velg kort å legge') + '</span>');
+    if (z !== 'down' && !hasLegal(p)) return h + '<span class="ct">Trykk på bunken for å ta den opp</span>';
+    return h + '<span class="ct">' + (z === 'down' ? 'Trykk et kort på bordet' : 'Velg kort å legge') + '</span>';
   }
   // Kortet løftes ut av stokken, snus i luften og lander.
   function fly(e, delay) {
@@ -582,13 +610,14 @@
   }
   // Stikk: løft bunken, med 10-eren (eller de fire like) øverst.
   function liftPile(star) {
-    const cwP = L.cwP, chP = L.chP, px = L.px, lift = chP * .32, rest = G.pile.filter(id => !star.includes(id));
-    rest.forEach((id, k) => place(id, px + (k % 3 - 1) * 2, L.cy - lift * .55 - k * .4, (id * 37 % 9) - 4, cwP, 200 + k, true, ''));
-    if (star.length === 1) place(star[0], px, L.cy - lift, 0, Math.round(cwP * 1.12), 400, true, '');
-    else star.forEach((id, k) => place(id, px + (k - 1.5) * cwP * .66, L.cy - lift, (k - 1.5) * 5, Math.round(cwP * 1.05), 400 + k, true, ''));
-    burnFx();
+    const cwP = L.cwP, chP = L.chP, px = L.px, lift = chP * .36, rest = G.pile.filter(id => !star.includes(id));
+    const room = Math.max(cwP * 2.6, Math.min(L.reg.r - L.reg.l - 16, cwP * 3.4));
+    rest.forEach((id, k) => place(id, px + ((k % 5) - 2) * cwP * .05, L.cy - lift * .5, (id * 37 % 13) - 6, cwP, 200 + k, true, ''));
+    if (star.length === 1) place(star[0], px, L.cy - lift, 0, Math.round(cwP * 1.3), 400, true, 'star');
+    else star.forEach((id, k) => place(id, px + (k - 1.5) * room / 4, L.cy - lift, (k - 1.5) * 4, Math.round(cwP * 1.15), 400 + k, true, 'star'));
+    if (!liftPile.fx) { liftPile.fx = 1; burnFx(); setTimeout(() => liftPile.fx = 0, 1500); }
   }
-  let throwQ = false;
+  let throwQ = false, lifting = null;
   function burnFx() {
     if (!K.anim()) return;
     const f = $('iBurn'); f.style.left = (L.px || L.cx + L.cwP * .55) + 'px'; f.style.top = L.cy + 'px';

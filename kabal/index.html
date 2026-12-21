@@ -151,6 +151,15 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 #iStage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 #iStage.nt .ic{transition:none!important}
 .ic{transition:left .42s cubic-bezier(.2,.8,.25,1),top .42s cubic-bezier(.2,.8,.25,1),transform .42s cubic-bezier(.2,.8,.25,1),opacity .4s,box-shadow .15s,filter .2s!important}
+.ic.throw{transition:left .85s cubic-bezier(.45,0,.2,1),top .85s cubic-bezier(.45,0,.2,1),transform .85s cubic-bezier(.45,0,.2,1)!important}
+.ic.star{box-shadow:0 0 0 3px var(--gold),0 14px 28px rgba(0,0,0,.45)!important}
+.ic.fresh{box-shadow:0 0 0 3px rgba(255,214,102,.9),0 6px 14px rgba(0,0,0,.35)!important}
+#iDeckHit{position:absolute;z-index:450;border-radius:14px;cursor:pointer}
+#iDeckHit[hidden]{display:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(255,214,102,.85)}50%{box-shadow:0 0 0 7px rgba(255,214,102,.35)}}
+#iDeckHit.ready{box-shadow:0 0 0 2px rgba(255,214,102,.5)}
+#iDeckHit.ready.urge{animation:pulse 1.6s ease-in-out infinite}
+#iPileHit.take{box-shadow:0 0 0 3px rgba(255,214,102,.85);animation:pulse 1.6s ease-in-out infinite}
 .ic.slow{transition:left .64s cubic-bezier(.3,.7,.3,1),top .64s cubic-bezier(.3,.7,.3,1),opacity .4s!important}
 .ic.can{box-shadow:0 0 0 3px rgba(255,205,60,.95),0 3px 8px rgba(0,0,0,.35)}
 .ic.dim{filter:brightness(.62) saturate(.6)}
@@ -166,7 +175,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .seat .ct{font-size:14px;opacity:.85}
 .seat button{min-height:46px;padding:0 16px;font-size:16px;background:#fffdf6;color:#15171c;border-radius:12px}
 .seat button.go{background:var(--gold);color:#3b2b00}
-#iPileHit{position:absolute;border-radius:14px;z-index:150;border:2px dashed transparent;transition:border-color .2s,background .2s}
+#iPileHit{position:absolute;border-radius:14px;z-index:350;cursor:pointer;border:2px dashed transparent;transition:border-color .2s,background .2s}
 #iPileHit[data-empty="1"]{border-color:rgba(255,255,255,.4)}
 #iPileHit.ready{border-color:var(--gold);background:rgba(255,205,60,.12);z-index:600;animation:turn 1.4s infinite;cursor:pointer}
 #iMsg[hidden]{display:none!important}
@@ -208,7 +217,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
       <button id="iOptB" type="button" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lg">Innstillinger</span><span class="sm">Meny</span></button>
     </nav>
   </header>
-  <div id="iStage"><div id="iPileHit"></div><div id="iMsg"></div><div id="iDeckN"></div><div id="iBurnN"></div><div id="iBurn"></div></div>
+  <div id="iStage"><div id="iPileHit"></div><div id="iDeckHit" hidden></div><div id="iMsg"></div><div id="iDeckN"></div><div id="iBurnN"></div><div id="iBurn"></div></div>
 </div>
 <div class="modal" id="games" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="gT">
@@ -256,7 +265,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <p>Den med laveste kort begynner. Legg ett kort, eller flere like, som er like høyt eller høyere enn det øverste i bunken. Ess er høyest. Så lenge kortstokken varer, trekker du opp til tre kort på hånden.</p>
     <p><b>2</b> kan alltid legges, og etter en 2-er kan neste legge hva som helst. <b>10</b> kan alltid legges og brenner bunken. <b>Fire like</b> på rad brenner også bunken. Når bunken brennes, legger samme spiller igjen.</p>
     <p><b>Fritt opp til 5</b> (hvis regelen er på): etter en 5-er må neste legge 5 eller lavere, eller en 2-er eller 10-er.</p>
-    <p><b>Sjansekort</b> (hvis regelen er på): så lenge det er kort igjen i kortstokken, kan du på din tur snu øverste kort i stokken i stedet for å legge selv, også når du har kort som passer. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken. Med innstillingen «Sjansekort når kortstokken er tom» kan du fortsette å trekke fra den utstikkede bunken.</p>
+    <p><b>Sjansekort</b> (hvis regelen er på): så lenge det er kort igjen i kortstokken, kan du på din tur trykke på kortstokken for å snu øverste kort i stedet for å legge selv, også når du har kort som passer. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken. Med innstillingen «Sjansekort når kortstokken er tom» kan du fortsette å trekke fra den utstikkede bunken.</p>
     <p><b>Serie</b> (hvis regelen er på): har du kort i stigende rekkefølge, for eksempel 3, 4 og 5, kan du legge alle på én gang så lenge det første kortet passer. Trykk på kortene du vil legge, i hvilken som helst rekkefølge. Med «Fritt opp til 5» kan en serie slutte på 5, men ikke fortsette til 6.</p>
     <p><b>2-er:</b> nullstiller bunken, så alle kort kan legges på den. Med innstillingen «Legg på nytt etter en 2-er» får du legge et nytt kort i samme tur.</p>
     <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
