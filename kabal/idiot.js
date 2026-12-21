@@ -9,7 +9,7 @@
   const stage = $('iStage');
   const ORDER = ['bottom', 'left', 'top', 'right'];          // med klokka rundt bordet
   const ROT = { bottom: 0, left: 90, top: 180, right: -90 };
-  const DEF_RULES = { five: true, chance: true, swap: true, hide: true };
+  const DEF_RULES = { five: true, chance: true, chanceBurned: false, twoAgain: false, swap: true, hide: true };
 
   let setup = { n: 2, players: [{ name: 'Du', human: true }, { name: 'Maskin 1', human: false }, { name: 'Maskin 2', human: false }, { name: 'Maskin 3', human: false }], rules: { ...DEF_RULES }, hints: true, act: true };
   let G = null, sel = [], busy = false, aiT = 0, L = null, airQ = [];
@@ -116,15 +116,17 @@
     const burn = burnCheck(ids);
     if (burn) {
       busy = true; render();
+      const a = K.anim(), star = v === 10 ? [ids[ids.length - 1]] : G.pile.slice(-4);
+      setTimeout(() => { if (a) liftPile(star); K.snd('pair'); }, a ? 520 : 0);
       setTimeout(() => {
         G.burned.push(...G.pile); G.pile = [];
-        G.last += ' og brant bunken'; p.act += ' og brant bunken';
-        K.snd('pair'); burnFx();
+        G.last += ' og stakk ut bunken'; p.act += ' og stakk ut bunken';
+        if (a) throwQ = true;
         busy = false; endTurn(pi, true);
-      }, 650);
+      }, a ? 1500 : 300);
       return;
     }
-    endTurn(pi, false);
+    endTurn(pi, G.rules.twoAgain && v === 2);
   }
   function pickUp(pi, extra, actX) {
     const p = G.players[pi], n = G.pile.length;
@@ -135,16 +137,14 @@
     K.snd('flip');
     endTurn(pi, false);
   }
-  // Sjansekort: fra kortstokken, eller tilfeldig fra de brente kortene når stokken er tom.
-  const canChance = () => G.rules.chance && (G.deck.length > 0 || G.burned.length > 0);
+  // Sjansekort: fra kortstokken. Med innstillingen «chanceBurned» også fra den utstikkede bunken når stokken er tom.
+  const canChance = () => G.rules.chance && (G.deck.length > 0 || (G.rules.chanceBurned && G.burned.length > 0));
   function chanceFix(pi) {
     let c;
     if (G.deck.length) c = G.deck.pop();
     else {
       const r = new Uint32Array(1); crypto.getRandomValues(r);
       c = G.burned.splice(r[0] % G.burned.length, 1)[0];
-      const e = els[c]; e.style.left = Math.round(L.dx - L.cwP / 2) + 'px'; e.style.top = Math.round(L.cy - L.chP / 2) + 'px';
-      e.style.width = L.cwP + 'px'; e.style.height = L.chP + 'px'; e._cw = null; e.classList.add('down');
     }
     const ok = legal(VAL(c));
     G.pile.push(c); busy = true; airQ.push(c); render();
@@ -426,17 +426,27 @@
     });
     // midten: kortstokk, bunke, brente kort
     const cwP = L.cwP, chP = L.chP;
-    let dx = L.cx - cwP * .9, px = L.cx + cwP * .55;
-    if (setup.hints && L.reg.r - (px + cwP * .62) < 170) { dx = L.reg.l + 8 + cwP / 2 + 16; px = dx + cwP * 1.45; }  // lag plass til hint til høyre
-    L.px = px; L.dx = dx;
+    let dx = L.cx - cwP * 1.45, px = L.cx, bxp = L.cx + cwP * 1.45;
+    if (setup.hints && L.reg.r - (bxp + cwP * .7) < 170) { dx = L.reg.l + 8 + cwP / 2 + 16; px = dx + cwP * 1.4; bxp = px + cwP * 1.4; }  // lag plass til hint til høyre
+    L.px = px; L.dx = dx; L.bx = bxp;
     G.deck.forEach((id, k) => place(id, dx - Math.min(k, 8) * .6, L.cy - Math.min(k, 8) * .6, 0, cwP, 100 + k, false, ''));
     const n = G.pile.length;
     G.pile.forEach((id, k) => {
       const back = n - 1 - k, show = back < 4, jit = (id * 37 % 11 - 5);
       place(id, px + (show ? -back * cwP * .16 : -cwP * .48), L.cy + (show ? 0 : 0), show ? jit : jit, cwP, 200 + k, true, '');
     });
-    G.burned.forEach(id => { const e = els[id]; e.style.opacity = '0'; e.style.zIndex = 1; e.style.pointerEvents = 'none'; });
-    els.forEach((e, id) => { if (!G.burned.includes(id)) e.style.pointerEvents = ''; });
+    // utstikket bunke til høyre: med baksiden opp og litt rotete
+    const thrown = throwQ; throwQ = false;
+    G.burned.forEach((id, k) => {
+      const j = (id * 53 + k * 17) % 23 - 11, jy = (id * 29 + k * 7) % 13 - 6;
+      const e = els[id];
+      if (thrown) e.style.transitionDelay = Math.min(k % 12, 10) * 25 + 'ms';
+      place(id, bxp + j * cwP * .012, L.cy + jy * chP * .012, j * 2.2, cwP, 60 + k, false, '');
+      if (thrown && !e._thrown) { e._thrown = 1; e.classList.remove('down'); setTimeout(() => { e.classList.add('down'); }, 260 + Math.min(k % 12, 10) * 25); }
+      e.style.pointerEvents = 'none';
+    });
+    if (thrown) setTimeout(() => G && G.burned.forEach(id => els[id].style.transitionDelay = ''), 900);
+    els.forEach((e, id) => { if (!G.burned.includes(id)) { e.style.pointerEvents = ''; e._thrown = 0; } });
     // treffområde for bunken
     const hit = $('iPileHit');
     hit.style.cssText = 'left:' + (px - cwP * .5 - 6) + 'px;top:' + (L.cy - chP / 2 - 6) + 'px;width:' + (cwP + 12) + 'px;height:' + (chP + 12) + 'px';
@@ -449,7 +459,7 @@
     const seat = reader.seat, rr = ROT[seat], vert = rr === 90 || rr === -90;
     msg.innerHTML = '<span class="l1"></span>';
     msg.querySelector('.l1').textContent = hintText(ap);
-    const R = L.reg, pileR = px + cwP * .62, deckL = dx - cwP * .62;
+    const R = L.reg, pileR = L.bx + cwP * .75, deckL = dx - cwP * .62;
     const cands = [
       { x0: pileR, x1: R.r - 8, y0: R.t + 8, y1: R.b - 8 },
       { x0: R.l + 8, x1: deckL, y0: R.t + 8, y1: R.b - 8 },
@@ -538,6 +548,15 @@
       a.onfinish = end; a.oncancel = end;
     }, delay);
   }
+  // Stikk: løft bunken, med 10-eren (eller de fire like) øverst.
+  function liftPile(star) {
+    const cwP = L.cwP, chP = L.chP, px = L.px, lift = chP * .32, rest = G.pile.filter(id => !star.includes(id));
+    rest.forEach((id, k) => place(id, px + (k % 3 - 1) * 2, L.cy - lift * .55 - k * .4, (id * 37 % 9) - 4, cwP, 200 + k, true, ''));
+    if (star.length === 1) place(star[0], px, L.cy - lift, 0, Math.round(cwP * 1.12), 400, true, '');
+    else star.forEach((id, k) => place(id, px + (k - 1.5) * cwP * .66, L.cy - lift, (k - 1.5) * 5, Math.round(cwP * 1.05), 400 + k, true, ''));
+    burnFx();
+  }
+  let throwQ = false;
   function burnFx() {
     if (!K.anim()) return;
     const f = $('iBurn'); f.style.left = (L.px || L.cx + L.cwP * .55) + 'px'; f.style.top = L.cy + 'px';

@@ -229,7 +229,9 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <p class="note" id="iSetNote"></p>
     <h3>Regler</h3>
     <label class="sw"><span>5 betyr at neste må legge 5 eller lavere</span><input type="checkbox" data-r="five"></label>
-    <label class="sw"><span>Sjansekort<small>På din tur kan du snu et sjansekort og legge det rett på bunken i stedet for å legge selv. Det gjelder hele runden, også når du spiller fra bordet. Når kortstokken er tom, trekkes det fra de brente kortene. Passer det ikke, tar du opp bunken.</small></span><input type="checkbox" data-r="chance"></label>
+    <label class="sw"><span>Sjansekort<small>På din tur kan du snu øverste kort i kortstokken og legge det rett på bunken i stedet for å legge selv, også når du har kort som passer. Passer det ikke, tar du opp bunken. Gjelder så lenge det er kort igjen i kortstokken.</small></span><input type="checkbox" data-r="chance"></label>
+    <label class="sw"><span>Sjansekort når kortstokken er tom<small>Når kortstokken er brukt opp, trekkes sjansekortet tilfeldig fra den utstikkede bunken</small></span><input type="checkbox" data-r="chanceBurned"></label>
+    <label class="sw"><span>Legg på nytt etter en 2-er<small>Den som legger en 2-er, får legge et nytt kort i samme tur</small></span><input type="checkbox" data-r="twoAgain"></label>
     <label class="sw"><span>Bytt kort før start<small>Bytt kort mellom hånden og kortene med forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
     <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur</small></span><input type="checkbox" data-r="hide"></label>
     <div class="row"><button id="iStart" type="button">Start spillet</button><button id="iSetupClose" type="button" class="alt">Avbryt</button></div>
@@ -250,7 +252,8 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <p>Den med laveste kort begynner. Legg ett kort, eller flere like, som er like høyt eller høyere enn det øverste i bunken. Ess er høyest. Så lenge kortstokken varer, trekker du opp til tre kort på hånden.</p>
     <p><b>2</b> kan alltid legges, og etter en 2-er kan neste legge hva som helst. <b>10</b> kan alltid legges og brenner bunken. <b>Fire like</b> på rad brenner også bunken. Når bunken brennes, legger samme spiller igjen.</p>
     <p><b>5</b> (hvis regelen er på): neste må legge 5 eller lavere, eller en 2-er eller 10-er.</p>
-    <p><b>Sjansekort</b> (hvis regelen er på): på din tur kan du alltid velge å snu et sjansekort i stedet for å legge selv, også når du har kort som passer, og også når du spiller fra bordkortene. Kortet tas fra kortstokken, eller tilfeldig fra de brente kortene når stokken er tom. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken.</p>
+    <p><b>Sjansekort</b> (hvis regelen er på): så lenge det er kort igjen i kortstokken, kan du på din tur snu øverste kort i stokken i stedet for å legge selv, også når du har kort som passer. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken. Med innstillingen «Sjansekort når kortstokken er tom» kan du fortsette å trekke fra den utstikkede bunken.</p>
+    <p><b>2-er:</b> nullstiller bunken, så alle kort kan legges på den. Med innstillingen «Legg på nytt etter en 2-er» får du legge et nytt kort i samme tur.</p>
     <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
     <p><b>Slik legger du:</b> trykk på et kort, trykk på flere like kort hvis du vil legge dem sammen, og trykk «Legg ut» eller på bunken. Trykker du to ganger på samme kort, legges det med en gang.</p>
     <div class="row"><button id="iRulesClose" type="button">Lukk</button></div>
