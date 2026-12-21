@@ -1,13 +1,23 @@
 # Kabal
 
-Reklamefri 7-kabal (Klondike) for iPad. Store kort og norsk tekst, og den virker uten nett etter første besøk.
+Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, norsk tekst og virker uten nett etter første besøk.
 
 **Adresse:** https://neeraas.github.io/Claude-mini-apps/kabal/
 
-## Installere på iPad (med nett, én gang)
+## Funksjoner
+- Klassisk modus og **Fargepar**, der kløver på ruter og hjerter på spar (begge veier) gir bonuspoeng, og par på rad gir mer.
+- Poeng, tid og antall trekk kan slås av og på.
+- Trykk for å flytte eller velg-og-legg, automatisk opplegging av sikre kort og «Legg opp alle».
+- Seks illustrerte baksider pluss en enkel, illustrerte eller enkle kortforsider, J/Q/K eller Kn/D/K.
+- Venstrehendt oppsett, animasjoner og lyd kan slås av og på.
+- Statistikk per modus. Fungerer i stående og liggende format på alle iPhone- og iPad-størrelser.
+
+Kortkunsten er laget med Nano Banana Pro i Higgsfield.
+
+## Installere (med nett, én gang)
 1. Åpne adressen i Safari og vent et par sekunder.
 2. Del-knappen → «Legg til på Hjem-skjerm» → Legg til.
 3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (f.eks. `kabal-v2`). iPaden henter den nye utgaven neste gang appen åpnes med nett.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v2`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
