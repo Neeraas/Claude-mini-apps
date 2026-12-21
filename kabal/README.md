@@ -23,7 +23,7 @@ Kortkunsten er laget med Nano Banana Pro i Higgsfield. Hver farge er en «famili
 3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v8`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v9`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
 
 ## Statistikk
 `node tools/stats.js <antall> <1|3> <nodegrense> [frø]` kjører løseren og tre simulerte spillere på samme utdelinger.

@@ -53,7 +53,8 @@ button:active:not(:disabled){transform:scale(.96)}
 </header>
 
 <style>
-#stage{position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#stage{position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#stage::-webkit-scrollbar{display:none}
 #board{position:relative;width:100%}
 #board.nt .c{transition:none!important}
 .c,.slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:var(--r);touch-action:none}
@@ -88,8 +89,9 @@ button:active:not(:disabled){transform:scale(.96)}
 .pips{position:absolute;left:18%;right:18%;top:calc(var(--fi)*1.25 + var(--cw)*.22);bottom:10%}
 .pips .sv{position:absolute;width:calc(var(--cw)*.19);height:calc(var(--cw)*.19);transform:translate(-50%,-50%)}
 .f.pic{background:var(--tint)}
-.f.pic .cr{left:0;right:0;top:0;padding:2.5% 6% 0;height:var(--band);background:var(--tint)}
-.art{position:absolute;left:0;right:0;bottom:0;top:calc(var(--band) + 2px);background:no-repeat center 18%/cover}
+.f.pic .cr{z-index:1;text-shadow:0 0 3px var(--tint),0 0 6px var(--tint)}
+.f.pic .cr .sv{filter:drop-shadow(0 0 2px var(--tint))}
+.art{position:absolute;inset:0;background:no-repeat center top/cover}
 .art.ace{background-position:center}
 .bnum{position:absolute;left:0;right:0;top:var(--band);bottom:3%;display:grid;place-items:center;font-size:calc(var(--cw)*.95);line-height:.9;letter-spacing:-.04em}
 .bnum.two{font-size:calc(var(--cw)*.74);letter-spacing:-.07em}
@@ -407,7 +409,7 @@ const suit=id=>Math.floor(id/13),rank=id=>id%13+1,red=id=>{const s=suit(id);retu
 const $=i=>document.getElementById(i),top=a=>a[a.length-1];
 const board=$('board'),stage=$('stage'),KEY='kabal-v2';
 const sideMQ=matchMedia('(orientation:landscape) and (max-height:560px)');
-const DEF={solvable:true,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'art',letters:'en',back:0,left:false,anim:true,sound:true};
+const DEF={autoSolve:true,solvable:true,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'art',letters:'en',back:0,left:false,anim:true,sound:true};
 const blankStat=()=>({played:0,won:0,best:0,fast:0,streak:0,bestStreak:0});
 let S=null,hist=[],set={...DEF},stats={classic:blankStat(),pair:blankStat()},L={},drag=null,sel=null,busy=false,casc=null,autoT=0;
 const anim=()=>set.anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -562,7 +564,9 @@ function schedAuto(){
   clearTimeout(autoT);
   autoT=setTimeout(()=>{if(drag||busy||S.won)return;const m=safeMove();if(m){doMove(m[0],m[1],true);schedAuto()}},anim()?320:10);
 }
-const canAuto=()=>set.autoFinish&&!S.won&&!S.stock.length&&!S.waste.length&&S.t.some(a=>a.length)&&S.t.every(a=>a.every(id=>S.up[id]));
+const allOpen=()=>!S.won&&!S.stock.length&&!S.waste.length&&S.t.some(a=>a.length)&&S.t.every(a=>a.every(id=>S.up[id]));
+const canAuto=()=>set.autoFinish&&!set.autoSolve&&allOpen();
+let autoRun=false;
 
 /* ---------- layout ---------- */
 function geo(){
@@ -637,6 +641,7 @@ function render(){
   $('modeTag').hidden=S.mode!=='pair';$('cSolv').hidden=!S.solv;
   $('bUndo').disabled=!hist.length||busy;
   $('auto').hidden=!canAuto()||busy;
+  if(set.autoSolve&&!autoRun&&!busy&&!drag&&allOpen()){autoRun=true;setTimeout(()=>{if(allOpen()&&!busy)autoFinish();else autoRun=false},anim()?450:0)}
   document.body.classList.toggle('noanim',!anim());
   runFx();
 }
@@ -763,9 +768,9 @@ function autoFinish(){
   const step=()=>{
     let best=null;
     for(let k=0;k<7;k++){const a=S.t[k];if(!a.length)continue;const id=top(a);for(let j=0;j<4;j++)if(canF(id,j)&&(!best||rank(id)<rank(best.id)))best={id,k,j}}
-    if(!best){busy=false;render();return}
+    if(!best){busy=false;autoRun=false;render();return}
     busy=false;doMove({p:'t',i:best.k,x:S.t[best.k].length-1},{p:'f',i:best.j},true);
-    if(!S.won){busy=true;setTimeout(step,anim()?120:0)}
+    if(!S.won){busy=true;setTimeout(step,anim()?95:0)}
   };
   step();
 }
@@ -906,7 +911,7 @@ function cardCanvas(id){
   const col=red(id)?'#c41e2a':'#15171c',rr=rank(id),s=suit(id),im=imgs[rr+'-'+s],pic=set.style!=='simple'&&ART[rr]&&im&&im.complete&&im.naturalWidth;
   x.save();x.clip();x.fillStyle=pic?TINT[s]:'#fffdf6';x.fillRect(0,0,w,h);
   const band=(L.band||Math.round(h*.3))+2;
-  if(pic){const ah=h-band,sc=Math.max(w/im.naturalWidth,ah/im.naturalHeight),sw=w/sc,sh=ah/sc;x.drawImage(im,(im.naturalWidth-sw)/2,rr===1?(im.naturalHeight-sh)/2:(im.naturalHeight-sh)*.18,sw,sh,0,band,w,ah)}
+  if(pic){const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/sc,sh=h/sc;x.drawImage(im,(im.naturalWidth-sw)/2,rr===1?(im.naturalHeight-sh)/2:0,sw,sh,0,0,w,h)}
   x.restore();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.stroke();
   const suitAt=(cx,cy,sz)=>{x.save();x.translate(cx-sz/2,cy-sz/2);x.scale(sz/100,sz/100);x.fillStyle=col;P2D[s].forEach(p=>x.fill(p));x.restore()};
   x.fillStyle=col;x.font='700 '+L.fi+'px "Atkinson Hyperlegible",Arial,sans-serif';x.textBaseline='top';x.textAlign='left';
@@ -951,7 +956,7 @@ function stopCasc(){if(casc)casc.stop=true;casc=null;const cv=$('fx');cv.hidden=
 /* ---------- settings ---------- */
 const SW={
   swShow:[['showScore','Vis poeng'],['showTime','Vis tid'],['showMoves','Vis antall trekk']],
-  swHelp:[['solvable','Bare spill som kan vinnes','Hvert spill er sjekket på forhånd. Det finnes alltid en vei til seier, men den kan kreve at du angrer og prøver noe annet.'],['tap','Trykk for å flytte kort','Av: trykk først på kortet, og så der det skal'],['autoPlay','Legg opp sikre kort automatisk','Ess, toere og kort som ikke trengs mer på bordet'],['autoFinish','Tilby «Legg opp alle» til slutt']],
+  swHelp:[['solvable','Bare spill som kan vinnes','Hvert spill er sjekket på forhånd. Det finnes alltid en vei til seier, men den kan kreve at du angrer og prøver noe annet.'],['tap','Trykk for å flytte kort','Av: trykk først på kortet, og så der det skal'],['autoPlay','Legg opp sikre kort automatisk','Ess, toere og kort som ikke trengs mer på bordet'],['autoSolve','Løs automatisk når alle kort er snudd','Når bunken er tom og alle kortene på bordet ligger med forsiden opp, legges de opp av seg selv'],['autoFinish','Ellers: vis knappen «Legg opp alle»']],
   swLook:[['left','Venstrehendt oppsett','Bunken på høyre side'],['anim','Animasjoner'],['sound','Lyd']]
 };
 for(const box in SW)$(box).innerHTML=SW[box].map(([k,t,s])=>'<label class="sw"><span>'+t+(s?'<small>'+s+'</small>':'')+'</span><input type="checkbox" data-k="'+k+'"></label>').join('');
