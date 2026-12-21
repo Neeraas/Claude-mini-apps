@@ -174,6 +174,9 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 #iMsg .l1{font-size:17px;line-height:1.3;background:rgba(0,0,0,.45);color:var(--on-felt);padding:8px 14px;border-radius:14px}
 #iMsg .l1:empty{display:none}
 #iMsg .l2{font-size:19px;font-weight:700;color:var(--gold);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#iStage .seat.col{flex-direction:column;white-space:normal;text-align:center;gap:4px}
+#iStage .seat.col .act,#iStage .seat.col .ct{text-align:center;max-width:none}
+.prow .pnum{flex:none;font-size:14px;color:var(--on-paper-2);min-width:4.6em}
 #iStage .seat .act{font-size:14px;opacity:.95;max-width:22em;white-space:normal;line-height:1.25;text-align:left}
 #iDeckN[hidden]{display:none}
 #iDeckN{position:absolute;z-index:500;min-width:28px;height:28px;border-radius:14px;background:#15171c;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;padding:0 6px;pointer-events:none}
@@ -181,7 +184,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 #iBurn{position:absolute;z-index:700;width:10px;height:10px;margin:-5px;border-radius:50%;pointer-events:none;opacity:0}
 #iBurn.on{animation:burn .8s ease-out}
 @keyframes burn{0%{opacity:1;box-shadow:0 0 0 0 rgba(255,140,40,.9)}100%{opacity:0;box-shadow:0 0 0 120px rgba(255,140,40,0)}}
-.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
 .prow input[type=text]{font:inherit;font-size:17px;min-height:50px;padding:0 12px;border:2px solid #ddd5c4;border-radius:12px;background:#fff;color:#15171c;-webkit-user-select:text;user-select:text}
 .seg.sm label{min-width:0}.seg.sm span{min-height:50px;padding:0 10px;font-size:15px}
 .gtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}

@@ -59,13 +59,9 @@
 
   /* ---------- nytt spill ---------- */
   function seatsFor(list) {
-    const n = list.length;
-    const pos = n === 2 ? ['bottom', 'top'] : n === 3 ? ['bottom', 'left', 'top'] : ['bottom', 'left', 'top', 'right'];
-    const pri = ['bottom', 'top', 'left', 'right'].filter(s => pos.includes(s));
-    const hs = list.filter(p => p.human), cs = list.filter(p => !p.human);
-    const out = [];
-    for (const s of pri) { const p = hs.length ? hs.shift() : cs.shift(); out.push({ ...p, seat: s }); }
-    return out.sort((a, b) => ORDER.indexOf(a.seat) - ORDER.indexOf(b.seat));
+    // Nr. 1 nederst, nr. 2 øverst, nr. 3 venstre, nr. 4 høyre. Turen går med klokka.
+    const pos = ['bottom', 'top', 'left', 'right'];
+    return list.map((p, k) => ({ ...p, seat: pos[k] })).sort((a, b) => ORDER.indexOf(a.seat) - ORDER.indexOf(b.seat));
   }
   function shuffle() {
     const d = [...Array(52).keys()], r = new Uint32Array(52); crypto.getRandomValues(r);
@@ -258,42 +254,45 @@
   $('iPileHit').addEventListener('click', () => { if (sel.length) playSel(); });
 
   /* ---------- oppsett av bordet ---------- */
+  const SMALL = 0.62;                                 // bordkort i forhold til håndkort
   function geo() {
     const W = stage.clientWidth, H = stage.clientHeight, P = G.players;
     const has = s => P.some(p => p.seat === s), hum = s => P.some(p => p.seat === s && p.human);
-    const wide = W > H * 1.15;
-    const TB = 0.74, CT = 0.85;                       // bordkort i forhold til håndkort (menneske / maskin)
-    const ThS = cw => 8 + 1.1 * TB * cw * 1.4 + 10 + 1.32 * cw * 1.4 + 62;   // stablet: bord, hånd, knapper
-    const ThW = cw => 8 + 1.32 * cw * 1.4 + 60;                               // én rad: bord og hånd side om side
-    const TcS = cw => 8 + 1.1 * CT * cw * 1.4 + .5 * cw * 1.4 + 34;   // maskin: hånden ligger halvt under bordkortene
-    const TcW = cw => 8 + 1.14 * cw * 1.4 + 34;
-    const isRow = s => wide && (s === 'top' || s === 'bottom');
-    const Tseat = (s, cw, hu) => hu ? (isRow(s) ? ThW(cw) : ThS(cw)) : (isRow(s) ? TcW(cw) : TcS(cw));
-    const cwOf = (s, sc) => hum(s) ? sc : Math.round(sc * .58);
-    const T = (s, sc) => has(s) ? Tseat(s, cwOf(s, sc), hum(s)) : 0;
+    const side = s => s === 'left' || s === 'right';
+    const swap = G.phase === 'swap';
+    const cwOf = (s, sc) => hum(s) ? sc : Math.round(sc * .6);
+    // tykkelse (fra kanten og inn) for hvert sete
+    const Thum = cw => { const ch = cw * 1.4; return 8 + ch * 1.16 + 8 + (swap ? ch : ch * SMALL) * 1.12 + 54; };
+    const Tcpu = (s, cw) => side(s) ? Math.max(cw * 1.5 + 14, 104) : 8 + cw * 1.4 * 1.14 + 38;
+    const T = (s, sc) => !has(s) ? 0 : hum(s) ? Thum(cwOf(s, sc)) : Tcpu(s, cwOf(s, sc));
+    // lengde langs kanten som setet trenger
+    const need = (s, sc) => {
+      const cw = cwOf(s, sc), ch = cw * 1.4;
+      if (hum(s)) return cw * 3.45;
+      return side(s) ? 76 + ch * 4.35 : cw * 5.3;
+    };
     let sc = 26;
-    for (let x = 170; x >= 26; x -= 2) {
-      const cwP = x * .78, chP = cwP * 1.4;
+    for (let x = 190; x >= 26; x -= 2) {
+      const cwP = x * .72, chP = cwP * 1.4;
       const tb = T('bottom', x), tt = T('top', x), tl = T('left', x), tr = T('right', x);
-      if (tb + tt + (wide ? chP + 56 : chP * 1.8) > H) continue;
+      if (tb + tt + chP * 1.7 > H) continue;
       if (tl + tr + cwP * 3.2 > W) continue;
       const spanTB = W - tl - tr - 16;
-      const needW = c => wide ? c * 6.3 : c * 2.9;
-      if (has('top') && needW(cwOf('top', x)) > spanTB) continue;
-      if (needW(cwOf('bottom', x)) > spanTB) continue;
-      if (has('left') && cwOf('left', x) * 3.3 > H - 120) continue;
+      if (has('top') && need('top', x) > spanTB) continue;
+      if (has('bottom') && need('bottom', x) > spanTB) continue;
+      if (has('left') && need('left', x) > H - 12) continue;
+      if (has('right') && need('right', x) > H - 12) continue;
       sc = x; break;
     }
-    const o = { W, H, sc, seats: {}, wide };
+    const o = { W, H, sc, seats: {} };
     const tb = T('bottom', sc), tt = T('top', sc), tl = T('left', sc), tr = T('right', sc);
     for (const p of P) {
-      const s = p.seat, cw = cwOf(s, sc);
-      const corner = 0;
-      const tcw = Math.round(cw * (p.human ? TB : CT));
-      o.seats[s] = { cw, tcw, tch: Math.round(tcw * 1.4), wide: isRow(s), ch: Math.round(cw * 1.4), T: T(s, sc), span: s === 'top' || s === 'bottom' ? W - tl - tr - 16 - corner : H - 120, human: p.human };
+      const s = p.seat, cw = cwOf(s, sc), tcw = Math.round(cw * SMALL);
+      o.seats[s] = { cw, ch: Math.round(cw * 1.4), tcw, tch: Math.round(tcw * 1.4), T: T(s, sc), side: side(s),
+        span: side(s) ? H - 8 : W - tl - tr - 16, human: p.human };
     }
     o.cx = tl + (W - tl - tr) / 2; o.cy = tt + (H - tt - tb) / 2; o.reg = { t: tt, b: H - tb, l: tl, r: W - tr };
-    o.cwP = Math.round(sc * .78); o.chP = Math.round(o.cwP * 1.4);
+    o.cwP = Math.round(sc * .72); o.chP = Math.round(o.cwP * 1.4);
     return o;
   }
   function toG(seat, lx, ly) {
@@ -319,6 +318,78 @@
   function seatRect(seat) { const s = L.seats[seat]; return s; }
   const showHand = p => p.human && (!G.rules.hide || humans() === 1 || G.phase === 'over' || G.players.indexOf(p) === activeHuman());
 
+  // Menneske: hånden midtstilt helt nederst (mot kanten), bordkortene i en mindre rad over.
+  // I byttefasen er bordkortene like store som håndkortene. Når hånden er tom, flytter bordkortene ned og blir store.
+  function layHuman(p, s, rot, bar, o) {
+    const { z, myTurn, vis, hand, n, cw, ch } = o;
+    const swap = G.phase === 'swap', tableBig = swap || !n;
+    const tw = tableBig ? cw : s.tcw, th = Math.round(tw * 1.4);
+    const handY = 8 + ch * .58;
+    const tabY = n ? 8 + ch * 1.16 + 8 + th * .56 : handY;
+    const step = tw * 1.1, tx = k => (k - 1) * step;
+    const playT = G.phase === 'play' && myTurn;
+    p.down.forEach((id, k) => {
+      const [gx, gy] = toG(p.seat, tx(k), tabY - th * .07);
+      place(id, gx, gy, rot, tw, 10 + k, false, setup.hints && playT && z === 'down' ? 'can' : '');
+    });
+    p.up.forEach((id, k) => {
+      const lift = sel.includes(id) ? th * .16 : 0;
+      const [gx, gy] = toG(p.seat, tx(k), tabY + th * .04 + lift);
+      let cls = sel.includes(id) ? 'selc' : '';
+      if (setup.hints && playT && z === 'up') cls += legal(VAL(id)) ? ' can' : ' dim';
+      if (myTurn && swap) cls += ' can';
+      place(id, gx, gy, rot, tw, 20 + k, true, cls);
+    });
+    const room = s.span - 16;
+    const hstep = n > 1 ? Math.min(cw * .9, (room - cw) / (n - 1)) : 0;
+    const spread = n > 1 ? Math.min(26, 8 * (n - 1)) : 0;
+    hand.forEach((id, k) => {
+      const u = n > 1 ? k / (n - 1) * 2 - 1 : 0, ang = u * spread / 2;
+      const lift = sel.includes(id) ? ch * .2 : 0, drop = u * u * ch * .07;
+      const [gx, gy] = toG(p.seat, (k - (n - 1) / 2) * hstep, handY + ch * .06 + lift - drop);
+      let cls = sel.includes(id) ? 'selc' : '';
+      if (setup.hints && myTurn && vis && G.phase === 'play' && z === 'hand') cls += legal(VAL(id)) ? ' can' : ' dim';
+      if (myTurn && vis && swap) cls += ' can';
+      place(id, gx, gy, rot + ang, cw, 40 + k, vis, cls);
+    });
+    const [x, y] = toG(p.seat, 0, s.T - 30);
+    bar.style.left = (x - bar.offsetWidth / 2) + 'px'; bar.style.top = (y - bar.offsetHeight / 2) + 'px';
+    bar.style.transform = 'rotate(' + rot + 'deg)';
+  }
+  // Maskin: kortene vises rett vei for deg, uansett hvor maskinen sitter.
+  function layCpu(p, s, bar, o) {
+    const { hand, n, cw, ch } = o, seat = p.seat;
+    const hn = Math.min(n, 8), fan = cw * .09;
+    if (s.side) {
+      // loddrett stripe: navn øverst, så hånden, så bordkortene nedover
+      const x = seat === 'left' ? s.T / 2 : L.W - s.T / 2;
+      const bh = bar.offsetHeight, total = bh + 10 + ch + 12 + ch * 3.25;
+      let y = Math.max(6, L.H / 2 - total / 2);
+      bar.style.left = (x - bar.offsetWidth / 2) + 'px'; bar.style.top = y + 'px'; bar.style.transform = 'none';
+      y += bh + 10 + ch / 2;
+      hand.forEach((id, k) => { const kk = Math.min(k, hn - 1); place(id, x + (kk - (hn - 1) / 2) * fan, y, 0, cw, 2 + k, false, ''); });
+      y += ch / 2 + 12 + ch / 2;
+      for (let k = 0; k < 3; k++) {
+        const yy = y + k * ch * 1.09;
+        if (p.down[k] != null) place(p.down[k], x + cw * .08, yy + ch * .05, 0, cw, 10 + k, false, '');
+        if (p.up[k] != null) place(p.up[k], x, yy, 0, cw, 20 + k, true, '');
+      }
+      return;
+    }
+    // vannrett: hånden til venstre, bordkortene ved siden av, navnet under (mot midten)
+    const top = seat === 'top', rowY = top ? 8 + ch * .57 : L.H - (8 + ch * .57);
+    const handW = cw + (hn - 1) * fan, gap = cw * .35, tabW = cw * 3.2;
+    const x0 = L.cx - (handW + gap + tabW) / 2;
+    hand.forEach((id, k) => { const kk = Math.min(k, hn - 1); place(id, x0 + cw / 2 + kk * fan, rowY, 0, cw, 2 + k, false, ''); });
+    const tx0 = x0 + handW + gap + cw / 2;
+    for (let k = 0; k < 3; k++) {
+      const xx = tx0 + k * cw * 1.1;
+      if (p.down[k] != null) place(p.down[k], xx + cw * .06, rowY + ch * .05 * (top ? 1 : -1), 0, cw, 10 + k, false, '');
+      if (p.up[k] != null) place(p.up[k], xx, rowY, 0, cw, 20 + k, true, '');
+    }
+    const by = top ? s.T - 19 : L.H - (s.T - 19);
+    bar.style.left = (L.cx - bar.offsetWidth / 2) + 'px'; bar.style.top = (by - bar.offsetHeight / 2) + 'px'; bar.style.transform = 'none';
+  }
   function render() {
     if (!G) return;
     L = geo();
@@ -331,52 +402,17 @@
       // bakgrunn
       const bg = document.createElement('div'); bg.className = 'seatbg' + (on ? ' on' : '');
       const [bx, by] = toG(p.seat, 0, s.T / 2);
-      const bw = Math.min(s.span, p.seat === 'top' || p.seat === 'bottom' ? s.span : s.span);
-      bg.style.cssText = 'width:' + bw + 'px;height:' + (s.T - 6) + 'px;left:' + (bx - bw / 2) + 'px;top:' + (by - (s.T - 6) / 2) + 'px;transform:rotate(' + rot + 'deg)';
+      bg.style.cssText = 'width:' + s.span + 'px;height:' + (s.T - 6) + 'px;left:' + (bx - s.span / 2) + 'px;top:' + (by - (s.T - 6) / 2) + 'px;transform:rotate(' + rot + 'deg)';
       stage.appendChild(bg);
-      // navn og knapper, mellom hånden og midten
-      const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (p.human ? ' hum' : ' cpu');
+      const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (p.human ? ' hum' : ' cpu') + (!p.human && s.side ? ' col' : '');
       bar.innerHTML = seatHTML(p, pi, on);
+      if (!p.human && s.side) bar.style.width = (s.T - 12) + 'px';
       stage.appendChild(bar);
-      const [x, y] = toG(p.seat, 0, s.T - (p.human ? 34 : 17));
-      bar.style.left = (x - bar.offsetWidth / 2) + 'px'; bar.style.top = (y - bar.offsetHeight / 2) + 'px';
-      bar.style.transform = 'rotate(' + rot + 'deg)';
-      // kort: bordkortene nærmest kanten, hånden (større) innenfor
-      const cw = s.cw, ch = s.ch, tcw = s.tcw, tch = s.tch;
       const z = zoneOf(p), myTurn = pi === hi, vis = showHand(p);
       const hand = p.hand.slice().sort((a, b) => VAL(a) - VAL(b) || a - b), n = hand.length;
-      const tabStep = tcw * 1.1;
-      const lyU = 8 + tch / 2, lyD = lyU + tch * .1;
-      let tabX, handC, handW, lyH;
-      if (s.wide) {
-        const left = -s.span / 2 + tcw / 2 + 6;
-        tabX = k => left + k * tabStep;
-        const hs = left + 2 * tabStep + tcw / 2 + cw * .45, he = s.span / 2 - 6;
-        handC = (hs + he) / 2; handW = he - hs; lyH = 8 + ch / 2;
-      } else {
-        tabX = k => (k - 1) * tabStep; handC = 0; handW = s.span - 10;
-        lyH = p.human ? 8 + tch * 1.1 + 10 + ch / 2 : 8 + tch * 1.1 - ch * .05;
-      }
-      p.down.forEach((id, k) => { const [gx, gy] = toG(p.seat, tabX(k), lyD); place(id, gx, gy, rot, tcw, 10 + k, false, setup.hints && myTurn && z === 'down' && G.phase === 'play' ? 'can' : ''); });
-      p.up.forEach((id, k) => {
-        const lift = sel.includes(id) ? tch * .16 : 0;
-        const [gx, gy] = toG(p.seat, tabX(k), lyU + lift);
-        let cls = sel.includes(id) ? 'selc' : '';
-        if (setup.hints && myTurn && G.phase === 'play' && z === 'up') cls += legal(VAL(id)) ? ' can' : ' dim';
-        if (myTurn && G.phase === 'swap') cls += ' can';
-        place(id, gx, gy, rot, tcw, 20 + k, true, cls);
-      });
-      const step = n > 1 ? Math.min(p.human ? cw * .9 : cw * .3, (handW - cw) / (n - 1)) : 0;
-      const spread = n > 1 ? Math.min(p.human ? 26 : 16, (p.human ? 8 : 3) * (n - 1)) : 0;   // vifte: total vinkel
-      hand.forEach((id, k) => {
-        const u = n > 1 ? k / (n - 1) * 2 - 1 : 0, ang = u * spread / 2;
-        const lift = sel.includes(id) ? ch * .2 : 0, drop = u * u * ch * (p.human ? .07 : .05);
-        const [gx, gy] = toG(p.seat, handC + (k - (n - 1) / 2) * step, lyH + (p.human ? ch * .1 : ch * .05) + lift - drop);
-        let cls = sel.includes(id) ? 'selc' : '';
-        if (setup.hints && myTurn && vis && G.phase === 'play' && z === 'hand') cls += legal(VAL(id)) ? ' can' : ' dim';
-        if (myTurn && vis && G.phase === 'swap') cls += ' can';
-        place(id, gx, gy, rot + ang, cw, (p.human ? 40 : s.wide ? 30 : 2) + k, vis, cls);
-      });
+      const cw = s.cw, ch = s.ch;
+      if (p.human) layHuman(p, s, rot, bar, { z, myTurn, vis, hand, n, cw, ch });
+      else layCpu(p, s, bar, { z, hand, n, cw, ch });
     });
     // midten: kortstokk, bunke, brente kort
     const cwP = L.cwP, chP = L.chP;
@@ -523,7 +559,7 @@
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     document.querySelectorAll('#iSetup input[name=in]').forEach(i => i.checked = +i.value === setup.n);
     $('iPl').innerHTML = setup.players.slice(0, setup.n).map((p, i) =>
-      '<div class="prow"><input type="text" id="pn' + i + '" value="' + esc(p.name) + '" maxlength="16" aria-label="Navn på spiller ' + (i + 1) + '">' +
+      '<div class="prow"><span class="pnum">' + (i + 1) + '. ' + ['Nederst', 'Øverst', 'Venstre', 'Høyre'][i] + '</span><input type="text" id="pn' + i + '" value="' + esc(p.name) + '" maxlength="16" aria-label="Navn på spiller ' + (i + 1) + '">' +
       '<div class="seg sm"><label><input type="radio" name="pt' + i + '" value="h"' + (p.human ? ' checked' : '') + '><span>Menneske</span></label><label><input type="radio" name="pt' + i + '" value="c"' + (p.human ? '' : ' checked') + '><span>Maskin</span></label></div></div>').join('');
     document.querySelectorAll('#iSetup input[data-r]').forEach(i => i.checked = !!setup.rules[i.dataset.r]);
     const h = setup.players.slice(0, setup.n).filter(p => p.human).length;
