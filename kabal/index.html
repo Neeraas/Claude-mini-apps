@@ -151,6 +151,7 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 <div class="modal" id="finding" hidden><div class="box" style="text-align:center;max-width:380px"><div class="spin"></div><p style="margin:12px 0 0">Finner et spill som kan vinnes …</p></div></div>
 <style>.spin{width:44px;height:44px;margin:4px auto;border-radius:50%;border:5px solid #e3dccb;border-top-color:#1d6b39;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
 <script src="solver.js"></script>
+<script src="decks.js"></script>
 <style>
 #idiot{position:fixed;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;overflow:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body[data-game=idiot] #idiot{display:flex}
@@ -345,6 +346,13 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .owntile.has i{box-shadow:0 0 0 3px #1d6b39}
 .owntile i.add{display:grid;place-items:center;font-size:34px;color:var(--on-paper-2)}
 .box .owntile .x{position:absolute;top:-10px;right:-10px;width:34px;height:34px;min-height:0;padding:0;border-radius:17px;background:#15171c;color:#fff;font-size:16px;display:grid;place-items:center}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.styles label{cursor:pointer;position:relative}.styles input{position:absolute;opacity:0}
+.styles span{display:block;border:3px solid #ddd5c4;border-radius:14px;padding:10px;background:#fff;text-align:center;font-weight:700;font-size:16px}
+.styles em{font-style:normal;display:flex;justify-content:center;gap:6px;margin-bottom:8px}.styles em .c{font-style:normal;position:relative;width:56px;height:78px;border-radius:5px;flex:none;--cw:56px;--ch:78px;--fi:22px;--r:5px;cursor:pointer}
+.styles input:checked+span{border-color:#1d6b39;background:#e9f3ec}.styles input:focus-visible+span{outline:3px solid #15171c;outline-offset:2px}
+.f.dk{background:#fff}.f.dk.d3{background:#fcf7ec}.dimg{position:absolute;top:0;right:0;bottom:0;left:0;background:center/100% 100% no-repeat}
+.dk .strip{display:none;position:absolute;left:0;right:0;top:0;height:36%;background:inherit;border-radius:inherit}.cov .dk .strip{display:block}.f.dk .strip{background:#fff}.f.dk.d3 .strip{background:#fcf7ec}
 .backs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:8px}
 .backs label{cursor:pointer}
 .backs input{position:absolute;opacity:0}
@@ -423,8 +431,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     </div>
     <h3>Utseende og lyd</h3>
     <p class="note" style="margin:0">Kortdesign</p>
-    <div class="seg"><label><input type="radio" name="style" value="art"><span>Symboler</span></label><label><input type="radio" name="style" value="num"><span>Store tall</span></label><label><input type="radio" name="style" value="simple"><span>Enkle</span></label></div>
-    <p class="note" style="margin:6px 0 0">Symboler: like mange symboler som tallet. Store tall: ett stort tall midt på. Begge har bildekort. Enkle: ett stort symbol, og bokstaver på bildekortene.</p>
+    <div class="styles" id="styles"></div>
+    <p class="note" style="margin:6px 0 0">Enkel er lettest å lese. I Kreativ er symbolene en del av en tegning. Avansert har malte figurer og gullkanter. Illustrert og Store tall er kortene fra før.</p>
     <p class="note" style="margin:12px 0 0">Bokstaver på bildekortene</p>
     <div class="seg"><label><input type="radio" name="letters" value="en"><span>J &nbsp;Q &nbsp;K</span></label><label><input type="radio" name="letters" value="no"><span>Kn &nbsp;D &nbsp;K</span></label></div>
     <p class="note" style="margin:12px 0 0">Bakside</p>
@@ -437,7 +445,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <div class="owngrid" id="ownBack"></div>
       <p class="note" style="margin:12px 0 0">Bildekort. Trykk på et kort for å velge bilde. Trykk på ✕ for å gå tilbake til det vanlige bildet.</p>
       <div id="ownFaces"></div>
-      <p class="note" id="ownSimple" style="margin:8px 0 0" hidden>Kortdesignet «Enkle» viser ikke bilder. Velg «Symboler» eller «Store tall» for å se dem.</p>
       <button type="button" class="alt" id="ownClear" style="margin-top:12px">Fjern alle egne bilder</button>
     </div>
     <input type="file" id="ownFile" accept="image/*" hidden>
@@ -489,7 +496,8 @@ const PIPS={2:colP([.27,1],[.73,1]),3:colP([.14,1],[.5,1],[.86,1]),4:colP([.24,2
 7:colP([PC[0],2],[PC[1],1],[PC[2],1],[PC[3],1],[PC[4],2]),8:colP([.11,2],[.37,2],[.63,2],[.89,2]),9:colP([PC[0],2],[PC[1],2],[PC[2],1],[PC[3],2],[PC[4],2]),10:colP(...PC.map(x=>[x,2]))};
 const pipS=r=>r<4?.29:r<7?.2:.16;
 const pipDown=([x,y])=>y>.5||(y===.5&&x>.5);
-const BACKS=['img/b-0.webp','img/b-1.webp','img/b-2.webp','img/b-3.webp','img/b-4.webp','img/b-5.webp',''];
+const BACKS=['img/b-0.webp','img/b-1.webp','img/b-2.webp','img/b-3.webp','img/b-4.webp','img/b-5.webp','',null,1,2,3];   // 7 = egen bakside, 8-10 = baksidene til kortdesignene
+const backURL=i=>i>7?DECKS.backURI(i-7):BACKS[i];
 const suit=id=>Math.floor(id/13),rank=id=>id%13+1,red=id=>{const s=suit(id);return s===1||s===2};
 const $=i=>document.getElementById(i),top=a=>a[a.length-1];
 const board=$('board'),stage=$('stage'),KEY='kabal-v2';
@@ -505,7 +513,7 @@ const MODES={
   relax:{n:'Avslappet',d:'Ingen poeng og ingen klokke. Bare legg kabalen i ditt eget tempo.',m:'none'}
 };
 const MKEYS=Object.keys(MODES);
-const DEF={vegasCum:false,bigIdx:true,autoSolve:true,solvable:true,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'art',letters:'en',back:0,left:false,anim:true,sound:true};
+const DEF={vegasCum:false,bigIdx:true,autoSolve:true,solvable:true,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'d1',v:21,letters:'en',back:0,left:false,anim:true,sound:true};
 const blankStat=()=>({played:0,won:0,best:null,fast:0,streak:0,bestStreak:0,least:0,bank:0});
 const allStats=()=>{const o={};MKEYS.forEach(m=>o[m]=blankStat());return o};
 let S=null,hist=[],set={...DEF},stats=allStats(),L={},drag=null,sel=null,busy=false,casc=null,autoT=0;
@@ -527,7 +535,20 @@ function loadImgs(){for(const r of [1,11,12,13])for(let s=0;s<4;s++){const u=art
 loadImgs();
 /* Kortet er likt opp ned: alt i hjørnene tegnes to ganger, der den andre er snudd 180 grader. */
 const twice=x=>'<div class="hf">'+x+'</div><div class="hf b">'+x+'</div>';
-function faceHTML(id){
+const DK=()=>set.style[0]==='d'?+set.style[1]:0;       // 1 enkel, 2 kreativ, 3 avansert
+const ownFace=(r,s)=>OWN.on&&ART[r]&&OWN.faces[ART[r]+'-'+s];
+const deckURI=(r,s,d=DK())=>DECKS.cardURI(d,s,r,{big:set.bigIdx,label:LAB[set.letters][r]});
+/* Malte figurer til «Avansert» hentes først når de trengs */
+let artWait=null;
+function needArt(){
+  if(window.ART3)return Promise.resolve();
+  return artWait||(artWait=new Promise(ok=>{const e=document.createElement('script');e.src='decks-art.js';e.onload=ok;e.onerror=()=>{artWait=null};document.head.appendChild(e)}));
+}
+function faceHTML(id,d=DK()){
+  if(d&&!ownFace(rank(id),suit(id))&&!(d===3&&rank(id)>10&&!window.ART3)){
+    const r=rank(id),s=suit(id);
+    return '<div class="f dk d'+d+' '+(red(id)?'r':'k')+'"><div class="dimg" style="background-image:url('+deckURI(r,s,d)+')"></div><div class="strip"><div class="cr"><b>'+LAB[set.letters][r]+'</b>'+svgS(s)+'</div></div></div>';
+  }
   const r=rank(id),s=suit(id),lab=LAB[set.letters][r],art=set.style!=='simple',pic=art&&ART[r],num=set.style==='num'&&PIPS[r];
   const own=pic&&OWN.on&&OWN.faces[ART[r]+'-'+s];
   let mid='';
@@ -536,9 +557,9 @@ function faceHTML(id){
   else if(!num)mid=twice('<div class="midt">'+svgS(s)+'</div>');
   return '<div class="f '+(red(id)?'r':'k')+(num?' num'+(r===10?' ten':''):'')+(pic?' pic" style="--tint:'+TINT[s]:'')+'">'+mid+twice('<div class="cr"><b>'+lab+'</b>'+svgS(s)+'</div>')+'</div>';
 }
-function paintFaces(){els.forEach((e,id)=>e.innerHTML=faceHTML(id))}
+function paintFaces(){if(DK()===3&&!window.ART3)needArt().then(()=>{paintFaces();window.Idiot&&window.Idiot.repaint()});els.forEach((e,id)=>e.innerHTML=faceHTML(id))}
 function applyBack(){
-  const b=set.back===7?(OWN.on&&OWN.back)||BACKS[0]:BACKS[set.back];
+  const b=set.back===7?(OWN.on&&OWN.back)||BACKS[0]:backURL(set.back);
   document.documentElement.style.setProperty('--back',b?'#7a1a26 url('+b+') center/cover':'#a32232 repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)');
 }
 
@@ -747,7 +768,7 @@ function render(){
   S.waste.forEach((id,i)=>{const n=S.draw===3&&i>s0?i-s0:0;pos(id,L.waste[0]+n*L.fan[0],L.waste[1]+n*L.fan[1],100+i,true)});
   S.f.forEach((a,k)=>a.forEach((id,i)=>pos(id,...L.found(k),200+k*20+i,true)));
   els.forEach(e=>e.classList.remove('lit','cov'));
-  S.t.concat([S.waste]).forEach(a=>a.slice(0,-1).forEach(id=>els[id].classList.add('cov')));
+  (DK()?S.t:S.t.concat([S.waste])).forEach(a=>a.slice(0,-1).forEach(id=>els[id].classList.add('cov')));
   const avail=H-ty-g;let maxY=ty+ch;
   const dD0=Math.max(ch*.1,cw*.1),dUall=Math.round(Math.min(ch*.5,Math.max(L.minUp*1.2,ch*.3,(avail-ch-6*dD0*1.3)/12)));
   board.style.setProperty('--band',dUall+'px');L.band=dUall;
@@ -1031,6 +1052,7 @@ function win(){
   if(!s.fast||t<s.fast){if(s.fast)recs.push('Raskeste seier!');s.fast=t}
   S.recs=recs;recordAttempt(true);save();
   snd('win');
+  warmDeck();
   setTimeout(()=>cascade(),anim()?450:0);
   setTimeout(showWin,anim()?4200:300);
 }
@@ -1049,7 +1071,17 @@ function showWin(){
   $('winBoard').innerHTML=g?'<p class="note" style="margin:6px 0">Poengtavle for spill '+gid(S.seed)+' («'+M.n+'»)</p>'+board3(g,g.a.length-1,S.mode):'';
   show('win');
 }
+const DIM={};
+function warmDeck(){                          // tegnes på forhånd til seiersanimasjonen
+  if(!DK())return;for(let id=0;id<52;id++){const im=new Image();im.src=deckURI(rank(id),suit(id));DIM[id]=im}
+}
 function cardCanvas(id){
+  const dm=DIM[id];
+  if(DK()&&!ownFace(rank(id),suit(id))&&dm&&dm.complete&&dm.naturalWidth){
+    const dpr=Math.min(2,devicePixelRatio||1),w=L.cw,h=L.ch,r=L.r,c=document.createElement('canvas');c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+    const edge=()=>{x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath()};
+    x.save();edge();x.clip();x.drawImage(dm,0,0,w,h);x.restore();edge();x.strokeStyle='rgba(0,0,0,.3)';x.stroke();return c;
+  }
   const dpr=Math.min(2,devicePixelRatio||1),w=L.cw,h=L.ch,c=document.createElement('canvas');
   c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
   const r=L.r,edge=()=>{x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath()};edge();
@@ -1112,15 +1144,22 @@ const SW={
 };
 for(const box in SW)$(box).innerHTML=SW[box].map(([k,t,s])=>'<label class="sw"><span>'+t+(s?'<small>'+s+'</small>':'')+'</span><input type="checkbox" data-k="'+k+'"></label>').join('');
 function paintBacks(){
-  const list=BACKS.map((b,i)=>[i,b]);if(OWN.on&&OWN.back)list.push([7,OWN.back]);
+  const list=BACKS.map((b,i)=>[i,i===7?null:backURL(i)]).filter(x=>x[1]!==null);if(OWN.on&&OWN.back)list.push([7,OWN.back]);
 $('backs').innerHTML=list.map(([i,b])=>'<label title="'+(i===7?'Egen bakside':'Bakside '+(i+1))+'"><input type="radio" name="back" value="'+i+'"><i style="background:'+(b?'url('+b+') center/cover':'#a32232 repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)')+'"></i></label>').join('');
 }
 paintBacks();
 $('modes').innerHTML=MKEYS.map(k=>'<label class="mode"><input type="radio" name="mode" value="'+k+'"><b>'+MODES[k].n+'</b><small>'+MODES[k].d+'</small></label>').join('');
 /* ---------- egne bilder ---------- */
 const SUITN=['Spar','Hjerter','Ruter','Kløver'],ARTN={a:'ess',j:'knekt',q:'dame',k:'konge'};
+const STYLES=[['d1','Enkel'],['d2','Kreativ'],['d3','Avansert'],['art','Illustrert'],['num','Store tall']];
+function paintStyles(){
+  const was=set.style,box=$('styles');
+  box.innerHTML=STYLES.map(([k,n])=>{set.style=k;const h=[24,30].map(id=>'<i class="c">'+faceHTML(id)+'</i>').join('');return '<label><input type="radio" name="style" value="'+k+'"><span><em aria-hidden="true">'+h+'</em>'+n+'</span></label>'}).join('');
+  set.style=was;box.querySelectorAll('input').forEach(i=>i.checked=i.value===set.style);
+  if(!window.ART3)needArt().then(paintStyles);
+}
 function paintOwn(){
-  $('ownOn').checked=!!OWN.on;$('ownBox').hidden=!OWN.on;$('ownSimple').hidden=set.style!=='simple';
+  $('ownOn').checked=!!OWN.on;$('ownBox').hidden=!OWN.on;
   const tile=(key,u,lab,has,pick)=>'<div class="owntile'+(has?' has':'')+'"><button type="button" class="pick" data-o="'+key+'" aria-label="'+(pick||'Velg bilde for '+lab)+'">'+(u?'<i style="background-image:url('+u+')"></i>':'<i class="add">+</i>')+'<span>'+lab+'</span></button>'+(has?'<button type="button" class="x" data-x="'+key+'" aria-label="Fjern eget bilde for '+lab+'">✕</button>':'')+'</div>';
   $('ownBack').innerHTML=tile('back',OWN.back,OWN.back?'Egen bakside':'Velg bakside',!!OWN.back,'Velg bilde til baksiden');
   $('ownFaces').innerHTML=[0,1,2,3].map(su=>'<h4>'+SUITN[su]+'</h4><div class="owngrid">'+['a','k','q','j'].map(a=>{const k=a+'-'+su,o=OWN.faces[k];return tile(k,o||'img/'+k+'.webp',SUITN[su].toLowerCase()+' '+ARTN[a],!!o)}).join('')+'</div>').join('');
@@ -1162,6 +1201,7 @@ $('ownFile').onchange=async e=>{
 $('ownClear').onclick=()=>{if(!confirmOwn())return;OWN={on:true,back:'',faces:{}};if(set.back===7){set.back=0;save()}saveOwn();ownChanged()};
 function confirmOwn(){return !Object.keys(OWN.faces).length&&!OWN.back?true:window.confirm('Fjerne alle egne bilder? Du kan velge dem på nytt senere.')}
 function syncSet(){
+  paintStyles();
   if($('ownOn'))paintOwn();
   document.querySelectorAll('#setm input[type=checkbox][data-k]').forEach(i=>i.checked=!!set[i.dataset.k]);
   for(const n of['mode','draw','style','letters','back'])document.querySelectorAll('#setm input[name='+n+']').forEach(i=>i.checked=String(set[n])===i.value);
@@ -1182,7 +1222,7 @@ $('setm').addEventListener('change',e=>{
   else set[i.name]=i.value;
   if(i.name==='mode'||i.name==='draw'){if(S.moves===0&&!S.won){S.mode=set.mode;S.draw=set.draw}}
   if(i.id==='ownOn'||i.id==='ownFile')return;
-  if(i.name==='style'||i.name==='letters'){paintFaces();window.Idiot&&window.Idiot.repaint()}
+  if(i.name==='style'||i.name==='letters'||i.dataset.k==='bigIdx'){paintFaces();window.Idiot&&window.Idiot.repaint()}
   if(i.name==='back')applyBack();
   if(i.dataset.k==='sound'&&set.sound){audio();snd('found')}
   if(i.dataset.k==='autoPlay')schedAuto();
@@ -1250,7 +1290,7 @@ function load(d){
 }
 function start(d){
   d=load(d);
-  if(d&&d.set)set={...DEF,...d.set};
+  if(d&&d.set){set={...DEF,...d.set};if(!d.set.v){set.style=d.set.style==='num'?'num':'d1';set.v=21}if(set.style==='simple')set.style='d1'}
   if(d&&d.st){stats=allStats();for(const m in d.st)if(stats[m])stats[m]={...blankStat(),...d.st[m]}}
   applyBack();paintFaces();
   if(d&&d.g&&d.g.t){

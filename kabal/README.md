@@ -41,3 +41,7 @@ Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den ny
 - Idiot: alle bytter kort samtidig, dra og slipp (bytte og legge ut), trykk på nytt fjerner valget, uavgjort start løses med forrige runde, stemming eller trekning.
 - Idiot: siste kort på hånden kan følges av like kort (eller neste i serien) fra bordet. Skjulte kort har faste plasser. Uten hint ligger bunken større midt på skjermen.
 - Nye valgfrie regler: «Fortsett med trukne kort» og «Snu og velg».
+
+## Nytt i v21
+
+- Tre nye kortdesign, tegnet med kode (`decks.js`): Enkel (standard), Kreativ og Avansert (malte figurer i `decks-art.js`). Hvert har sin egen bakside. Illustrert og Store tall finnes fortsatt.
