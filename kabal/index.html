@@ -58,7 +58,7 @@ button:active:not(:disabled){transform:scale(.96)}
 .slot.re::after{content:"\21BB";color:rgba(255,255,255,.8);font-size:calc(var(--cw)*.55)}
 .slot.glow{background:rgba(255,205,60,.18);border-color:var(--gold)}
 .c{background:var(--card);border:1px solid rgba(0,0,0,.25);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .26s cubic-bezier(.2,.8,.25,1),top .26s cubic-bezier(.2,.8,.25,1),box-shadow .15s,transform .15s;cursor:pointer}
-.c.down{background:var(--back);border:calc(var(--cw)*.045) solid #fffdf6}
+.c.down{background:var(--back);border:1px solid rgba(0,0,0,.4)}
 .c.down .f{display:none}
 .c.drag{transition:box-shadow .15s,transform .15s;transform:scale(1.07) rotate(-1.5deg);box-shadow:0 16px 30px rgba(0,0,0,.45)}
 .c.sel{box-shadow:0 0 0 4px #6fd3ff,0 6px 14px rgba(0,0,0,.4);transform:translateY(-4px)}
@@ -87,7 +87,8 @@ button:active:not(:disabled){transform:scale(.96)}
 .f.pic .cr{left:0;right:0;top:0;padding:2.5% 6% 0;height:var(--band);background:var(--tint)}
 .art{position:absolute;left:0;right:0;bottom:0;top:calc(var(--band) + 2px);background:no-repeat center 18%/cover}
 .art.ace{background-position:center}
-.bnum{position:absolute;left:0;right:0;top:var(--band);bottom:7%;display:grid;place-items:center;font-size:calc(var(--cw)*.6);line-height:1;letter-spacing:-.04em}
+.bnum{position:absolute;left:0;right:0;top:var(--band);bottom:3%;display:grid;place-items:center;font-size:calc(var(--cw)*.95);line-height:.9;letter-spacing:-.04em}
+.bnum.two{font-size:calc(var(--cw)*.74);letter-spacing:-.07em}
 .big .sv{width:calc(var(--cw)*.5);height:calc(var(--cw)*.5);margin:0 auto}
 .fl{position:absolute;z-index:4500;pointer-events:none;font-weight:700;color:var(--gold);font-size:max(16px,calc(var(--cw)*.22));text-shadow:0 2px 5px rgba(0,0,0,.65);white-space:nowrap;animation:fl 1.2s ease-out forwards}
 .fl.pair{color:#ffe68a;font-size:max(18px,calc(var(--cw)*.26))}
@@ -163,7 +164,7 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 .backs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:8px}
 .backs label{cursor:pointer}
 .backs input{position:absolute;opacity:0}
-.backs i{display:block;aspect-ratio:5/7;border-radius:8px;border:4px solid #fffdf6;box-shadow:0 0 0 2px #ddd5c4;background-size:cover;background-position:center}
+.backs i{display:block;aspect-ratio:5/7;border-radius:8px;box-shadow:0 0 0 2px #ddd5c4;background-size:cover;background-position:center}
 .backs input:checked+i{box-shadow:0 0 0 4px #1d6b39}
 .stats{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
 .stats th,.stats td{padding:7px 4px;border-bottom:1px solid #efe9db;text-align:right}
@@ -282,7 +283,7 @@ function faceHTML(id){
   const r=rank(id),s=suit(id),lab=LAB[set.letters][r],art=set.style!=='simple';
   let mid,pic=art&&ART[r];
   if(pic)mid='<div class="art'+(r===1?' ace':'')+'" style="background-image:url(img/'+ART[r]+'-'+s+'.webp)"></div>';
-  else if(set.style==='num'&&PIPS[r])mid='<div class="bnum">'+lab+'</div>';
+  else if(set.style==='num'&&PIPS[r])mid='<div class="bnum'+(r===10?' two':'')+'">'+lab+'</div>';
   else if(art&&PIPS[r])mid='<div class="pips">'+PIPS[r].map(([x,y])=>svgS(s,'left:'+x*100+'%;top:'+y*100+'%')).join('')+'</div>';
   else if(r>10)mid='<div class="big"><span class="court">'+lab+'</span></div>';
   else mid='<div class="big'+(r===1?' ace':'')+'">'+svgS(s)+'</div>';
@@ -672,7 +673,7 @@ function cardCanvas(id){
   x.fillStyle=col;x.font='700 '+L.fi+'px "Atkinson Hyperlegible",Arial,sans-serif';x.textBaseline='top';x.textAlign='left';
   x.fillText(LAB[set.letters][rr],w*.06,h*.03);suitAt(w*.94-L.fi*.41,h*.03+L.fi*.5,L.fi*.82);
   if(!pic){
-    if(set.style==='num'&&PIPS[rr]){x.textAlign='center';x.textBaseline='middle';x.font='700 '+Math.round(w*.6)+'px "Atkinson Hyperlegible",Arial,sans-serif';x.fillText(LAB[set.letters][rr],w/2,(band+h*.93)/2)}
+    if(set.style==='num'&&PIPS[rr]){x.textAlign='center';x.textBaseline='middle';x.font='700 '+Math.round(w*(rr===10?.74:.95))+'px "Atkinson Hyperlegible",Arial,sans-serif';x.fillText(LAB[set.letters][rr],w/2,(band+h*.97)/2)}
     else if(set.style==='art'&&PIPS[rr]){const l=w*.18,t=L.fi*1.25+w*.22,pw=w*.64,ph=h*.9-t;for(const[px,py]of PIPS[rr])suitAt(l+px*pw,t+py*ph,w*.19)}
     else if(rr>10){x.textAlign='center';x.textBaseline='bottom';x.font='700 '+Math.round(w*.4)+'px "Atkinson Hyperlegible",Arial,sans-serif';x.fillText(LAB[set.letters][rr],w/2,h*.9)}
     else suitAt(w/2,h*.62,w*(rr===1?.66:.5));
