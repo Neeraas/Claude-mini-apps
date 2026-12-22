@@ -54,7 +54,7 @@
       e._x = x; e._y = y; e.style.left = Math.round(x - cw / 2) + 'px'; e.style.top = Math.round(y - ch / 2) + 'px';
       e._r0 = e._rot == null ? 0 : e._rot; e._rot = rot; e.style.transform = 'rotate(' + rot + 'deg)'; e.style.zIndex = z; e.style.opacity = '';
       if (luft.includes(i)) { e._upT = up; e._zT = z; } else if (!e._fly) e.classList.toggle('down', !up);
-      e.className = e.className.replace(/\b(can|dim|selc|fresh|hd|held)\b/g, '').replace(/\s+/g, ' ') + (cls ? ' ' + cls : '');
+      e.className = e.className.replace(/\b(can|dim|selc|fresh|hd|held|mulig|merket)\b/g, '').replace(/\s+/g, ' ') + (cls ? ' ' + cls : '');
     }
 
     /* ---------- hender ---------- */

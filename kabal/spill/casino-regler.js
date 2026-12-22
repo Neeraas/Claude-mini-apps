@@ -17,21 +17,38 @@ window.CasinoRegler = (function () {
     return (function f(m) { if (m === alle) return true; const lav = ~m & (m + 1); for (const x of g) if (x & lav && !(x & m) && f(m | x)) return true; return false; })(0);
   }
   // Det mest verdifulle dere kan ta med verdien v. maa: kort som må være med.
-  function best(b, v, vekt, maa) {
+  // alt: om resten av bordet også blir tatt (da er det tabbe når alle disse går med)
+  function best(b, v, vekt, maa, alt) {
     const g = grupper(b, v); if (!g.length) return null; const w = b.map(vekt), n = b.length, krav = (maa || []).reduce((m, x) => m | 1 << b.indexOf(x), 0);
     const vm = m => { let s = 0; for (let i = 0; i < n; i++) if (m >> i & 1) s += w[i]; return s; }, sett = new Set(); let bm = 0, bs = -1, t = 0;
     (function f(i, m) {
       if (sett.has(m) || t++ > 4000) return; sett.add(m);
-      if (m && (m & krav) === krav) { const s = vm(m) + (m === (1 << n) - 1 ? 1 : 0); if (s > bs) { bs = s; bm = m; } }
+      if (m && (m & krav) === krav) { const s = vm(m) + (alt !== false && m === (1 << n) - 1 ? 1 : 0); if (s > bs) { bs = s; bm = m; } }
       for (let j = i; j < g.length; j++) if (!(g[j] & m)) f(j + 1, m | g[j]);
     })(0, 0);
     return bs < 0 ? null : { ids: b.filter((x, i) => bm >> i & 1), s: bs };
   }
   // Hvor mye et kort er verdt å få inn
   const vekt = r => id => .07 * (r.kort ? 1 : .2) + (suit(id) === 0 ? .16 * r.spar : 0) + (rank(id) === 1 ? 1 : id === SPAR2 ? 1 : id === RUTER10 ? 2 : 0);
-  function besteTak(b, id, r, maa) {
-    let q = null; for (const v of haand(id, r)) { const x = best(b, v, vekt(r), maa); if (x && (!q || x.s > q.s)) q = { ids: x.ids, s: x.s, v }; } return q;
+  // b: løse kort på bordet, bygg: [{ v, ids, av }]. Et bygg tas samlet, og bare av et kort som er verdt nøyaktig v.
+  function besteTak(b, id, r, maa, bygg, w) {
+    const by = bygg || [], krav = maa || [], losKrav = krav.filter(x => b.includes(x)); let q = null; w = w || vekt(r);
+    for (const v of haand(id, r)) {
+      const med = by.filter(x => x.v === v), alt = med.length === by.length; if (krav.some(x => !b.includes(x) && !med.some(y => y.ids.includes(x)))) continue;
+      let x = best(b, v, w, losKrav, alt); if (!x) { if (!med.length || losKrav.length) continue; x = { ids: [], s: alt && !b.length ? 1 : 0 }; }
+      const ids = x.ids.concat(...med.map(y => y.ids)), s = med.reduce((a, y) => a + y.ids.reduce((c, z) => c + w(z), 0), x.s); if (!q || s > q.s) q = { ids, s, v };
+    }
+    return q;
   }
+  /* ---------- bygging ----------
+     Et kort fra hånden legges oppå et kort på bordet, eller på et bygg en annen eier. Alle kort teller bordverdien
+     (ess 1, spar 2 er 2, ruter 10 er 10), og summen må være noe et kort kan ta fra hånden: høyst 16. */
+  const harKort = (hand, id, v, r) => hand.some(x => x !== id && haand(x, r).includes(v));
+  function byggValg(hand, id, b, bygg, pi, r) {                             // → [{ paa: [kort], v }]
+    if (!r.bygg) return []; const ut = [], prov = (paa, sum) => { const v = sum + bord(id); if (v <= 16 && (!r.byggHa || harKort(hand, id, v, r))) ut.push({ paa, v }); };
+    for (const x of b) prov([x], bord(x)); for (const y of bygg || []) if (y.av !== pi) prov(y.ids, y.v); return ut;
+  }
+  function leggBygg(b, bygg, id, paa, v, pi) { return { bord: b.filter(x => !paa.includes(x)), bygg: bygg.filter(y => !y.ids.includes(paa[0])).concat({ v, ids: paa.concat(id), av: pi }) }; }
   const kanTa = (ids, id, r) => haand(id, r).some(v => gyldig(ids, v));
   // Poeng etter en runde. tatt: [[kort]], tabber: [antall], sist: nummeret på den som tok sist
   function poeng(tatt, tabber, sist, r) {
@@ -42,6 +59,6 @@ window.CasinoRegler = (function () {
     if (r.tabbe) tabber.forEach((n, i) => { if (n) ut[i].push([n === 1 ? '1 tabbe' : n + ' tabber', n]); });
     return { deler: ut, sum: ut.map(l => l.reduce((s, x) => s + x[1], 0)), spar: ant(x => suit(x) === 0), kort: ant(() => true) };
   }
-  const STD = { ess1: false, spar: 1, kort: true, siste: true, tabbe: true, maal: 16 };
-  return { suit, rank, bord, haand, grupper, gyldig, best, besteTak, kanTa, vekt, poeng, STD, SPAR2, RUTER10 };
+  const STD = { ess1: false, spar: 1, kort: true, siste: true, tabbe: true, maal: 16, bygg: true, byggHa: true };
+  return { suit, rank, bord, haand, grupper, gyldig, best, besteTak, harKort, byggValg, leggBygg, kanTa, vekt, poeng, STD, SPAR2, RUTER10 };
 })();
