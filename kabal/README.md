@@ -50,3 +50,4 @@ Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den ny
 - Én felles meny med sider: Bytt spill, Regler (Idiot) / Spillvarianter (kabal), Utseende, Appinnstillinger, og for kabal Tidligere spill, Statistikk og Slik spiller du. Lukkeknappen er alltid synlig. «Spillere» inneholder bare spillere.
 - Tidligere spill: de 200 siste kabalene kan spilles på nytt, med filter for vunnet/uløst.
 - Automatisk fullføring når alle kort på bordet er snudd, også med kort igjen i bunken.
+- Idiot, bytterunden: kortet du drar avgjør hvor det slippes (ikke fingeren), og målet lyser blått. Zoom: knip med to fingre, ikke dobbelttrykk.

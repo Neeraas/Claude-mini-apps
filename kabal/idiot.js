@@ -484,8 +484,26 @@
       const el = els[id]; el.classList.add('held'); el.style.zIndex = 1500 + (id === d.id ? 50 : k);
       el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (el._rot || 0) + 'deg) scale(1.06)';
     });
+    if (G.phase === 'swap') markDrop(d, swapTarget(d, e));
     const st = stage.getBoundingClientRect();
     $('iPileHit').classList.toggle('over', G.phase === 'play' && inMiddle(e.clientX - st.left, e.clientY - st.top));
+  }
+  // Bytte: hvilket kort slippes det på? Kortet du drar teller, ikke hvor på kortet du holder. Er det nær nok, holder også fingeren.
+  function swapTarget(d, e) {
+    const p = G.players[d.oi], other = zoneOfId(p, d.id) === 'hand' ? p.up : p.hand, a = els[d.id].getBoundingClientRect();
+    let best = null, bs = 0;
+    for (const o of other) {
+      const b = els[o].getBoundingClientRect(), w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      let s = w > 0 && h > 0 ? w * h / Math.min(a.width * a.height, b.width * b.height) : 0;
+      if (e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom) s += .15;
+      if (s > .12 && s > bs) { bs = s; best = o; }
+    }
+    return best;
+  }
+  function markDrop(d, id) {
+    if (d.to === id) return;
+    if (d.to != null) els[d.to].classList.remove('drop');
+    d.to = id; if (id != null) els[id].classList.add('drop');
   }
   const inMiddle = (x, y) => {
     const R = L.reg, m = 14; if (x > R.l - m && x < R.r + m && y > R.t - m && y < R.b + m) return true;
@@ -497,12 +515,11 @@
     if (!d.on) return;
     eatClick = now();
     d.ids.forEach(id => els[id].classList.remove('held'));
-    if (cancel || busy) { render(); return; }
+    if (cancel || busy) { markDrop(d, null); render(); return; }
     const st = stage.getBoundingClientRect(), x = e.clientX - st.left, y = e.clientY - st.top, p = G.players[d.oi];
     if (G.phase === 'swap') {
-      const z = zoneOfId(p, d.id), other = z === 'hand' ? p.up : p.hand;
-      let best = null, bd = 1e9;
-      for (const o of other) { const el = els[o], cw = el._cw, q = Math.hypot(el.offsetLeft + cw / 2 - x, el.offsetTop + cw * .7 - y); if (q < bd && q < cw * .85) { bd = q; best = o; } }
+      const best = swapTarget(d, e);
+      markDrop(d, null);
       if (best != null) { swapCards(p, d.id, best); delete swapSel[d.oi]; }
       render(); save(); return;
     }
@@ -519,7 +536,7 @@
   } else {
     const each = (e, f) => { for (const q of e.changedTouches) f({ target: q.target, pointerId: q.identifier, clientX: q.clientX, clientY: q.clientY }); };
     stage.addEventListener('touchstart', e => each(e, dragStart), { passive: true });
-    stage.addEventListener('touchmove', e => { e.preventDefault(); each(e, dragMove); }, { passive: false });
+    stage.addEventListener('touchmove', e => { if (Object.keys(drags).length) e.preventDefault(); each(e, dragMove); }, { passive: false });
     stage.addEventListener('touchend', e => each(e, q => dragEnd(q, false)));
     stage.addEventListener('touchcancel', e => each(e, q => dragEnd(q, true)));
   }
@@ -796,6 +813,7 @@
     msg.hidden = !msg.textContent || !fits;
     // tellere i topplinjen
     $('iTurn').hidden = !ap && G.phase !== 'over';
+    stage.classList.toggle('many', humans() > 1);          // flere drar samtidig: to fingre på kort er da ikke knip
     $('iTurn').textContent = G.phase === 'over' ? 'Runden er ferdig' : G.phase === 'swap' ? 'Bytt kort' : G.phase === 'vote' ? 'Hvem begynner?' : ap ? turnText(ap) : '';
     $('iDeckC').hidden = false;
     $('iDeckV').textContent = G.deck.length;

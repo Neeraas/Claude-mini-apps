@@ -21,6 +21,8 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--felt:#17532d;--felt2:#0b2f18}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden}
+/* dobbelttrykk zoomer ikke, men knip med to fingre gjør det */
+html{touch-action:manipulation}
 body{background:radial-gradient(ellipse at 50% 20%,var(--felt),var(--felt2)) fixed;background-color:var(--felt2);color:#fff;font:17px/1.5 var(--ui);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button{font:700 17px/1.1 var(--ui);border:0;border-radius:14px;color:#fff;background:rgba(255,255,255,.14);cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible+*,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -76,11 +78,11 @@ button:active:not(:disabled){transform:scale(.96)}
 </header>
 
 <style>
-#stage{flex:1 1 auto;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#stage{flex:1 1 auto;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #stage::-webkit-scrollbar{display:none}
 #board{position:relative;width:100%}
 #board.nt .c{transition:none!important}
-.c,.slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:var(--r);touch-action:none}
+.c,.slot{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:var(--r);touch-action:none;touch-action:pinch-zoom}
 .slot{border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;color:rgba(255,255,255,.5);font-weight:700;font-size:calc(var(--cw)*.4);line-height:1;cursor:pointer;transition:background .2s}
 .slot.re::after{content:"\21BB";color:rgba(255,255,255,.8);font-size:calc(var(--cw)*.55)}
 .slot.glow{background:rgba(255,205,60,.18);border-color:var(--gold)}
@@ -154,7 +156,8 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 #idiot{position:fixed;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;overflow:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body[data-game=idiot] #idiot{display:flex}
 body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
-#iStage{touch-action:none;position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+#iStage.many .ic{touch-action:none}
+#iStage{touch-action:none;touch-action:pinch-zoom;position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 #iStage.nt .ic{transition:none!important}
 .ic{transition:left .42s cubic-bezier(.2,.8,.25,1),top .42s cubic-bezier(.2,.8,.25,1),transform .42s cubic-bezier(.2,.8,.25,1),opacity .4s,box-shadow .15s,filter .2s!important}
 .ic.held{transition:none!important;box-shadow:0 16px 30px rgba(0,0,0,.45)!important;cursor:grabbing}
@@ -172,6 +175,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .ic.can{box-shadow:0 0 0 3px rgba(255,205,60,.95),0 3px 8px rgba(0,0,0,.35)}
 .ic.dim{filter:brightness(.62) saturate(.6)}
 .ic.selc{box-shadow:0 0 0 4px #6fd3ff,0 10px 18px rgba(0,0,0,.45)}
+.ic.drop{box-shadow:0 0 0 5px #6fd3ff,0 10px 18px rgba(0,0,0,.45)!important}
 .ic.nope{animation:nope .35s}
 .seatbg{position:absolute;border-radius:26px;background:rgba(0,0,0,.12);transition:background .3s,box-shadow .3s;pointer-events:none}
 .seatbg.on{background:rgba(255,205,60,.13);box-shadow:inset 0 0 0 3px rgba(255,205,60,.75),0 0 30px rgba(255,205,60,.25)}
@@ -885,12 +889,12 @@ const onDown=e=>{
   if(c){
     const id=+c.dataset.id,w=where(id);
     if(!w)return;
-    if(w.p==='s'){drawStock();return}
+    if(w.p==='s'){drag={stock:true};try{board.setPointerCapture(e.pointerId)}catch(_){}return}
     const ids=movable(w);
     drag={w,ids,sx:e.clientX,sy:e.clientY,on:false,o:ids&&ids.map(i=>[els[i]._x,els[i]._y])};
     if(ids){e.preventDefault();try{board.setPointerCapture(e.pointerId)}catch(_){}}
   }else if(sl){
-    if(sl.dataset.s==='s'){drawStock();return}
+    if(sl.dataset.s==='s'){drag={stock:true};try{board.setPointerCapture(e.pointerId)}catch(_){}return}
     drag={slot:sl.dataset.s,on:false};
   }
 };
@@ -910,6 +914,7 @@ function endDrag(d,cancel){
 const onUp=()=>{
   if(!drag)return;
   const d=drag;drag=null;
+  if(d.stock){drawStock();return}
   if(d.on){endDrag(d);return}
   tap(d);
 };
