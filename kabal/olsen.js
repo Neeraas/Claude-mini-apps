@@ -59,7 +59,7 @@
   function shuffled(a) { const d = a.slice(); for (let i = d.length - 1; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; }
   function newRound() {
     const s = shared();
-    const ps = s.players.slice(0, s.n).map((p, k) => ({ name: p.name.trim() || (p.human ? 'Spiller' : 'Maskin'), human: p.human, seat: SEATS[k], hand: [], place: 0, act: '' }))
+    const ps = s.players.slice(0, s.n).map((p, k) => ({ name: p.name.trim() || (p.human ? 'Spiller' : 'Maskin'), human: p.human, lvl: p.lvl || 2, seat: SEATS[k], hand: [], place: 0, act: '' }))
       .sort((a, b) => ORDER.indexOf(a.seat) - ORDER.indexOf(b.seat));
     const d = shuffled([...Array(52).keys()]);
     for (const p of ps) p.hand = d.splice(0, rules.deal);
@@ -100,7 +100,7 @@
     const c = G.call; if (!c) return;
     const p = G.players[c.pi]; G.call = null; p.act = 'Sa «Olsen!»'; K.snd('pair'); render(); save();
   }
-  function doPlay(pi, ids) {
+  function doPlay(pi, ids, to) {
     const p = G.players[pi]; settleCall(pi);
     ids = order(ids); sel = [];
     p.hand = p.hand.filter(id => !ids.includes(id));
@@ -109,16 +109,16 @@
     if (!p.human && K.anim()) ids.forEach(id => { const e = els[id]; e.classList.add('slow'); setTimeout(() => e.classList.remove('slow'), 1000); });
     p.act = (G.drawn ? 'Trakk ' + nCards(G.drawn) + ' og la ' : 'La ') + words(ids);
     K.snd('place');
-    if (p.hand.length === 1 && rules.say) { if (p.human) G.call = { pi, t: Date.now() }; else p.act += ' og sa «Olsen!»'; }
+    if (p.hand.length === 1 && rules.say) { if (p.human) G.call = { pi, t: Date.now() }; else if (p.lvl === 1 && Math.random() < .35) G.call = { pi, t: 0 }; else p.act += ' og sa «Olsen!»'; }
     if (rank(ids[0]) === 8) {
       if (p.human) { G.pick = true; render(); save(); return; }
-      wish(pi, bestSuit(p.hand)); return;
+      wish(pi, to != null ? to : p.lvl === 1 ? rnd(4) : bestSuit(p.hand)); return;
     }
     endTurn(pi);
   }
   function wish(pi, s) {
     const p = G.players[pi]; G.pick = false; G.wish = s; p.act += ' og vridde til ' + SUITS[s];
-    if (G.call) G.call.t = Date.now();
+    if (G.call && p.human) G.call.t = Date.now();
     endTurn(pi);
   }
   function drawOne(pi) {
@@ -156,9 +156,30 @@
     const c = [0, 0, 0, 0]; hand.forEach(id => { if (rank(id) !== 8) c[suit(id)]++; });
     const m = Math.max(...c), w = [0, 1, 2, 3].filter(s => c[s] === m); return w[rnd(w.length)];
   }
+  // Lett: legger et tilfeldig kort som passer, også 8-ere, og glemmer av og til å legge flere like eller å si «Olsen».
+  function aiEasy(pi, p) {
+    const c = p.hand.filter(matches); if (!c.length) return false;
+    const id = c[rnd(c.length)], m = rules.multi && Math.random() < .35 ? p.hand.filter(x => x !== id && rank(x) === rank(id)) : [];
+    doPlay(pi, rank(id) === 8 ? [id] : [id].concat(m)); return true;
+  }
+  // Vanskelig: prøvespiller alle lovlige valg (ai.js) og tar det som oftest går best.
+  function aiHard(pi, p) {
+    if (!window.KortAI) return false;
+    const c = p.hand.filter(matches), cs = []; if (!c.length) return false;
+    for (const r of new Set(c.map(rank))) {
+      const ok = c.filter(id => rank(id) === r), g = rules.multi ? p.hand.filter(id => rank(id) === r) : [];
+      if (r === 8) { const s = [...new Set(p.hand.filter(id => rank(id) !== 8).map(suit))]; for (const w of s.length ? s : [0]) { cs.push({ ids: [ok[0]], wish: w }); if (g.length > 1 && g.length === p.hand.length) cs.push({ ids: g, wish: w }); } continue; }
+      ok.forEach(id => cs.push({ ids: [id] }));
+      if (g.length > 1) for (const tp of g) { const ids = order(g.filter(x => x !== tp).concat(tp)); if (top(ids) === tp) cs.push({ ids }); }
+    }
+    if (G.drawn && !G.due) cs.push({ pass: 1 }); if (canDraw(p)) cs.push({ draw: 1 });
+    const b = window.KortAI.olsen(G, pi, cs, rules, window.KortAI.MS);
+    if (b.pass) pass(pi); else if (b.draw) drawOne(pi); else doPlay(pi, b.ids, b.wish); return true;
+  }
   function aiMove() {
     if (!G || G.phase !== 'play' || busy) return;
     const pi = G.turn, p = G.players[pi]; if (p.human) return;
+    if (p.lvl === 1 ? aiEasy(pi, p) : p.lvl === 3 && aiHard(pi, p)) return;
     let best = null, bs = -1;
     for (const a of p.hand.filter(id => matches(id) && rank(id) !== 8)) {
       const mates = rules.multi ? p.hand.filter(x => x !== a && rank(x) === rank(a)) : [], rest = p.hand.filter(x => rank(x) !== rank(a) || !rules.multi && x !== a);
@@ -176,7 +197,7 @@
     clearTimeout(aiT);
     if (!G || G.phase !== 'play' || busy || document.body.dataset.game !== 'olsen') return;
     // Venter litt ekstra når et menneske skal rekke å si «Olsen».
-    if (!G.players[G.turn].human) aiT = setTimeout(aiMove, G.call ? 5000 : K.anim() ? (G.drawn ? 1100 : 1900) : 800);
+    if (!G.players[G.turn].human) aiT = setTimeout(aiMove, G.call && G.players[G.call.pi].human ? 5000 : K.anim() ? (G.drawn ? 1100 : 1900) : 800);
   }
 
   /* ---------- menneskelig spiller ---------- */
@@ -518,6 +539,7 @@
     leave() { clearTimeout(aiT); hideAll(); },
     live, newRound, render, renderRules,
     has: () => !!G,
+    level(seat, v) { const q = live() && G.players.find(p => p.seat === seat); if (q) { q.lvl = v; save(); } },
     rename(k, name, human) { const q = live() && G.players.find(p => p.seat === SEATS[k]); if (q && q.human === human) { q.name = name; if (!busy) render(); save(); } },
     ruleText: () => rules.deal + ' kort hver, trekk opptil ' + rules.draws,
     repaint() { if (!els.length) return; paintFaces(); els.forEach(e => e._cw = 0); if (G) render(); }

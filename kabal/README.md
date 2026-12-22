@@ -54,3 +54,5 @@ Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den ny
 - Tidligere spill: de 200 siste kabalene kan spilles på nytt, med filter for vunnet/uløst.
 - Automatisk fullføring når alle kortene fra kortstokken er spilt og alle på bordet er snudd.
 - Idiot, bytterunden: kortet du drar avgjør hvor det slippes (ikke fingeren), og målet lyser blått. Zoom: knip med to fingre, ikke dobbelttrykk.
+- Vanskelighetsgrader i kabal: `levels.js` har rundt 1240 ferdig løste spill i fem grupper etter hvor få trekk de kan løses på (`tools/niva/lv.c` finner løsningene, `make.js` lager filen). Tallet er den korteste løsningen som ble funnet, ikke nødvendigvis den korteste som finnes.
+- Maskinen i Idiot og Olsen har tre nivåer: Lett, Vanlig og Vanskelig. Vanskelig (`ai.js`) prøvespiller valgene på tilfeldige kortfordelinger og bruker bare kort som alle har sett.

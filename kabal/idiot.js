@@ -153,13 +153,13 @@
     return d;
   }
   function newRound() {
-    const list = setup.players.slice(0, setup.n).map(p => ({ name: p.name.trim() || (p.human ? 'Spiller' : 'Maskin'), human: p.human }));
+    const list = setup.players.slice(0, setup.n).map(p => ({ name: p.name.trim() || (p.human ? 'Spiller' : 'Maskin'), human: p.human, lvl: p.lvl || 2 }));
     const ps = seatsFor(list).map(p => ({ ...p, hand: [], up: [], down: [], place: 0 }));
     const d = shuffle();
     for (const p of ps) { p.down = d.splice(0, 3); p.up = d.splice(0, 3); p.hand = d.splice(0, 3); }
     G = { players: ps, deck: d, pile: [], burned: [], turn: 0, phase: 'swap', places: [], msg: '', rules: { ...setup.rules }, last: '' };
     sel = []; busy = false;
-    for (const p of ps) { if (!p.human) aiSwap(p); setSlots(p); }
+    for (const p of ps) { if (!p.human && p.lvl !== 1) aiSwap(p); setSlots(p); }
     for (const p of ps) p.ready = !p.human;
     swapSel = {}; votes = [];
     hideAll();
@@ -297,6 +297,7 @@
   function pickUp(pi, extra, actX) {
     const p = G.players[pi], n = G.pile.length;
     p.act = (actX ? actX + ', og tok' : 'Tok') + ' opp bunken (' + n + ' kort)';
+    p.seen = (p.seen || []).filter(id => p.hand.includes(id)).concat(G.pile);   // alle har sett disse, så den vanskelige maskinen kan huske dem
     p.hand.push(...G.pile); G.pile = [];
     const who = isYou(p) ? 'du' : p.name;
     G.last = extra ? extra + ', så ' + who + ' tok opp bunken (' + n + ' kort)' : subj(p) + ' tok opp bunken (' + n + ' kort)';
@@ -335,7 +336,7 @@
     }, 950);
   }
   function endTurn(pi, again) {
-    sel = []; G.cont = null; G.peek = null; G.drawn = [];
+    sel = []; G.cont = null; G.peek = null; G.drawn = []; G.tn = (G.tn || 0) + 1;
     const p = G.players[pi];
     if (!p.place && isOut(p)) {
       G.places.push(pi); p.place = G.places.length;
@@ -357,11 +358,51 @@
     render(); save();
   }
 
-  /* ---------- maskinspiller ---------- */
+  /* ---------- maskinspiller: p.lvl 1 lett, 2 vanlig, 3 vanskelig ---------- */
+  // Lett: velger ofte på måfå, sparer ikke på 2 og 10, legger ofte bare ett av flere like og glemmer å fortsette.
+  function aiEasy(pi, p) {
+    if (G.cont === 'draw' || G.cont === 'table') {
+      const c = G.cont === 'draw' ? chainCards(p) : tableCards(p);
+      if (!c.length || Math.random() < .5) endTurn(pi, false); else doPlay(pi, [c[0]]);
+      return true;
+    }
+    const z = zoneOf(p); if (z === 'down' || G.cont) return false;
+    const cards = zoneCards(p, z).filter(id => legal(VAL(id))); if (!cards.length) return false;
+    const id = Math.random() < .5 ? cards[Math.floor(Math.random() * cards.length)] : cards.reduce((a, b) => VAL(b) < VAL(a) ? b : a);
+    const g = cards.filter(x => VAL(x) === VAL(id));
+    doPlay(pi, VAL(id) > 2 && VAL(id) !== 10 && Math.random() < .6 ? g : [id]); return true;
+  }
+  // Vanskelig: prøvespiller alle lovlige valg (ai.js) og tar det som oftest går best. Kjenner bare kort som alle har sett.
+  function aiHard(pi, p) {
+    if (!window.KortAI || G.cont === 'flip') return false;
+    const go = (cands, from) => {
+      const c = window.KortAI.idiot(G, pi, cands, VAL, window.KortAI.MS);
+      if (c.end) endTurn(pi, false); else if (c.chance) chanceFix(pi); else if (!c.vals) pickUp(pi);
+      else { const left = from.slice(); doPlay(pi, c.vals.map(v => left.splice(left.findIndex(id => VAL(id) === v), 1)[0])); }
+      return true;
+    };
+    if (G.cont) {
+      const c = G.cont === 'draw' ? chainCards(p) : tableCards(p); if (!c.length) return false;
+      const cs = [...new Set(c.map(VAL))].map(v => ({ cont: 1, vals: c.map(VAL).filter(x => x === v) }));
+      return go(cs.concat({ end: 1 }), c);
+    }
+    const z = zoneOf(p); if (z === 'down') return false;
+    const cards = zoneCards(p, z), cs = [], ch = canChance() && G.deck.length > 0;
+    for (const v of new Set(cards.map(VAL))) {
+      if (!legal(v)) continue; const n = cards.filter(id => VAL(id) === v).length;
+      cs.push({ vals: [v] }); if (n > 1) cs.push({ vals: Array(n).fill(v) });
+      if (G.rules.series) { const s = seriesFrom(cards, v).map(VAL); if (new Set(s).size > 1) cs.push({ vals: s }); }
+    }
+    if (!cs.length && !ch) return false;
+    if (!cs.length) cs.push({}); if (ch) cs.push({ chance: 1 });
+    return go(cs, cards);
+  }
   function aiMove() {
     if (!G || G.phase !== 'play' || busy) return;
     const pi = G.turn, p = G.players[pi];
     if (p.human) return;
+    // Drar runden svært lenge ut, kan maskinene gå i ring. Da gjør de noe uventet av og til, så runden blir ferdig.
+    if ((p.lvl === 1 || (G.tn > 250 && Math.random() < .3)) ? aiEasy(pi, p) : p.lvl === 3 && aiHard(pi, p)) return;
     if (G.cont === 'draw' || G.cont === 'table') {
       const c = G.cont === 'draw' ? chainCards(p) : tableCards(p);
       if (!c.length) { endTurn(pi, false); return; }
@@ -931,7 +972,8 @@
     document.querySelectorAll('#iSetup input[name=in]').forEach(i => i.checked = +i.value === setup.n);
     $('iPl').innerHTML = setup.players.slice(0, setup.n).map((p, i) =>
       '<div class="prow"><span class="pnum">' + (i + 1) + '. ' + ['Nederst', 'Øverst', 'Venstre', 'Høyre'][i] + '</span><input type="text" id="pn' + i + '" value="' + esc(p.name) + '" maxlength="16" aria-label="Navn på spiller ' + (i + 1) + '">' +
-      '<div class="seg sm"><label><input type="radio" name="pt' + i + '" value="h"' + (p.human ? ' checked' : '') + '><span>Menneske</span></label><label><input type="radio" name="pt' + i + '" value="c"' + (p.human ? '' : ' checked') + '><span>Maskin</span></label></div></div>').join('');
+      '<div class="seg sm"><label><input type="radio" name="pt' + i + '" value="h"' + (p.human ? ' checked' : '') + '><span>Menneske</span></label><label><input type="radio" name="pt' + i + '" value="c"' + (p.human ? '' : ' checked') + '><span>Maskin</span></label></div>' +
+      (p.human ? '' : '<div class="seg sm lv" role="group" aria-label="Vanskelighetsgrad">' + ['Lett', 'Vanlig', 'Vanskelig'].map((t, k) => '<label><input type="radio" name="pl' + i + '" value="' + (k + 1) + '"' + ((p.lvl || 2) === k + 1 ? ' checked' : '') + '><span>' + t + '</span></label>').join('') + '</div>') + '</div>').join('');
     document.querySelectorAll('input[data-r]').forEach(i => i.checked = !!setup.rules[i.dataset.r]);
     const cb = document.querySelector('input[data-r=chanceBurned]'); cb.disabled = !setup.rules.chance; cb.parentNode.style.opacity = cb.disabled ? .45 : '';
     const h = setup.players.slice(0, setup.n).filter(p => p.human).length;
@@ -944,7 +986,12 @@
   const onSetup = e => {
     const i = e.target;
     if (i.type === 'text') return;
-    if (i.name === 'in') setup.n = +i.value;
+    if (/^pl\d$/.test(i.name)) {
+      const k = +i.name.slice(2), v = setup.players[k].lvl = +i.value, seat = ['bottom', 'top', 'left', 'right'][k];
+      const q = mine() && G.players.find(p => p.seat === seat); if (q) { q.lvl = v; save(); }
+      if (window.Olsen) window.Olsen.level(seat, v);
+    }
+    else if (i.name === 'in') setup.n = +i.value;
     else if (/^pt\d$/.test(i.name)) {
       const k = +i.name.slice(2), p = setup.players[k]; p.human = i.value === 'h';
       if (p.human && /^Maskin/.test(p.name)) p.name = 'Spiller ' + (k + 1);

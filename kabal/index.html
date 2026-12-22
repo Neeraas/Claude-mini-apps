@@ -151,6 +151,7 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 <div class="modal" id="finding" hidden><div class="box" style="text-align:center;max-width:380px"><div class="spin"></div><p style="margin:12px 0 0">Finner et spill som kan vinnes …</p></div></div>
 <style>.spin{width:44px;height:44px;margin:4px auto;border-radius:50%;border:5px solid #e3dccb;border-top-color:#1d6b39;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
 <script src="solver.js"></script>
+<script src="levels.js"></script>
 <script src="decks.js"></script>
 <style>
 #idiot,#olsen{position:fixed;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;overflow:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -201,7 +202,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto,body[data-game=olsen] #ap
 .gStage .seat.col{flex-direction:column;white-space:normal;text-align:center;gap:4px}
 .gStage .seat.col .act,.gStage .seat.col .ct{text-align:center;max-width:none}
 .prow .pnum{flex:none;font-size:14px;color:var(--on-paper-2);min-width:4.6em}
-@media (max-width:520px){#iPl .prow{grid-template-columns:auto minmax(0,1fr);row-gap:6px;padding-bottom:6px;border-bottom:1px solid #ece6d8}.prow .pnum{min-width:0}.prow .seg{grid-column:1/-1;flex-wrap:nowrap;margin:0}.prow .seg label{flex:1 1 0}}
+@media (max-width:520px){#iPl .prow{grid-template-columns:auto minmax(0,1fr);row-gap:6px;padding-bottom:6px;border-bottom:1px solid #ece6d8}.prow .pnum{min-width:0}.prow .seg{grid-column:1/-1;flex-wrap:nowrap;margin:0}.prow .seg label{flex:1 1 0}.prow .seg.lv{grid-column:1/-1!important}}
 .gStage .seat .act{font-size:14px;opacity:.95;max-width:22em;white-space:normal;line-height:1.25;text-align:left}
 .gDeckN[hidden]{display:none}
 .gDeckN{position:absolute;z-index:500;min-width:28px;height:28px;border-radius:14px;background:#15171c;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;padding:0 6px;pointer-events:none}
@@ -268,6 +269,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto,body[data-game=olsen] #ap
     <div id="iPl"></div>
     <p class="note" id="iSetNote"></p>
     <p class="live" id="iLive" hidden>Du er midt i en runde. Navn gjelder med en gang. Antall spillere og menneske eller maskin gjelder fra neste runde.</p>
+    <p class="note"><b>Lett</b> velger ofte på måfå. <b>Vanlig</b> følger faste, fornuftige regler. <b>Vanskelig</b> prøver ut mange mulige fortsettelser før hvert trekk. Ingen av dem ser kortene dine. Nivået kan endres midt i en runde.</p>
     <h3>Rundt samme skjerm</h3>
     <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur.<span class="ionly"> I byttefasen vises alle, siden dere bytter samtidig.</span></small></span><input type="checkbox" data-r="hide"></label>
     <button type="button" class="alt wide" id="iToRules">Se eller endre regler</button>
@@ -352,6 +354,9 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto,body[data-game=olsen] #ap
 .mode:has(input:checked){border-color:#1d6b39;background:#eef6ef}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
 .seg label{flex:1;min-width:120px;cursor:pointer}
+.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 2px}@media (max-width:520px){.lvls{grid-template-columns:repeat(2,1fr)}}
+.lvls label{cursor:pointer;position:relative}.lvls input{position:absolute;opacity:0}.lvls span{display:flex;flex-direction:column;justify-content:center;min-height:62px;padding:8px 10px;border:2px solid #ddd5c4;border-radius:12px;text-align:center}.lvls b{font-size:17px}.lvls small{font-size:14px;color:var(--on-paper-2)}.lvls input:checked+span{border-color:#1d6b39;background:#1d6b39;color:#fff}.lvls input:checked+span small{color:#fff}.lvls input:focus-visible+span{outline:3px solid #ffcf3f;outline-offset:2px}
+.prow .seg.lv{grid-column:2/-1;margin:-2px 0 6px}
 .seg.nw{flex-wrap:nowrap}.seg.nw label{flex:1 1 0;min-width:0}
 .seg input{position:absolute;opacity:0}
 .seg span{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 10px;border:2px solid #ddd5c4;border-radius:12px;font-weight:700;text-align:center}
@@ -430,6 +435,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <p class="note" id="newWarn">Spillet du holder på med blir avsluttet.</p>
     <div class="stackb"><button id="nRestart" type="button" class="alt">Start dette spillet på nytt</button><button id="nHist" type="button" class="alt">Velg et tidligere spill</button></div>
     <p class="note" id="newId" style="margin-top:14px"></p>
+    <h3>Vanskelighetsgrad</h3>
+    <div class="lvls"></div>
     <div class="row foot"><button id="nClose" type="button" class="alt">Avbryt</button><button id="nNew" type="button">Start nytt spill</button></div>
   </div>
 </div>
@@ -494,9 +501,11 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <label class="sw" id="vegasCumRow"><span>Vegas: samlet konto<small>Pengene fra hvert Vegas-spill legges sammen, så du kan se om du går i pluss over tid.</small></span><input type="checkbox" data-k="vegasCum"></label>
     <h3>Kort fra bunken</h3>
     <div class="seg"><label><input type="radio" name="draw" value="1"><span>1 kort (lettere)</span></label><label><input type="radio" name="draw" value="3"><span>3 kort (vanskeligere)</span></label></div>
-    <h3>Hvilke spill du får</h3>
+    <h3>Vanskelighetsgrad</h3>
+    <p class="note" style="margin:0 0 8px">Tallene viser hvor få trekk spillene kan løses på. Jo flere trekk, jo vanskeligere er spillet som regel. I Vegas er det i tillegg en grense for hvor mange ganger du kan gå gjennom bunken.</p>
+    <div class="lvls"></div>
     <div id="swDeal"></div>
-    <div id="pending"><p class="note" style="margin:0 0 10px">Spillmodus og antall kort gjelder fra neste spill.</p><button id="applyNew" type="button">Start nytt spill med disse valgene</button></div>
+    <div id="pending"><p class="note" style="margin:0 0 10px">Endringene gjelder fra neste spill.</p><button id="applyNew" type="button">Start nytt spill med disse valgene</button></div>
     </div>
     <div class="pg" id="pg-look" data-t="Utseende" hidden>
     <h3>Kortdesign</h3>
@@ -595,7 +604,7 @@ const MODES={
   relax:{n:'Avslappet',d:'Ingen poeng og ingen klokke. Bare legg kabalen i ditt eget tempo.',m:'none'}
 };
 const MKEYS=Object.keys(MODES);
-const DEF={vegasCum:false,bigIdx:true,autoSolve:true,solvable:true,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'d1',v:21,letters:'en',back:0,left:false,anim:true,sound:true};
+const DEF={vegasCum:false,bigIdx:true,autoSolve:true,solvable:true,lvl:0,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'d1',v:21,letters:'en',back:0,left:false,anim:true,sound:true};
 const blankStat=()=>({played:0,won:0,best:null,fast:0,streak:0,bestStreak:0,least:0,bank:0});
 const allStats=()=>{const o={};MKEYS.forEach(m=>o[m]=blankStat());return o};
 let S=null,hist=[],set={...DEF},stats=allStats(),L={},drag=null,sel=null,busy=false,casc=null,autoT=0;
@@ -1031,9 +1040,32 @@ function autoFinish(){
   };
   step();
 }
+/* ---------- vanskelighetsgrad: ferdig løste spill gruppert etter antall trekk (levels.js) ---------- */
+const lvWin=()=>{const i=lvInfo(S.seed,S.draw);return !i?'':S.moves<i[1]?' Det er færre enn den korteste løsningen appen kjente ('+i[1]+')!':S.moves===i[1]?' Det er like få som den korteste løsningen appen kjenner!':' Det går an på '+i[1]+'. Nivå: '+LV[i[0]][0]+'.'};
+const LV=[['Blandet','Tilfeldig spill'],['Lett','Få trekk'],['Ganske lett','Få til middels trekk'],['Middels','Middels antall trekk'],['Vanskelig','Mange trekk'],['Svært vanskelig','Svært mange trekk']];
+const lvIdx={};
+function lvData(draw){
+  if(!window.KABAL_LEVELS)return null;
+  if(!lvIdx[draw]){const map={},g=window.KABAL_LEVELS[draw].map((k,i)=>k.d.split(' ').map(x=>{const p=x.split('.'),sd=parseInt(p[0],36);map[sd]=[i+1,+p[1]];return sd}));lvIdx[draw]={map,g}}
+  return lvIdx[draw];
+}
+const lvInfo=(seed,draw)=>{const d=lvData(draw);return d&&d.map[seed]||null};   // [nivå, trekk i korteste kjente løsning]
+function lvPick(draw,l){
+  const d=lvData(draw);if(!d)return null;
+  const a=d.g[l-1].filter(x=>!S||x!==S.seed),nw=a.filter(x=>!H.g[gkey(x,draw)]),b=nw.length?nw:a,q=new Uint32Array(1);crypto.getRandomValues(q);
+  return b[q[0]%b.length];
+}
+const lvLine=(seed,draw)=>{const i=lvInfo(seed,draw);return i?LV[i[0]][0]+', kan løses på '+i[1]+' trekk':''};
+function paintLv(){
+  const draw=set.draw;
+  document.querySelectorAll('.lvls').forEach((e,n)=>{e.innerHTML=LV.map((l,i)=>'<label><input type="radio" name="lvl'+n+'" data-lv="'+i+'"'+(set.lvl===i?' checked':'')+'><span><b>'+l[0]+'</b><small>'+l[1]+(i&&window.KABAL_LEVELS?'<br>'+window.KABAL_LEVELS[draw][i-1].m.join('–')+' trekk':'')+'</small></span></label>').join('')});
+  const sw=document.querySelector('#setm input[data-k=solvable]');if(sw){sw.disabled=set.lvl>0;sw.closest('.sw').style.opacity=set.lvl?.45:''}
+}
+document.addEventListener('change',e=>{const v=e.target.dataset&&e.target.dataset.lv;if(v==null)return;set.lvl=+v;save();syncSet();const f=document.querySelector('.modal:not([hidden]) .lvls input:checked');f&&f.focus({preventScroll:true})});
 function newGame(){
   hide('win');hide('ask');stopCasc();clearSel();clearTimeout(autoT);
   if(S&&S.counted&&!S.won)st().streak=0;
+  if(set.lvl){const sd=lvPick(set.draw,set.lvl);if(sd!=null){startDeal(sd,true);return}}
   if(!set.solvable){startDeal(null);return}
   if(nextDeal&&nextDeal.draw===set.draw){const d=nextDeal.seed;nextDeal=null;startDeal(d,true);prefetch();return}
   $('finding').hidden=false;busy=true;
@@ -1111,7 +1143,7 @@ function showHist(){
     const won=g.a.filter(x=>x.won);if(f!=='all'&&(f==='won')!==won.length>0)return'';
     const best=won.length?Math.max(...won.map(x=>x.score)):null,bestM=won.length?Math.min(...won.map(x=>x.moves)):null,cur=S&&gkey(S.seed,S.draw)===k;
     return '<div class="hrow'+(cur?' cur':'')+'"><div class="hhead"><b>'+gid(g.seed)+'</b><span>'+(g.draw===3?'3 kort':'1 kort')+' · '+when(g.last)+'</span></div>'+
-      '<div class="hmeta">'+(won.length?'Vunnet '+won.length+' av '+g.a.length+' · færrest trekk '+bestM:g.a.length?'Ikke vunnet ennå · '+g.a.length+' forsøk':(cur?'Pågår nå':'Ikke fullført'))+(cur?' · <b>dette spillet</b>':'')+'</div>'+
+      (lvLine(g.seed,g.draw)?'<div class="hmeta">'+lvLine(g.seed,g.draw)+'</div>':'')+'<div class="hmeta">'+(won.length?'Vunnet '+won.length+' av '+g.a.length+' · færrest trekk '+bestM:g.a.length?'Ikke vunnet ennå · '+g.a.length+' forsøk':(cur?'Pågår nå':'Ikke fullført'))+(cur?' · <b>dette spillet</b>':'')+'</div>'+
       '<details><summary>Poengtavle</summary>'+board3(g,-1,set.mode)+'</details><button type="button" data-k="'+k+'">'+(cur?'Start på nytt':'Spill igjen')+'</button></div>'}).join('');
   $('histList').innerHTML=rows||'<p>'+(H.o.length?'Ingen spill her ennå.':'Ingen spill ennå. Spill et spill, så dukker det opp her.')+'</p>';
 }
@@ -1164,7 +1196,7 @@ function win(){
 function showWin(){
   if(!S.won)return;
   const M=MD(),kr=v=>(v>0?'+':'')+v+' kr';
-  $('winTxt').textContent='Du la kabalen på '+S.moves+' trekk'+(S.mode==='classic'?'.':' i «'+M.n+'».');
+  $('winTxt').textContent='Du la kabalen på '+S.moves+' trekk'+(S.mode==='classic'?'.':' i «'+M.n+'».')+lvWin();
   let n;
   if(S.mode==='vegas')n=[['Resultat',kr(S.score)],['Tid',fmt(S.time)],...(set.vegasCum?[['Konto',kr(stats.vegas.bank||0)]]:[['Trekk',S.moves]])];
   else if(M.m==='moves')n=[['Trekk',S.moves],['Tid',fmt(S.time)],['Færrest hittil',st().least]];
@@ -1313,7 +1345,9 @@ function syncSet(){
   if($('ownOn'))paintOwn();
   document.querySelectorAll('#setm input[type=checkbox][data-k]').forEach(i=>i.checked=!!set[i.dataset.k]);
   for(const n of['mode','draw','style','letters','back'])document.querySelectorAll('#setm input[name='+n+']').forEach(i=>i.checked=String(set[n])===i.value);
-  $('pending').hidden=!(S.moves>0&&!S.won&&(S.mode!==set.mode||S.draw!==set.draw));
+  const li=lvInfo(S.seed,S.draw);
+  $('pending').hidden=S.won||!((S.moves>0&&(S.mode!==set.mode||S.draw!==set.draw))||(set.lvl>0&&(!li||li[0]!==set.lvl)));
+  paintLv();
   $('vegasCumRow').hidden=set.mode!=='vegas';
   const sm=stats[set.mode]||blankStat(),SM=MODES[set.mode]||MODES.classic,kr=v=>(v>0?'+':'')+v+' kr';
   $('statFor').textContent='Statistikk for «'+SM.n+'»';
@@ -1325,7 +1359,7 @@ function syncSet(){
 }
 $('setm').addEventListener('change',e=>{
   if(e.target.id==='ownOn'||e.target.id==='ownFile')return;
-  const i=e.target;if(i.dataset.r||i.dataset.o)return;          // reglene i Idiot lagres av idiot.js
+  const i=e.target;if(i.dataset.r||i.dataset.o||i.dataset.lv!=null)return;          // reglene i Idiot lagres av idiot.js
   if(i.type==='checkbox'&&i.dataset.k)set[i.dataset.k]=i.checked;
   else if(i.name==='draw'||i.name==='back')set[i.name]=+i.value;
   else set[i.name]=i.value;
@@ -1344,7 +1378,7 @@ $('resetStats').onclick=()=>show('reset');
 $('resYes').onclick=()=>{stats=allStats();save();hide('reset');syncSet()};
 $('resNo').onclick=()=>hide('reset');
 $('bUndo').onclick=undo;$('bHint').onclick=hint;$('auto').onclick=autoFinish;
-$('bNew').onclick=()=>{if(busy)return;$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(S.solv?' · kan vinnes':'');show('newm')};
+$('bNew').onclick=()=>{if(busy)return;$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(lvLine(S.seed,S.draw)?' · '+lvLine(S.seed,S.draw):S.solv?' · kan vinnes':'');paintLv();show('newm')};
 $('nNew').onclick=()=>{hide('newm');newGame()};
 $('nRestart').onclick=()=>{if(S.counted&&!S.won)st().streak=0;startDeal(S.seed,S.solv,S.draw);prefetch()};
 $('nHist').onclick=()=>{hide('newm');window.openSettings('hist')};$('nClose').onclick=()=>hide('newm');
@@ -1362,7 +1396,7 @@ function goPage(pg){
 function paintMenu(){
   const game=document.body.dataset.game||'kabal',kabal=game!=='idiot'&&game!=='olsen';
   $('mi-game').textContent='Du spiller '+({idiot:'Idiot',olsen:'Olsen'}[game]||'Kabal');
-  $('mi-var').textContent=(MODES[set.mode]||MODES.classic).n+', '+(set.draw===3?'3 kort':'1 kort')+' fra bunken';
+  $('mi-var').textContent=(MODES[set.mode]||MODES.classic).n+', '+(set.draw===3?'3 kort':'1 kort')+' fra bunken, '+LV[set.lvl||0][0].toLowerCase();
   $('mi-rules').textContent=window.Idiot?window.Idiot.ruleText():'';
   $('mi-orules').textContent=window.Olsen?window.Olsen.ruleText():'';
   $('mi-hist').textContent=H.o.length?H.o.length+' spill du kan prøve igjen':'Spill det samme spillet på nytt';
@@ -1443,6 +1477,7 @@ if(HOT&&HOT.ready)HOT.ready(start);else start(HOT&&HOT.data?HOT.data:{});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
+<script src="ai.js"></script>
 <script src="idiot.js"></script>
 <script src="olsen.js"></script>
 <script>try{const g=localStorage.getItem('kort-spill');if(g==='idiot'||g==='olsen')window.switchGame(g)}catch(_){}</script>
