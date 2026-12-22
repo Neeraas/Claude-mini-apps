@@ -44,7 +44,6 @@ button:active:not(:disabled){transform:scale(.96)}
 .chip.gold,#modeTag{background:var(--gold);color:#3b2b00;font-weight:700}
 .cgrp{display:contents}
 .chip.fit[hidden]{display:none!important}
-#iDeckN:empty{display:none}
 .chip.fit{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block}
 .chip .ci{display:none;width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tnav{display:flex;gap:calc(var(--u)*.3);flex:none}
@@ -58,25 +57,6 @@ button:active:not(:disabled){transform:scale(.96)}
 @media (max-width:480px){.tbar h1{font-size:1.15em}.cgrp{gap:.5em;padding:.4em .5em}#cTime .ci{display:none}.tnav button{padding:0 .3em;min-width:2.7em}.tnav{gap:calc(var(--u)*.25)}}
 @media (orientation:landscape) and (max-height:500px){.tbar{--u:min(15px,3.6vh)}}
 </style>
-<div id="app">
-<header id="top" class="tbar">
-  <div class="ttl">
-  <h1>Kabal</h1>
-  <span class="chip" id="modeTag" hidden>Fargepar &#9827;&#xFE0E;&#9830;&#xFE0E; &#9829;&#xFE0E;&#9824;&#xFE0E;</span>
-  <span class="chip" id="cSolv" hidden>Kan vinnes</span>
-  <span class="cgrp"><span class="chip" id="cScore" aria-label="Poeng"><svg class="ci" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="lb" id="lScore">Poeng</span><b id="vScore">0</b></span>
-  <span class="chip" id="cBank" hidden><svg class="ci" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span class="lb">Konto</span><b id="vBank">0</b></span>
-  <span class="chip" id="cTime" aria-label="Tid"><svg class="ci" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span class="lb">Tid</span><b id="vTime">0:00</b></span>
-  <span class="chip" id="cMoves" aria-label="Trekk"><svg class="ci" viewBox="0 0 24 24"><path d="M4 12h13M13 7l5 5-5 5"/></svg><span class="lb">Trekk</span><b id="vMoves">0</b></span></span>
-  </div>
-  <nav id="bar" class="tnav" aria-label="Kabal">
-  <button id="bNew" type="button" aria-label="Nytt spill" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg><span class="lg">Nytt spill</span><span class="sm">Nytt</span></button>
-  <button id="bUndo" type="button" aria-label="Angre"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lg">Angre</span><span class="sm">Angre</span></button>
-  <button id="bHint" type="button" aria-label="Tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span class="lg">Tips</span><span class="sm">Tips</span></button>
-  <button id="bMenu" type="button" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lg">Meny</span><span class="sm">Meny</span></button>
-</nav>
-</header>
-
 <style>
 #stage{flex:1 1 auto;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #stage::-webkit-scrollbar{display:none}
@@ -132,8 +112,6 @@ button:active:not(:disabled){transform:scale(.96)}
 @keyframes fl{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.12)}100%{opacity:0;transform:translate(-50%,-52px) scale(1)}}
 body.noanim .c,body.noanim .fl{transition:none!important;animation:none!important}
 </style>
-<div id="stage"><div id="board" aria-label="Kortbordet"></div></div>
-
 <style>
 #auto{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4800;background:var(--gold);color:#3b2b00;font-size:20px;min-height:58px;padding:0 26px;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:pop .4s ease-out}
 #auto[hidden]{display:none}
@@ -143,20 +121,10 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 #fx{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:5500}
 #fx[hidden]{display:none}
 </style>
-
-</div>
-<button id="auto" type="button" hidden>Legg opp alle kortene</button>
-<div id="msg" role="status" aria-live="polite"></div>
-<canvas id="fx" hidden></canvas>
-<div class="modal" id="finding" hidden><div class="box" style="text-align:center;max-width:380px"><div class="spin"></div><p style="margin:12px 0 0">Finner et spill som kan vinnes …</p></div></div>
 <style>.spin{width:44px;height:44px;margin:4px auto;border-radius:50%;border:5px solid #e3dccb;border-top-color:#1d6b39;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
-<script src="solver.js"></script>
-<script src="levels.js"></script>
-<script src="decks.js"></script>
 <style>
-#idiot,#olsen{position:fixed;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;overflow:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-body[data-game=idiot] #idiot,body[data-game=olsen] #olsen{display:flex}
-body[data-game=idiot] #app,body[data-game=idiot] #auto,body[data-game=olsen] #app,body[data-game=olsen] #auto{display:none}
+.spill{display:none!important}.spill.paa{display:flex!important}
+.bordspill{position:fixed;top:0;right:0;bottom:0;left:0;flex-direction:column;overflow:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .gStage.many .ic{touch-action:none}
 .gStage{touch-action:none;touch-action:pinch-zoom;position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .gStage.nt .ic{transition:none!important}
@@ -206,10 +174,6 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto,body[data-game=olsen] #ap
 .gStage .seat .act{font-size:14px;opacity:.95;max-width:22em;white-space:normal;line-height:1.25;text-align:left}
 .gDeckN[hidden]{display:none}
 .gDeckN{position:absolute;z-index:500;min-width:28px;height:28px;border-radius:14px;background:#15171c;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;padding:0 6px;pointer-events:none}
-#iBurnN{position:absolute;z-index:500;font-size:13px;opacity:.75;white-space:nowrap;pointer-events:none}
-#iBurn{position:absolute;z-index:700;width:10px;height:10px;margin:-5px;border-radius:50%;pointer-events:none;opacity:0}
-#iBurn.on{animation:burn .8s ease-out}
-@keyframes burn{0%{opacity:1;box-shadow:0 0 0 0 rgba(255,140,40,.9)}100%{opacity:0;box-shadow:0 0 0 120px rgba(255,140,40,0)}}
 .prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
 .prow input[type=text]{font:inherit;font-size:17px;min-height:50px;padding:0 12px;border:2px solid #ddd5c4;border-radius:12px;background:#fff;color:#15171c;-webkit-user-select:text;user-select:text}
 .seg.sm label{min-width:0}.seg.sm span{min-height:50px;padding:0 10px;font-size:15px}
@@ -218,119 +182,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto,body[data-game=olsen] #ap
 .box .gtile img{grid-row:span 2;width:64px;height:89px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .box .gtile b{font-size:22px;color:var(--on-paper)}.box .gtile small{font-size:15px;font-weight:400;color:var(--on-paper-2);line-height:1.35}
 #iEndList{font-size:20px;padding-left:0;list-style:none}#iEndList li{padding:6px 0;border-bottom:1px solid #efe9db}#iEndList b{display:inline-block;min-width:64px}
-.oWish{position:absolute;z-index:420;border-radius:50%;background:#fff;display:grid;place-items:center;pointer-events:none;box-shadow:0 0 0 4px var(--gold),0 6px 18px rgba(0,0,0,.5)}.oWish[hidden]{display:none}
-.oWish .sv{width:64%;height:64%}.oWish.r,.oPick .r,.oS.r{color:var(--red)}.oWish.k,.oPick .k,.oS.k{color:var(--black)}
-.oPick{position:absolute;z-index:900;background:var(--paper);color:var(--on-paper);border-radius:22px;padding:14px 16px 16px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5);width:max-content}.oPick[hidden]{display:none}
-.oPick b{display:block;font-size:20px;margin-bottom:8px}.oPick div{display:flex;gap:10px}.oPick button{width:var(--bs);height:var(--bs);min-height:0;padding:0;border-radius:16px;background:#fff;border:2px solid #ddd5c4;display:grid;place-items:center}
-.oPick .sv{width:calc(var(--bs)*.64);height:calc(var(--bs)*.64)}
-.oS{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff}.oS .sv{width:1.05em;height:1.05em}
-/* i Olsen må fargen synes på kort som ligger under andre: symbolet står under tallet */
-#oStage .hd .f.num .cr{flex-direction:column;align-items:flex-start;justify-content:flex-start;font-size:calc(var(--cw)*.44)}#oStage .hd .f.num .cr .sv{width:calc(var(--cw)*.27);height:calc(var(--cw)*.27)}
-#oStage .seat.hum .act{max-width:17em}
 </style>
-<div id="idiot">
-  <header class="tbar" id="iTop">
-    <div class="ttl">
-      <h1>Idiot</h1>
-      <span class="chip gold fit" id="iTurn" hidden></span>
-      <span class="chip" id="iDeckC" hidden><svg class="ci" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 7v11a2 2 0 0 0 2 2"/></svg><span class="lb">Kortstokk</span><b id="iDeckV"></b></span>
-    </div>
-    <nav class="tnav" aria-label="Idiot">
-      <button id="iNewB" type="button" aria-label="Ny runde" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg><span class="lg">Ny runde</span><span class="sm">Ny</span></button>
-      <button id="iPlB" type="button" aria-label="Spillere"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span class="lg">Spillere</span><span class="sm">Spillere</span></button>
-      <button id="iRuleB" type="button" aria-label="Hjelp og hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17.2v.3"/></svg><span class="lg">Hjelp og hint</span><span class="sm">Hjelp</span></button>
-      <button id="iOptB" type="button" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lg">Meny</span><span class="sm">Meny</span></button>
-    </nav>
-  </header>
-  <div id="iStage" class="gStage"><div id="iPileHit" class="gPile"></div><div id="iDeckHit" class="gDeck" hidden></div><div id="iMsg" class="gMsg"></div><div id="iDeckN" class="gDeckN"></div><div id="iBurnN"></div><div id="iBurn"></div></div>
-</div>
-<div id="olsen">
-  <header class="tbar" id="oTop">
-    <div class="ttl">
-      <h1>Olsen</h1>
-      <span class="chip gold fit" id="oTurn" hidden></span>
-      <span class="chip" id="oSuitC" hidden></span>
-    </div>
-    <nav class="tnav" aria-label="Olsen">
-      <button id="oNewB" type="button" aria-label="Ny runde" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg><span class="lg">Ny runde</span><span class="sm">Ny</span></button>
-      <button id="oPlB" type="button" aria-label="Spillere"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span class="lg">Spillere</span><span class="sm">Spillere</span></button>
-      <button id="oRuleB" type="button" aria-label="Hjelp og hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17.2v.3"/></svg><span class="lg">Hjelp og hint</span><span class="sm">Hjelp</span></button>
-      <button id="oOptB" type="button" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lg">Meny</span><span class="sm">Meny</span></button>
-    </nav>
-  </header>
-  <div id="oStage" class="gStage"><div id="oPileHit" class="gPile"></div><div id="oDeckHit" class="gDeck" hidden></div><div id="oMsg" class="gMsg" hidden></div><div id="oDeckN" class="gDeckN" hidden></div><div id="oWish" class="oWish" hidden></div><div id="oPick" class="oPick" role="dialog" aria-label="Velg farge" hidden></div></div>
-</div>
-<div class="modal" id="iSetup" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="isT">
-    <h2 id="isT">Spillere</h2>
-    <h3>Hvor mange spiller?</h3>
-    <div class="seg nw"><label><input type="radio" name="in" value="2"><span>2</span></label><label><input type="radio" name="in" value="3"><span>3</span></label><label><input type="radio" name="in" value="4"><span>4</span></label></div>
-    <h3>Hvem spiller?</h3>
-    <div id="iPl"></div>
-    <p class="note" id="iSetNote"></p>
-    <p class="live" id="iLive" hidden>Du er midt i en runde. Navn gjelder med en gang. Antall spillere og menneske eller maskin gjelder fra neste runde.</p>
-    <p class="note"><b>Lett</b> velger ofte på måfå. <b>Vanlig</b> følger faste, fornuftige regler. <b>Vanskelig</b> prøver ut mange mulige fortsettelser før hvert trekk. Ingen av dem ser kortene dine. Nivået kan endres midt i en runde.</p>
-    <h3>Rundt samme skjerm</h3>
-    <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur.<span class="ionly"> I byttefasen vises alle, siden dere bytter samtidig.</span></small></span><input type="checkbox" data-r="hide"></label>
-    <button type="button" class="alt wide" id="iToRules">Se eller endre regler</button>
-    <div class="row foot"><button id="iSetupClose" type="button" class="alt">Avbryt</button><button id="iStart" type="button">Start spillet</button></div>
-  </div>
-</div>
-<div class="modal" id="iVote" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iVoteT">
-    <h2 id="iVoteT">Hvem skal begynne?</h2>
-    <p id="iVoteP"></p>
-    <div class="stackb" id="iVoteB"></div>
-  </div>
-</div>
-<div class="modal" id="iAsk" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iaT"><h2 id="iaT">Starte en ny runde?</h2><p>Runden dere holder på med blir avsluttet.</p>
-  <div class="row"><button id="iAskYes" type="button">Ja, ny runde</button><button id="iAskNo" type="button" class="alt">Nei, fortsett</button></div></div>
-</div>
-<div class="modal" id="iRules" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="irT">
-    <div class="mhead"><h2 id="irT">Hjelp</h2><button type="button" class="mx" id="iRulesClose" aria-label="Lukk"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <label class="sw"><span>Vis hint<small>Forteller hva du kan gjøre når det er din tur, og lyser opp kortene du kan legge.</small></span><input type="checkbox" id="iHints"></label>
-    <label class="sw"><span>Vis aktivitet<small>Viser ved hver spiller hva de gjorde sist. Teksten står til spilleren har gjort noe nytt.</small></span><input type="checkbox" id="iAct"></label>
-    <div class="ionly">
-    <h3>Slik spiller du Idiot</h3>
-    <p>Målet er å bli kvitt alle kortene sine. Den som sitter igjen med kort til slutt, er Idiot.</p>
-    <p>Alle får tre kort med baksiden opp og tre med forsiden opp på bordet, og tre kort på hånden. Før start kan du bytte kort mellom hånden og kortene med forsiden opp.</p>
-    <p>Den med laveste kort begynner (2 og 10 teller ikke). Er det likt, må den som begynte forrige runde vente. Er det fortsatt likt, stemmer dere eller kaster mynt, og blir stemmene like, avgjør en tilfeldig trekning.</p>
-    <p><b>Slik legger du kort:</b> dra kortet til bunken, eller trykk på det og så på bunken eller «Legg ut». Trykk på nytt på et valgt kort for å fjerne valget. Legger du de siste kortene på hånden og har samme tall (eller neste i serien) med forsiden opp på bordet, kan du legge dem på i samme tur.</p>
-    <p>Legg ett kort, eller flere like, som er like høyt eller høyere enn det øverste i bunken. Ess er høyest. Så lenge kortstokken varer, trekker du opp til tre kort på hånden.</p>
-    <p><b>2</b> kan alltid legges, og etter en 2-er kan neste legge hva som helst. <b>10</b> kan alltid legges og brenner bunken. <b>Fire like</b> på rad brenner også bunken, selv om de er en del av en serie. Når bunken brennes, legger samme spiller igjen.</p>
-    <p><b>Fritt opp til 5</b> (hvis regelen er på): etter en 5-er må neste legge 5 eller lavere, eller en 2-er eller 10-er.</p>
-    <p><b>Sjansekort</b> (hvis regelen er på): så lenge det er kort igjen i kortstokken, kan du på din tur trykke på kortstokken for å snu øverste kort i stedet for å legge selv, også når du har kort som passer. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken. Med innstillingen «Sjansekort når kortstokken er tom» kan du fortsette å trekke fra den utstikkede bunken.</p>
-    <p><b>Serie</b> (hvis regelen er på): har du kort i stigende rekkefølge, for eksempel 3, 4 og 5, kan du legge alle på én gang så lenge det første kortet passer. Trykk på kortene du vil legge, i hvilken som helst rekkefølge. Trykker du på 4 og 6 og har en 5-er, blir den med. Knappen «Serie» legger den lengste serien for deg. «Fritt opp til 5» gjelder bare neste spiller: Du kan gå forbi 5 i din egen serie, men slutter den på 5, må neste legge 5 eller lavere.</p>
-    <p><b>Fortsett med trukne kort</b> (hvis regelen er på): trekker du kort med samme tall som du nettopp la, eller neste tall i serien, kan du legge dem på i samme tur, for eksempel 5, 6 og 7 eller knekt, knekt og dame. Trykk «Ferdig» når du vil stoppe. Til slutt, med kortene med baksiden opp, kan du snu ett til etter at du har lagt et. Du får bare legge det hvis det er samme tall eller neste i serien. Ellers blir det liggende åpent på bordet, og turen er over. Neste gang må du spille det kortet, og først da tar du opp bunken hvis det ikke passer. Den som tar opp bunken, legger ikke noe i samme tur.</p>
-    <p><b>Snu og velg</b> (hvis regelen er på): når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du «Legg det» eller «Ta det inn». Passer det ikke, tar du opp bunken med kortet.</p>
-    <p><b>2-er:</b> nullstiller bunken, så alle kort kan legges på den. Med innstillingen «Legg på nytt etter en 2-er» får du legge et nytt kort i samme tur.</p>
-    <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
-    </div>
-    <div class="oonly">
-    <h3 style="border-top:1px solid #e6dfcf;padding-top:16px;margin-top:24px">Slik spiller du Olsen</h3>
-    <p>Olsen kalles også vri åtter. Målet er å bli kvitt alle kortene på hånden først.</p>
-    <p>Alle får like mange kort (vanligvis 7). Ett kort snus og blir starten på bunken. Resten er kortstokken. Den som begynner, går på rundgang.</p>
-    <p><b>Slik legger du kort:</b> legg et kort med samme farge (spar, hjerter, ruter eller kløver) eller samme tall som det øverste i bunken. Trykk på kortet og så på bunken eller «Legg ut», eller dra det dit.</p>
-    <p><b>8-er:</b> kan legges på alt. Den som legger den, velger hvilken farge neste må legge. Fargen vises stort på bunken.</p>
-    <p><b>Flere like</b> (hvis regelen er på): har du flere kort med samme tall, kan du legge dem samtidig så lenge ett av dem passer. Kortet du velger sist, havner øverst og bestemmer fargen.</p>
-    <p><b>Ingen kort passer?</b> Trekk fra kortstokken, opptil tre kort. Får du et som passer, kan du legge det med en gang. Hvis ikke, står du over. Når kortstokken er tom, stokkes bunken på nytt, men det øverste kortet blir liggende.</p>
-    <p><b>Si «Olsen!»</b> (hvis regelen er på): når du har ett kort igjen, må du trykke «Si Olsen!» før neste spiller gjør noe. Glemmer du det, trekker du tre kort.</p>
-    <p><b>2-er</b> (hvis regelen er på): neste må trekke to kort og stå over, eller legge en 2-er selv. Da må spilleren etter trekke fire, og så videre.</p>
-    <p>Runden varer til bare én sitter igjen med kort, eller til første er ferdig hvis dere velger det.</p>
-    </div>
-  </div>
-</div>
-<div class="modal" id="iEnd" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iEndT">
-    <div class="mhead"><h2 id="iEndT"></h2><button type="button" class="mx" id="iEndClose" aria-label="Lukk"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <ol id="iEndList"></ol>
-    <div class="row"><button id="iAgain" type="button">Spill igjen</button><button id="iChange" type="button" class="alt">Endre spillere</button></div>
-  </div>
-</div>
-
-
 <style>
 .modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:6000;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));animation:fade .2s}
 .modal[hidden]{display:none}#reset{z-index:6100}#setm{align-items:start}
@@ -398,7 +250,6 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto,body[data-game=olsen] #ap
 .hmeta{font-size:15px;margin:2px 0 4px}.hrow button{margin-top:8px;width:100%}
 .sb td,.sb th{font-size:15px}.sb small{color:var(--on-paper-2)}.sb tr.me td{background:#fff1b8;font-weight:700}
 #winBoard{text-align:left;margin-top:6px}
-body[data-game=idiot] .konly,body[data-game=olsen] .konly,body:not([data-game=idiot]) .ionly,body:not([data-game=olsen]) .oonly{display:none!important}
 .mhead{position:sticky;top:-22px;z-index:3;display:flex;align-items:center;gap:12px;margin:-22px -22px 12px;padding:14px 14px 12px 22px;background:var(--paper);border-bottom:1px solid #e6dfcf;border-radius:22px 22px 0 0}
 .box .mhead h2{flex:1;margin:0;font-size:28px}
 .box .mhead .mx{flex:none;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:var(--btn-2);color:var(--on-paper);display:grid;place-items:center}.box .mhead .mx[hidden]{display:none}
@@ -415,98 +266,77 @@ details{margin-top:8px}summary::after{content:'';width:9px;height:9px;margin-lef
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 #winbox{text-align:center}
 #winbox .suits{font-size:44px;letter-spacing:.2em}
-#winbox .big3{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
-#winbox .big3 div{background:#f1ecdf;border-radius:14px;padding:10px 14px;min-width:96px}
-#winbox .big3 b{display:block;font-size:28px;line-height:1.1}
-#winbox .big3 small{font-size:14px;color:var(--on-paper-2)}
+.big3{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.big3 div{background:#f1ecdf;border-radius:14px;padding:10px 14px;min-width:96px}
+.big3 b{display:block;font-size:28px;line-height:1.1}
+.big3 small{font-size:14px;color:var(--on-paper-2)}
 #winbox .row{justify-content:center}
 #recs{color:#1d6b39;font-weight:700}
 </style>
-<div class="modal" id="ask" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="askT">
-    <h2 id="askT">Starte et nytt spill?</h2>
-    <p>Spillet du holder på med blir avsluttet.</p>
-    <div class="row"><button id="askYes" type="button">Ja, nytt spill</button><button id="askNo" type="button" class="alt">Nei, fortsett</button></div>
+
+<style>
+/* fargen må synes på kort som ligger under andre: symbolet står under tallet */
+.motor .hd .f.num .cr{flex-direction:column;align-items:flex-start;justify-content:flex-start;font-size:calc(var(--cw)*.44)}.motor .hd .f.num .cr .sv{width:calc(var(--cw)*.27);height:calc(var(--cw)*.27)}
+.motor .seat.hum .act{max-width:17em}
+.tbar .kort{display:none}@media (max-width:700px){.tbar .lang{display:none}.tbar .kort{display:inline}}
+#gtiles .gtile{min-height:0}#gtiles h3{margin-top:18px}#gtiles h3:first-child{margin-top:0}
+.solo{position:fixed;top:0;right:0;bottom:0;left:0;flex-direction:column;overflow:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.soloflate{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;touch-action:pinch-zoom}
+.soloflate.nt .c{transition:none!important}
+.soloflate .c{transition:left .3s cubic-bezier(.2,.8,.25,1),top .3s cubic-bezier(.2,.8,.25,1),opacity .35s ease-in .05s,box-shadow .15s,transform .15s,filter .2s}
+.soloflate .c.drag{transition:box-shadow .15s,transform .15s}
+.soloflate .c.laast{filter:brightness(.8)}
+.c.maal{box-shadow:0 0 0 4px var(--gold),0 6px 14px rgba(0,0,0,.4)}
+.slot .sv{width:52%;height:auto;opacity:.75}.slot.plass{background:rgba(0,0,0,.14)}
+.ventende{background:#fff4cf;border-radius:12px;padding:12px;margin-top:12px}.ventende[hidden]{display:none}
+.seierboks{text-align:center}.seierboks .suits{font-size:44px;letter-spacing:.2em}.seierboks .suits .k{color:#15171c}.seierboks .suits .r{color:#c41e2a}
+.seierboks .row{justify-content:center}.seierboks .rekord{color:#1d6b39;font-weight:700}
+</style>
+<div id="spillflate"></div>
+<div id="msg" role="status" aria-live="polite"></div>
+<canvas id="fx" hidden></canvas>
+<div id="dialoger"></div>
+<div class="modal" id="iSetup" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="isT">
+    <h2 id="isT">Spillere</h2>
+    <div id="iAntall"><h3>Hvor mange spiller?</h3>
+    <div class="seg nw"><label><input type="radio" name="in" value="2"><span>2</span></label><label><input type="radio" name="in" value="3"><span>3</span></label><label><input type="radio" name="in" value="4"><span>4</span></label></div></div>
+    <h3>Hvem spiller?</h3>
+    <div id="iPl"></div>
+    <p class="note" id="iSetNote"></p>
+    <p class="live" id="iLive" hidden>Du er midt i en runde. Navn gjelder med en gang. Antall spillere og menneske eller maskin gjelder fra neste runde.</p>
+    <p class="note"><b>Lett</b> velger ofte på måfå. <b>Vanlig</b> følger faste, fornuftige regler. <b>Vanskelig</b> prøver ut mange mulige fortsettelser før hvert trekk. Ingen av dem ser kortene dine. Nivået kan endres midt i en runde.</p>
+    <h3>Rundt samme skjerm</h3>
+    <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur.</small></span><input type="checkbox" id="iHide"></label>
+    <button type="button" class="alt wide" id="iToRules">Se eller endre regler</button>
+    <div class="row foot"><button id="iSetupClose" type="button" class="alt">Avbryt</button><button id="iStart" type="button">Start spillet</button></div>
   </div>
 </div>
-<div class="modal" id="newm" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="newT">
-    <h2 id="newT">Nytt spill</h2>
-    <p class="note" id="newWarn">Spillet du holder på med blir avsluttet.</p>
-    <div class="stackb"><button id="nRestart" type="button" class="alt">Start dette spillet på nytt</button><button id="nHist" type="button" class="alt">Velg et tidligere spill</button></div>
-    <p class="note" id="newId" style="margin-top:14px"></p>
-    <h3>Vanskelighetsgrad</h3>
-    <div class="lvls"></div>
-    <div class="row foot"><button id="nClose" type="button" class="alt">Avbryt</button><button id="nNew" type="button">Start nytt spill</button></div>
+<div class="modal" id="iAsk" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iaT"><h2 id="iaT">Starte en ny runde?</h2><p>Runden dere holder på med blir avsluttet.</p>
+  <div class="row"><button id="iAskYes" type="button">Ja, ny runde</button><button id="iAskNo" type="button" class="alt">Nei, fortsett</button></div></div>
+</div>
+<div class="modal" id="iRules" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="irT">
+    <div class="mhead"><h2 id="irT">Hjelp</h2><button type="button" class="mx" id="iRulesClose" aria-label="Lukk"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <label class="sw"><span>Vis hint<small>Forteller hva du kan gjøre når det er din tur, og lyser opp kortene du kan legge.</small></span><input type="checkbox" id="iHints"></label>
+    <label class="sw"><span>Vis aktivitet<small>Viser ved hver spiller hva de gjorde sist. Teksten står til spilleren har gjort noe nytt.</small></span><input type="checkbox" id="iAct"></label>
+    <div id="iHjelp"></div>
   </div>
 </div>
-<div class="modal" id="reset" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="resT">
-    <h2 id="resT">Nullstille statistikken?</h2>
-    <p>Alle spill, seire og rekorder slettes. Dette kan ikke angres.</p>
-    <div class="row"><button id="resYes" type="button">Ja, nullstill</button><button id="resNo" type="button" class="alt">Avbryt</button></div>
+<div class="modal" id="iEnd" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iEndT">
+    <div class="mhead"><h2 id="iEndT"></h2><button type="button" class="mx" id="iEndClose" aria-label="Lukk"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <ol id="iEndList"></ol>
+    <div id="iEndMer"></div>
+    <div class="row"><button id="iAgain" type="button">Spill igjen</button><button id="iChange" type="button" class="alt">Endre spillere</button></div>
   </div>
 </div>
 <div class="modal" id="setm" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="setT">
     <div class="mhead"><button type="button" class="mx" id="setBack" aria-label="Tilbake til menyen" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="setT">Meny</h2><button type="button" class="mx" id="setClose" aria-label="Lukk menyen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="pg" id="pg-root" data-t="Meny" hidden>
-      <button type="button" class="mi" data-pg="game"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="10" height="14" rx="2"/><path d="M17 6.5l2.6.9a1.6 1.6 0 0 1 1 2L17.6 18"/></svg><span><b>Bytt spill</b><small id="mi-game"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button type="button" class="mi ionly" data-pg="rules"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9.5 11h6M9.5 15h6"/></svg><span><b>Regler</b><small id="mi-rules"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button type="button" class="mi oonly" data-pg="orules"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9.5 11h6M9.5 15h6"/></svg><span><b>Regler</b><small id="mi-orules"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button type="button" class="mi konly" data-pg="var"><svg viewBox="0 0 24 24"><path d="M5 6h9M18 6h1M5 12h2M11 12h8M5 18h7M16 18h3"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg><span><b>Spillvarianter</b><small id="mi-var"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button type="button" class="mi" data-pg="look"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.6.5-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><circle cx="7.500" cy="11" r=".8"/><circle cx="11" cy="7.300" r=".8"/><circle cx="15.800" cy="8.500" r=".8"/></svg><span><b>Utseende</b><small id="mi-look"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button type="button" class="mi" data-pg="app"><svg viewBox="0 0 24 24"><path d="M10.300 3h3.400l.5 2.500 1.900 1.100 2.400-.8 1.700 2.900-1.900 1.700v2.200l1.900 1.700-1.700 2.900-2.400-.8-1.900 1.100-.5 2.500h-3.400l-.5-2.500-1.900-1.100-2.400.8-1.700-2.900 1.900-1.700v-2.200L3.900 8.700l1.700-2.900 2.400.8 1.900-1.100z"/><circle cx="12" cy="11.500" r="2.800"/></svg><span><b>Appinnstillinger</b><small id="mi-app"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button type="button" class="mi konly" data-pg="hist"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500"/><path d="M4 4v4.500h4.500M12 8v4.500l3 1.800"/></svg><span><b>Tidligere spill</b><small id="mi-hist"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button type="button" class="mi konly" data-pg="stat"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span><b>Statistikk</b><small id="mi-stat"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button type="button" class="mi konly" data-pg="how"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.500 2.200-2.500 3.900"/><path d="M12 17.200v.300"/></svg><span><b>Slik spiller du</b><small id="mi-how"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
-
-    </div>
-    <div class="pg" id="pg-game" data-t="Bytt spill" hidden>
-    <div class="gtiles">
-      <button type="button" class="gtile" data-g="kabal"><img data-c="13-1" alt=""><b>Kabal</b><small>7-kabal for én spiller</small></button>
-      <button type="button" class="gtile" data-g="idiot"><img data-c="11-3" alt=""><b>Idiot</b><small>2–4 spillere, mennesker og maskiner</small></button>
-      <button type="button" class="gtile" data-g="olsen"><img data-c="8-1" alt=""><b>Olsen</b><small>Vri åtter for 2–4 spillere</small></button>
-    </div>
-    </div>
-    <div class="pg" id="pg-orules" data-t="Regler" hidden>
-    <p class="note" id="oRuleNote"></p>
-    <h3>Kort hver ved start</h3>
-    <div class="seg nw"><label><input type="radio" name="o-deal" data-o="deal" value="5"><span>5</span></label><label><input type="radio" name="o-deal" data-o="deal" value="6"><span>6</span></label><label><input type="radio" name="o-deal" data-o="deal" value="7"><span>7</span></label><label><input type="radio" name="o-deal" data-o="deal" value="8"><span>8</span></label></div>
-    <h3>Når ingen kort passer</h3>
-    <div class="seg nw"><label><input type="radio" name="o-draws" data-o="draws" value="1"><span>Trekk 1 kort</span></label><label><input type="radio" name="o-draws" data-o="draws" value="3"><span>Trekk opptil 3</span></label></div>
-    <label class="sw"><span>Trekk selv om du kan legge<small>Av: du må legge hvis du har et kort som passer</small></span><input type="checkbox" data-o="free"></label>
-    <h3>Slik legger du</h3>
-    <label class="sw"><span>Flere like samtidig<small>Har du flere med samme tall, kan du legge dem på én gang hvis ett av dem passer. Det du velger sist, havner øverst.</small></span><input type="checkbox" data-o="multi"></label>
-    <label class="sw"><span>Ingen 8-ere i første runde<small>8-ere kan først legges når alle har hatt én tur</small></span><input type="checkbox" data-o="first8"></label>
-    <label class="sw"><span>2-er: neste trekker to<small>Neste må trekke to kort og stå over, eller legge en 2-er selv. Da må spilleren etter trekke fire.</small></span><input type="checkbox" data-o="two"></label>
-    <h3>Mot slutten</h3>
-    <label class="sw"><span>Si «Olsen!»<small>Med ett kort igjen må du trykke «Si Olsen!» før neste spiller gjør noe. Glemmer du det, trekker du tre kort.</small></span><input type="checkbox" data-o="say"></label>
-    <label class="sw"><span>Stopp når første er ferdig<small>Av: de andre spiller videre til bare én har kort igjen</small></span><input type="checkbox" data-o="stop"></label>
-    </div>
-    <div class="pg" id="pg-rules" data-t="Regler" hidden>
-    <p class="note" id="iRuleNote"></p>
-    <label class="sw"><span>Første runde: Bytt om kort<small>Før spillet starter kan alle samtidig bytte kort mellom hånden og kortene på bordet som har forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
-    <label class="sw"><span>Fritt opp til 5<small>Etter en 5-er må neste spiller legge 5 eller lavere. 2 og 10 kan alltid legges.</small></span><input type="checkbox" data-r="five"></label>
-    <label class="sw"><span>Serie<small>Du kan legge flere kort i stigende rekkefølge på én gang, for eksempel 3, 4 og 5, hvis det første passer. Knappen «Serie» legger den lengste for deg. Med «Fritt opp til 5» kan serien gå forbi 5, men slutter den på 5, må neste legge 5 eller lavere. 2 og 10 kan ikke være med.</small></span><input type="checkbox" data-r="series"></label>
-    <label class="sw"><span>Legg på nytt etter en 2-er<small>Den som legger en 2-er, får legge et nytt kort i samme tur</small></span><input type="checkbox" data-r="twoAgain"></label>
-    <label class="sw"><span>Fortsett med trukne kort<small>Trekker du kort fra kortstokken med samme tall som du nettopp la (eller neste tall i serien, hvis Serie er på), kan du legge dem på med en gang, igjen og igjen. Med kortene med baksiden opp til slutt kan du snu ett til så lenge det er samme tall eller neste i serien. Passer det ikke, blir det liggende åpent til neste tur, og du tar ikke opp bunken nå.</small></span><input type="checkbox" data-r="chain"></label>
-    <label class="sw"><span>Sjansekort<small>På din tur kan du snu øverste kort i kortstokken og legge det rett på bunken i stedet for å legge selv, også når du har kort som passer. Passer det ikke, tar du opp bunken. Gjelder så lenge det er kort igjen i kortstokken.</small></span><input type="checkbox" data-r="chance"></label>
-    <label class="sw"><span>Sjansekort når kortstokken er tom<small>Når kortstokken er brukt opp, trekkes sjansekortet tilfeldig fra den utstikkede bunken</small></span><input type="checkbox" data-r="chanceBurned"></label>
-    <label class="sw"><span>Snu og velg<small>Til slutt, når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du om du vil legge det eller ta det inn på hånden. Passer det ikke, tar du opp bunken med kortet.</small></span><input type="checkbox" data-r="peek"></label>
-    </div>
-    <div class="pg" id="pg-var" data-t="Spillvarianter" hidden>
-    <h3>Hva spiller du om?</h3>
-    <div id="modes"></div>
-    <label class="sw" id="vegasCumRow"><span>Vegas: samlet konto<small>Pengene fra hvert Vegas-spill legges sammen, så du kan se om du går i pluss over tid.</small></span><input type="checkbox" data-k="vegasCum"></label>
-    <h3>Kort fra bunken</h3>
-    <div class="seg"><label><input type="radio" name="draw" value="1"><span>1 kort (lettere)</span></label><label><input type="radio" name="draw" value="3"><span>3 kort (vanskeligere)</span></label></div>
-    <h3>Vanskelighetsgrad</h3>
-    <p class="note" style="margin:0 0 8px">Tallene viser hvor få trekk spillene kan løses på. Jo flere trekk, jo vanskeligere er spillet som regel. I Vegas er det i tillegg en grense for hvor mange ganger du kan gå gjennom bunken.</p>
-    <div class="lvls"></div>
-    <div id="swDeal"></div>
-    <div id="pending"><p class="note" style="margin:0 0 10px">Endringene gjelder fra neste spill.</p><button id="applyNew" type="button">Start nytt spill med disse valgene</button></div>
-    </div>
+    <div class="pg" id="pg-root" data-t="Meny" hidden></div>
+    <div class="pg" id="pg-game" data-t="Bytt spill" hidden><div id="gtiles"></div></div>
     <div class="pg" id="pg-look" data-t="Utseende" hidden>
     <h3>Kortdesign</h3>
     <div class="styles" id="styles"></div>
@@ -527,959 +357,38 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <button type="button" class="alt" id="ownClear" style="margin-top:12px">Fjern alle egne bilder</button>
     </div>
     <input type="file" id="ownFile" accept="image/*" hidden>
+    
     </div>
     <div class="pg" id="pg-app" data-t="Appinnstillinger" hidden>
     <h3>Lyd og bevegelse</h3>
     <div id="swApp"></div>
-    <div class="konly"><h3 style="border-top:1px solid #e6dfcf;padding-top:16px;margin-top:24px">Slik flytter du kort</h3>
-    <div id="swHelp"></div>
-    <h3>Vis øverst på skjermen</h3>
-    <div id="swShow"></div></div>
-    </div>
-    <div class="pg" id="pg-hist" data-t="Tidligere spill" hidden>
-    <p class="note">Hvert spill har sin egen ID. Spiller du det igjen, får du nøyaktig samme kort.<span id="histWarn"> Spillet du holder på med nå, blir avsluttet, men du finner det igjen her.</span></p>
-    <div class="seg nw" id="histF"><label><input type="radio" name="hf" value="all" checked><span>Alle</span></label><label><input type="radio" name="hf" value="won"><span>Vunnet</span></label><label><input type="radio" name="hf" value="open"><span>Uløst</span></label></div>
-    <div id="histList"></div>
-    </div>
-    <div class="pg" id="pg-stat" data-t="Statistikk" hidden>
-    <p class="note" style="margin:0 0 6px" id="statFor"></p><table class="stats"><tbody id="statBody"></tbody></table>
-    <div class="row"><button id="resetStats" type="button" class="alt">Nullstill statistikk</button></div>
-    </div>
-    <div class="pg" id="pg-how" data-t="Slik spiller du kabal" hidden>
-      <p>Målet er å flytte alle kortene opp til de fire bunkene øverst, sortert etter farge fra ess til konge.</p>
-      <p>Nede på bordet legger du kortene i synkende rekkefølge med annenhver rød og svart, for eksempel svart 8 på rød 9. En tom plass kan bare få en konge.</p>
-      <p>Trykk på et kort, så flyttes det dit det passer. Du kan også dra kortene med fingeren. Trykk på bunken for å trekke nye kort, og på pilen for å snu bunken når den er tom.</p>
-      <p><b>Poeng:</b> kort fra bunken til bordet +5, kort til de øverste bunkene +10, snu et kort på bordet +5, kort tilbake fra de øverste bunkene −15, snu bunken −50 (1 kort) eller −20 (3 kort). Du får tidsbonus når du vinner på under 10 minutter.</p>
-      <p><b>Fargepar:</b> +10 for hvert fargepar, og +5 ekstra for hvert par på rad.</p>
     </div>
   </div>
 </div>
-<div class="modal" id="win" hidden>
-  <div class="box" id="winbox" role="dialog" aria-modal="true" aria-labelledby="winT">
-    <div class="mhead"><h2 id="winT">Gratulerer!</h2><button type="button" class="mx" id="winClose" aria-label="Lukk"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="suits"><span style="color:#15171c">&#9824;&#xFE0E;</span><span style="color:#c41e2a">&#9829;&#xFE0E;</span><span style="color:#c41e2a">&#9830;&#xFE0E;</span><span style="color:#15171c">&#9827;&#xFE0E;</span></div>
-    <p id="winTxt"></p>
-    <div class="big3" id="winNums"></div>
-    <p id="recs"></p>
-    <div id="winBoard"></div>
-    <div class="row"><button id="winNew" type="button">Nytt spill</button><button id="winReplay" type="button" class="alt">Spill samme spill igjen</button></div>
-  </div>
-</div>
-
-<script>
-{
-const SU=['\u2660\uFE0E','\u2665\uFE0E','\u2666\uFE0E','\u2663\uFE0E'];
-const LAB={en:['','A','2','3','4','5','6','7','8','9','10','J','Q','K'],no:['','A','2','3','4','5','6','7','8','9','10','Kn','D','K']};
-const ART={1:'a',11:'j',12:'q',13:'k'};
-const PART=[1,0,3,2];
-const T4=['#d3dbe4','#f9e1d0','#f2d9a0','#cbdac3'];
-const TINT=['#c8d1db','#f7dcc8','#ecce89','#bdcfb4'];
-const SUITP=[
- ['M50 4C62 22 95 39 95 60C95 74 84 82 72 82C63 82 57 78 53 72C54 81 58 89 67 96H33C42 89 46 81 47 72C43 78 37 82 28 82C16 82 5 74 5 60C5 39 38 22 50 4Z'],
- ['M50 92C20 69 4 51 4 31C4 15 16 5 29 5C38 5 45 10 50 19C55 10 62 5 71 5C84 5 96 15 96 31C96 51 80 69 50 92Z'],
- ['M50 2C61 22 74 37 90 50C74 63 61 78 50 98C39 78 26 63 10 50C26 37 39 22 50 2Z'],
- ['M31 27a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z','M7 57a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z','M55 57a19 19 0 1 0 38 0a19 19 0 1 0 -38 0Z','M41 38h18v26h-18Z','M46 60C46 79 40 88 30 96H70C60 88 54 79 54 60Z']];
-const svgS=(s,st)=>'<svg class="sv" viewBox="0 0 100 100"'+(st?' style="'+st+'"':'')+'>'+SUITP[s].map(d=>'<path d="'+d+'"/>').join('')+'</svg>';
-const P2D=SUITP.map(a=>a.map(d=>new Path2D(d)));
-const A=.15,B=.85,M=.5,T3=1/3,T6=2/3;
-const PC=[.09,.295,.5,.705,.91],colP=(...c)=>[].concat(...c.map(([x,n])=>n===2?[[x,0],[x,1]]:[[x,.5]]));
-const PIPS={2:colP([.27,1],[.73,1]),3:colP([.14,1],[.5,1],[.86,1]),4:colP([.24,2],[.76,2]),5:colP([.16,2],[.5,1],[.84,2]),6:colP([.14,2],[.5,2],[.86,2]),
-7:colP([PC[0],2],[PC[1],1],[PC[2],1],[PC[3],1],[PC[4],2]),8:colP([.11,2],[.37,2],[.63,2],[.89,2]),9:colP([PC[0],2],[PC[1],2],[PC[2],1],[PC[3],2],[PC[4],2]),10:colP(...PC.map(x=>[x,2]))};
-const pipS=r=>r<4?.29:r<7?.2:.16;
-const pipDown=([x,y])=>y>.5||(y===.5&&x>.5);
-const BACKS=['img/b-0.webp','img/b-1.webp','img/b-2.webp','img/b-3.webp','img/b-4.webp','img/b-5.webp','',null,1,2,3];   // 7 = egen bakside, 8-10 = baksidene til kortdesignene
-const backURL=i=>i>7?DECKS.backURI(i-7):BACKS[i];
-const suit=id=>Math.floor(id/13),rank=id=>id%13+1,red=id=>{const s=suit(id);return s===1||s===2};
-const $=i=>document.getElementById(i),top=a=>a[a.length-1];
-const board=$('board'),stage=$('stage'),KEY='kabal-v2';
-const HOT=window.claude&&window.claude.hot;
-const sideMQ=matchMedia('(orientation:landscape) and (max-height:560px)');
-const MODES={
-  classic:{n:'Klassisk',d:'Vanlig 7-kabal med poeng. 10 poeng for hvert kort du legger opp, 5 for kort fra bunken til bordet og 5 for hvert kort du snur. Jo raskere du vinner, jo større tidsbonus.',m:'score'},
-  timed:{n:'På tid',d:'Som klassisk, men klokka teller: du mister 2 poeng hvert 10. sekund. Vinner du raskt, får du en stor tidsbonus (700 000 delt på antall sekunder).',m:'score'},
-  vegas:{n:'Vegas',d:'Du «betaler» 52 kr for kortstokken og får 5 kr for hvert kort du legger opp. Du kan bare gå gjennom bunken én gang (tre ganger med 3 kort). Klarer du mer enn 11 kort, går du i pluss.',m:'score'},
-  moves:{n:'Færrest trekk',d:'Ingen poeng. Målet er å vinne på så få trekk som mulig. Poengtavlen viser de beste forsøkene med færrest trekk.',m:'moves'},
-  pair:{n:'Fargepar',d:'Som klassisk, men du får bonuspoeng når du legger kløver på ruter (eller ruter på kløver), eller hjerter på spar (eller spar på hjerter). Flere fargepar på rad gir mer bonus.',m:'score'},
-  open:{n:'Åpen kabal',d:'Alle kortene på bordet ligger med forsiden opp fra start, så du kan planlegge hele veien. Vanlige poeng, men ingen poeng for å snu kort.',m:'score'},
-  relax:{n:'Avslappet',d:'Ingen poeng og ingen klokke. Bare legg kabalen i ditt eget tempo.',m:'none'}
-};
-const MKEYS=Object.keys(MODES);
-const DEF={vegasCum:false,bigIdx:true,autoSolve:true,solvable:true,lvl:0,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,style:'d1',v:21,letters:'en',back:0,left:false,anim:true,sound:true};
-const blankStat=()=>({played:0,won:0,best:null,fast:0,streak:0,bestStreak:0,least:0,bank:0});
-const allStats=()=>{const o={};MKEYS.forEach(m=>o[m]=blankStat());return o};
-let S=null,hist=[],set={...DEF},stats=allStats(),L={},drag=null,sel=null,busy=false,casc=null,autoT=0;
-const fiOf=cw=>Math.round(Math.min(cw*.44,cw*(cw<64?.4:cw<100?.33:.3)*(set.bigIdx?1.15:1)));
-const anim=()=>set.anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-/* ---------- slots, cards, images ---------- */
-const slots={};
-const mk=(cls,txt,key)=>{const d=document.createElement('div');d.className='slot '+cls;d.textContent=txt;d.dataset.s=key;board.appendChild(d);slots[key]=d};
-mk('st','','s');for(let k=0;k<4;k++)mk('fd','A','f'+k);for(let k=0;k<7;k++)mk('td','K','t'+k);
-const els=[];
-for(let id=0;id<52;id++){const d=document.createElement('div');d.className='c down';d.dataset.id=id;board.appendChild(d);els.push(d)}
-const OKEY='kabal-own';
-let OWN={on:false,back:'',faces:{}};
-try{const o=JSON.parse(localStorage.getItem(OKEY)||'null');if(o&&o.faces)OWN=o}catch(_){}
-const artURL=(r,s)=>(OWN.on&&OWN.faces[ART[r]+'-'+s])||'';      // bare egne bilder, resten tegnes av decks.js
-const imgs={};
-function loadImgs(){for(const r of [1,11,12,13])for(let s=0;s<4;s++){const u=artURL(r,s);if(!u){delete imgs[r+'-'+s];continue}if(imgs[r+'-'+s]&&imgs[r+'-'+s].src.slice(-40)===u.slice(-40))continue;const im=new Image();im.src=u;imgs[r+'-'+s]=im}}
-loadImgs();
-/* Kortet er likt opp ned: alt i hjørnene tegnes to ganger, der den andre er snudd 180 grader. */
-const twice=x=>'<div class="hf">'+x+'</div><div class="hf b">'+x+'</div>';
-const DK=()=>set.style[0]==='d'?+set.style[1]:0;       // 1 enkel, 2 kreativ, 3 avansert
-const ownFace=(r,s)=>OWN.on&&ART[r]&&OWN.faces[ART[r]+'-'+s];
-const dkOf=r=>set.style==='num'&&ART[r]?4:DK();          // bildekortene i «Store tall» tegnes også av decks.js
-const deckURI=(r,s,d=dkOf(r))=>DECKS.cardURI(d,s,r,{big:set.bigIdx,label:LAB[set.letters][r]});
-/* Malte figurer til «Avansert» hentes først når de trengs */
-let artWait=null;
-function needArt(){
-  if(window.ART3)return Promise.resolve();
-  return artWait||(artWait=new Promise(ok=>{const e=document.createElement('script');e.src='decks-art.js';e.onload=ok;e.onerror=()=>{artWait=null};document.head.appendChild(e)}));
-}
-const dkNow=(r,d=dkOf(r))=>d>2&&r>10&&!window.ART3?1:d;   // Enkel til de malte figurene er hentet
-function faceHTML(id,d=dkOf(rank(id))){
-  d=dkNow(rank(id),d);
-  if(d&&!ownFace(rank(id),suit(id))){
-    const r=rank(id),s=suit(id);
-    return '<div class="f dk d'+d+' '+(red(id)?'r':'k')+'"'+(d===4?' style="background:'+T4[s]+'"':'')+'><div class="dimg" style="background-image:url('+deckURI(r,s,d)+')"></div><div class="strip"'+(d===4?' style="background:'+T4[s]+'"':'')+'><div class="cr"><b>'+LAB[set.letters][r]+'</b>'+svgS(s)+'</div></div></div>';
-  }
-  const r=rank(id),s=suit(id),lab=LAB[set.letters][r],art=set.style!=='simple',pic=art&&ART[r],num=set.style==='num'&&PIPS[r];
-  const own=pic&&OWN.on&&OWN.faces[ART[r]+'-'+s];
-  let mid='';
-  if(pic)mid=twice('<div class="art'+(own?' own':r===1?' ace':r===12&&s===1?' low':'')+'" style="background-image:url('+artURL(r,s)+')"></div>');
-  else if(art&&PIPS[r]&&!num)mid='<div class="pips" style="--ps:'+pipS(r)+'">'+PIPS[r].map(p=>svgS(s,'left:'+p[0]*100+'%;top:'+p[1]*100+'%'+(pipDown(p)?';transform:translate(-50%,-50%) rotate(180deg)':''))).join('')+'</div>';
-  else if(!num)mid=twice('<div class="midt">'+svgS(s)+'</div>');
-  return '<div class="f '+(red(id)?'r':'k')+(num?' num'+(r===10?' ten':''):'')+(pic?' pic" style="--tint:'+TINT[s]:'')+'">'+mid+twice('<div class="cr"><b>'+lab+'</b>'+svgS(s)+'</div>')+'</div>';
-}
-const rePaintAll=()=>{for(const g of[window.Idiot,window.Olsen])if(g)g.repaint()};
-function paintFaces(){if((DK()===3||set.style==='num')&&!window.ART3)needArt().then(()=>{paintFaces();rePaintAll()});els.forEach((e,id)=>e.innerHTML=faceHTML(id))}
-function applyBack(){
-  const b=set.back===7?(OWN.on&&OWN.back)||BACKS[0]:backURL(set.back);
-  document.documentElement.style.setProperty('--back',b?'#7a1a26 url('+b+') center/cover':'#a32232 repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)');
-}
-
-/* ---------- rules ---------- */
-function where(id){
-  let i=S.stock.indexOf(id);if(i>=0)return{p:'s',i:0,x:i};
-  i=S.waste.indexOf(id);if(i>=0)return{p:'w',i:0,x:i};
-  for(let k=0;k<4;k++){i=S.f[k].indexOf(id);if(i>=0)return{p:'f',i:k,x:i}}
-  for(let k=0;k<7;k++){i=S.t[k].indexOf(id);if(i>=0)return{p:'t',i:k,x:i}}
-}
-const pile=(p,i)=>p==='s'?S.stock:p==='w'?S.waste:p==='f'?S.f[i]:S.t[i];
-function canF(id,k){const a=S.f[k];if(!a.length)return rank(id)===1;const t=top(a);return suit(t)===suit(id)&&rank(id)===rank(t)+1}
-function canT(id,k){const a=S.t[k];if(!a.length)return rank(id)===13;const t=top(a);return S.up[t]&&red(t)!==red(id)&&rank(id)===rank(t)-1}
-function movable(w){
-  const a=pile(w.p,w.i);
-  if(w.p==='t')return S.up[a[w.x]]?a.slice(w.x):null;
-  if(w.p==='w'||w.p==='f')return w.x===a.length-1?[a[w.x]]:null;
-  return null;
-}
-const canMove=(ids,to)=>to.p==='f'?ids.length===1&&canF(ids[0],to.i):to.p==='t'&&canT(ids[0],to.i);
-const isPair=(id,k)=>S.t[k].length&&PART[suit(top(S.t[k]))]===suit(id);
-
-function shuffle(){const d=[...Array(52).keys()],r=new Uint32Array(52);crypto.getRandomValues(r);for(let i=51;i>0;i--){const j=r[i]%(i+1);[d[i],d[j]]=[d[j],d[i]]}return d}
-function deal(seed,draw){
-  if(seed==null)seed=window.KabalSolver.cryptoSeed();
-  const d=window.KabalSolver.seedDeck(seed);
-  S={stock:[],waste:[],f:[[],[],[],[]],t:[[],[],[],[],[],[],[]],up:Array(52).fill(false),moves:0,draw:draw||set.draw,mode:set.mode,seed:seed>>>0,score:0,time:0,streak:0,won:false,counted:false,bonus:0,solv:false};
-  let k=0;
-  for(let i=0;i<7;i++)for(let j=0;j<=i;j++){const id=d[k++];S.t[i].push(id);if(j===i||S.mode==='open')S.up[id]=true}
-  if(S.mode==='vegas')S.score=-52;
-  S.stock=d.slice(k);hist=[];
-}
-function snap(){hist.push(JSON.stringify(S));if(hist.length>300)hist.shift()}
-const st=()=>stats[S.mode]||stats.classic;
-const MD=()=>MODES[S.mode]||MODES.classic;
-const passesLeft=()=>S.mode!=='vegas'?Infinity:(S.draw===1?1:3)-1-(S.recyc||0);
-
-/* ---------- moves ---------- */
-let fxQ=[];
-function doMove(w,to,auto){
-  snap();
-  const a=pile(w.p,w.i),dest=pile(to.p,to.i),under=top(dest),ids=a.splice(w.x);
-  dest.push(...ids);
-  let pts=0,msg='',kind='';
-  const flipped=w.p==='t'&&a.length&&!S.up[top(a)];
-  if(flipped)S.up[top(a)]=true;
-  if(S.mode==='vegas'){
-    if(to.p==='f'){if(w.p!=='f')pts=5;kind='found'}else{if(w.p==='f')pts=-5;kind='place'}
-    S.score+=pts;
-    fxQ.push({ids,kind,txt:pts>0?'+'+pts+' kr':pts<0?pts+' kr':'',neg:pts<0});bump();if(!auto)schedAuto();return;
-  }
-  if(to.p==='f'){if(w.p!=='f')pts+=10;kind='found'}
-  else{
-    if(w.p==='w')pts+=5;if(w.p==='f')pts-=15;kind='place';
-    if(S.mode==='pair'&&under!==undefined){
-      if(PART[suit(under)]===suit(ids[0])){S.streak++;const b=10+5*Math.min(S.streak-1,8);pts+=b;msg=(S.streak>1?'Fargepar x'+S.streak:'Fargepar!')+' +'+b;kind='pair'}
-      else S.streak=0;
-    }
-  }
-  if(flipped)pts+=5;
-  if(MD().m!=='score'){pts=0;msg=''}
-  S.score=Math.max(0,S.score+pts);
-  fxQ.push({ids,kind,txt:msg||(pts>0?'+'+pts:pts<0?String(pts):''),neg:pts<0});
-  bump();
-  if(!auto)schedAuto();
-}
-function drawStock(){
-  clearSel();
-  if(!S.stock.length){
-    if(!S.waste.length){toast('Bunken er tom.');return}
-    if(passesLeft()<=0){toast(S.draw===1?'I Vegas kan du bare gå gjennom bunken én gang.':'I Vegas kan du bare gå gjennom bunken tre ganger.');return}
-    snap();S.stock=S.waste.reverse();S.waste=[];S.stock.forEach(id=>S.up[id]=false);
-    if(S.mode==='vegas')S.recyc=(S.recyc||0)+1;
-    else if(MD().m==='score'){const pen=S.draw===1?50:20;S.score=Math.max(0,S.score-pen)}
-    snd('flip');bump();return;
-  }
-  snap();
-  const n=Math.min(S.draw,S.stock.length),air=[];
-  for(let i=0;i<n;i++){const id=S.stock.pop();S.up[id]=true;S.waste.push(id);if(anim()){const e=els[id];e._air=1;e.style.transitionDuration='.55s';e.style.transitionDelay=i*110+'ms';air.push([e,i*110])}}
-  snd('flip');bump();air.forEach(([e,d])=>airFlip(e,d));schedAuto();
-  if(!S.stock.length&&S.waste.length)toast(passesLeft()<=0?'Bunken er tom. I Vegas kan du ikke snu den igjen.':S.mode==='vegas'?'Bunken er tom. Du kan snu den '+(passesLeft()===1?'én gang':passesLeft()+' ganger')+' til.':'Bunken er tom. Trykk på pilen for å snu den.');
-}
-function bump(){
-  S.moves++;
-  if(!S.counted){S.counted=true;st().played++;touchGame()}
-  render();
-  if(!S.won&&S.f.every(a=>a.length===13))win();
-  save();
-}
-function findTarget(w,ids){
-  if(ids.length===1&&w.p!=='f'){
-    for(let k=0;k<4;k++)if(S.f[k].length&&canF(ids[0],k))return{p:'f',i:k};
-    for(let k=0;k<4;k++)if(canF(ids[0],k))return{p:'f',i:k};
-  }
-  let empty=null,any=null;
-  for(let k=0;k<7;k++){
-    if(w.p==='t'&&w.i===k)continue;
-    if(!canT(ids[0],k))continue;
-    if(S.t[k].length){if(S.mode==='pair'&&isPair(ids[0],k))return{p:'t',i:k};any=any||{p:'t',i:k}}
-    else if(!empty)empty={p:'t',i:k};
-  }
-  if(any)return any;
-  if(empty&&!(w.p==='t'&&w.x===0))return empty;
-  return null;
-}
-function findHint(){
-  const srcs=[];
-  if(S.waste.length)srcs.push({p:'w',i:0,x:S.waste.length-1});
-  for(let k=0;k<7;k++)if(S.t[k].length)srcs.push({p:'t',i:k,x:S.t[k].length-1});
-  for(const w of srcs){const id=pile(w.p,w.i)[w.x];for(let k=0;k<4;k++)if(canF(id,k))return[w,{p:'f',i:k}]}
-  const tabMoves=[];
-  for(let k=0;k<7;k++){
-    const a=S.t[k],x=a.findIndex(id=>S.up[id]);
-    if(x<1)continue;
-    for(let j=0;j<7;j++)if(j!==k&&canT(a[x],j))tabMoves.push([{p:'t',i:k,x},{p:'t',i:j}]);
-  }
-  if(S.waste.length){const w={p:'w',i:0,x:S.waste.length-1};for(let j=0;j<7;j++)if(canT(top(S.waste),j))tabMoves.push([w,{p:'t',i:j}])}
-  if(tabMoves.length){
-    if(S.mode==='pair'){const p=tabMoves.find(([w,to])=>isPair(pile(w.p,w.i)[w.x],to.i));if(p)return p}
-    return tabMoves[0];
-  }
-  const rest=[...S.stock,...S.waste];
-  if(!S.stock.length&&passesLeft()<=0)return null;
-  if(rest.some(id=>[0,1,2,3].some(k=>canF(id,k))||[0,1,2,3,4,5,6].some(k=>canT(id,k))))return'stock';
-  return null;
-}
-function safeMove(){
-  const fr=s=>{const a=S.f.find(p=>p.length&&suit(p[0])===s);return a?a.length:0};
-  const srcs=[];
-  if(S.waste.length)srcs.push({p:'w',i:0,x:S.waste.length-1});
-  for(let k=0;k<7;k++)if(S.t[k].length)srcs.push({p:'t',i:k,x:S.t[k].length-1});
-  for(const w of srcs){
-    const id=pile(w.p,w.i)[w.x],r=rank(id),opp=red(id)?[0,3]:[1,2];
-    if(!(r<=2||opp.every(s=>fr(s)>=r-1)))continue;
-    for(let k=0;k<4;k++)if(canF(id,k))return[w,{p:'f',i:k}];
-  }
-  return null;
-}
-function schedAuto(){
-  if(!set.autoPlay||S.won)return;
-  clearTimeout(autoT);
-  autoT=setTimeout(()=>{if(drag||busy||S.won)return;const m=safeMove();if(m){doMove(m[0],m[1],true);schedAuto()}},anim()?320:10);
-}
-/* Alle kort på bordet er snudd, og alle kortene fra kortstokken er spilt (både kortstokken og bunken ved siden av er tomme):
-   gir rekkefølgen kortene går opp i, eller null hvis de ikke går opp av seg selv (kan skje i Åpen kabal). */
-function finishPlan(){
-  if(S.won||!S.moves||S.stock.length||S.waste.length||!S.t.every(a=>a.every(id=>S.up[id])))return null;
-  const t=S.t.map(a=>a.slice()),f=[0,0,0,0],order=[];
-  S.f.forEach(a=>{if(a.length)f[suit(a[0])]=a.length});
-  for(;;){
-    let best=null;
-    for(const a of t)if(a.length&&rank(top(a))===f[suit(top(a))]+1&&(!best||rank(top(a))<rank(top(best))))best=a;
-    if(!best)return t.some(a=>a.length)||!order.length?null:order;
-    const id=best.pop();f[suit(id)]++;order.push(id);
-  }
-}
-let autoRun=false,autoId=0;
-
-/* ---------- layout ---------- */
-function geo(){
-  const W=stage.clientWidth,H=stage.clientHeight,side=sideMQ.matches;
-  const g=W<500?4:Math.round(Math.max(5,Math.min(10,W*.0075)));
-  let cw=side?Math.min((W-11*g)/10,(H-3*g)/2.9,200):Math.min((W-8*g)/7,(H-4*g)/5.2,200);
-  cw=Math.max(30,Math.floor(cw));
-  if(S){
-    const fits=c=>{const h=Math.round(c*1.4),f=fiOf(c),mu=Math.round(f*1.12+c*.07),ty=side?g:g+h+Math.round(g*1.6);
-      let m=h;for(const a of S.t){const nD=a.filter(id=>!S.up[id]).length,nU=a.length-nD;m=Math.max(m,h+nD*h*.05+Math.max(0,nU-1)*mu)}
-      return ty+m+g<=H};
-    const c0=cw;while(cw>Math.max(30,c0*.62)&&!fits(cw))cw-=2;
-  }
-  const ch=Math.round(cw*1.4),cols=side?10:7,ox=Math.max(0,(W-(cols*cw+(cols+1)*g))/2),X=i=>Math.round(ox+g+i*(cw+g));
-  const fi=fiOf(cw);
-  const l=set.left;
-  const o={W,H,g,cw,ch,side,fi,r:Math.round(cw*.09),minUp:Math.round(fi*1.12+cw*.07)};
-  if(side){
-    const sc=l?9:0,fc=l?0:8,t0=l?2:1;
-    o.stock=[X(sc),g];o.waste=[X(sc),g+ch+g];o.fan=[0,Math.max(ch*.22,o.minUp)];
-    o.found=k=>[X(fc+(k%2)),g+(k>1?ch+g:0)];o.fH=()=>ch;
-    o.tx=k=>X(t0+k);o.ty=g;
-  }else{
-    o.stock=[X(l?6:0),g];o.waste=[X(l?5:1),g];o.fan=[l?-cw*.3:cw*.3,0];
-    o.found=k=>[X(l?k:3+k),g];o.fH=()=>ch;
-    o.tx=k=>X(k);o.ty=g+ch+Math.round(g*1.6);
-  }
-  return o;
-}
-let quiet=false;
-function pos(id,x,y,z,up){
-  const e=els[id];
-  x=Math.round(x);y=Math.round(y);
-  if(e._x!==x||e._y!==y){
-    e.style.left=x+'px';e.style.top=y+'px';
-    if(e._x!=null&&!quiet){e.style.zIndex=1000+z;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.zIndex=e._z;e._t=0},320)}else e.style.zIndex=z;
-    e._x=x;e._y=y;
-  }else if(!e._t)e.style.zIndex=z;
-  e._z=z;
-  if(e._up!==up){
-    const was=e._up;e._up=up;
-    if(e._air){}
-    else if(was===false&&up&&!quiet&&anim()){
-      const dl=(parseFloat(e.style.transitionDelay)||0)+120;
-      setTimeout(()=>{if(!e._up)return;e.classList.add('flip');setTimeout(()=>{if(e._up)e.classList.remove('down')},140);setTimeout(()=>e.classList.remove('flip'),300)},dl);
-    }else e.classList.toggle('down',!up);
-  }
-}
-const place=(el,x,y,h)=>{el.style.left=Math.round(x)+'px';el.style.top=Math.round(y)+'px';if(h)el.style.height=Math.round(h)+'px'};
-function render(){
-  L=geo();
-  const{g,cw,ch,ty,W,H}=L;
-  board.style.setProperty('--cw',cw+'px');board.style.setProperty('--ch',ch+'px');board.style.setProperty('--fi',L.fi+'px');board.style.setProperty('--r',L.r+'px');
-  place(slots.s,...L.stock);
-  for(let k=0;k<4;k++){place(slots['f'+k],...L.found(k));slots['f'+k].style.zIndex=k}
-  for(let k=0;k<7;k++)place(slots['t'+k],L.tx(k),ty);
-  slots.s.classList.toggle('re',!S.stock.length&&S.waste.length>0&&passesLeft()>0);
-  S.stock.forEach((id,i)=>pos(id,L.stock[0],L.stock[1],10+i,false));
-  const wl=S.waste.length,s0=Math.max(0,wl-3);
-  S.waste.forEach((id,i)=>{const n=S.draw===3&&i>s0?i-s0:0;pos(id,L.waste[0]+n*L.fan[0],L.waste[1]+n*L.fan[1],100+i,true)});
-  S.f.forEach((a,k)=>a.forEach((id,i)=>pos(id,...L.found(k),200+k*20+i,true)));
-  els.forEach(e=>e.classList.remove('lit','cov'));
-  (DK()?S.t:S.t.concat([S.waste])).forEach(a=>a.slice(0,-1).forEach(id=>els[id].classList.add('cov')));
-  const avail=H-ty-g;let maxY=ty+ch;
-  const dD0=Math.max(ch*.1,cw*.1),dUall=Math.round(Math.min(ch*.5,Math.max(L.minUp*1.2,ch*.3,(avail-ch-6*dD0*1.3)/12)));
-  board.style.setProperty('--band',dUall+'px');L.band=dUall;
-  S.t.forEach((a,k)=>{
-    const nD=a.filter(id=>!S.up[id]).length,nU=a.length-nD;
-    let dD=dD0*1.3,dU=dUall;
-    const need=()=>ch+nD*dD+Math.max(0,nU-1)*dU;
-    if(need()>avail&&nU>1)dU=Math.max(L.minUp,(avail-ch-nD*dD)/(nU-1));
-    if(need()>avail&&nD)dD=Math.max(ch*.05,(avail-ch-Math.max(0,nU-1)*dU)/nD);
-    let y=ty;
-    a.forEach((id,i)=>{pos(id,L.tx(k),y,300+i,S.up[id]);if(i>0&&!S.up[a[i-1]])els[id].classList.add('lit');if(i===a.length-1)maxY=Math.max(maxY,y+ch);y+=S.up[id]?dU:dD});
-  });
-  board.style.height=Math.max(H,maxY+g)+'px';
-  paintChips();
-  $('cSolv').hidden=!S.solv||S.mode==='vegas';
-  $('bUndo').disabled=!hist.length||busy;
-  const plan=busy||drag||autoRun?null:finishPlan();
-  $('auto').hidden=!plan||set.autoSolve||!set.autoFinish;
-  if(plan&&set.autoSolve){autoRun=true;const me=++autoId;setTimeout(()=>{if(me!==autoId)return;autoRun=false;if(!busy&&!drag)autoFinish();else render()},0)}
-  document.body.classList.toggle('noanim',!anim());
-  runFx();
-}
-function runFx(){
-  const q=fxQ;fxQ=[];
-  for(const f of q){
-    const e0=els[f.ids[0]];
-    if(f.kind==='found'){fx(e0,'land',520);snd('found');sparks(e0)}
-    else if(f.kind){f.ids.forEach(id=>fx(els[id],'settle',340));snd(f.kind==='pair'?'pair':'place')}
-    if(f.txt&&set.showScore)floatTxt(f.txt,e0._x+L.cw/2,e0._y,f.kind==='pair'?'pair':f.neg?'neg':'');
-  }
-}
-function fx(el,c,ms){if(!anim())return;setTimeout(()=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms)},200)}
-function floatTxt(t,x,y,c){
-  if(!t)return;const d=document.createElement('div');d.className='fl '+c;d.textContent=t;
-  x=Math.min(Math.max(x,90),L.W-90);d.style.left=x+'px';d.style.top=Math.max(4,y-8)+'px';board.appendChild(d);setTimeout(()=>d.remove(),anim()?1250:900);
-}
-function sparks(el){
-  if(!anim())return;
-  setTimeout(()=>{for(let i=0;i<10;i++){
-    const p=document.createElement('div'),a=Math.random()*Math.PI*2,r=30+Math.random()*40;
-    p.style.cssText='position:absolute;z-index:4400;width:7px;height:7px;border-radius:50%;background:'+(i%2?'#ffcd3c':'#fff6c8')+';left:'+(el._x+L.cw/2)+'px;top:'+(el._y+L.ch/2)+'px;pointer-events:none;transition:transform .6s cubic-bezier(.1,.7,.3,1),opacity .6s';
-    board.appendChild(p);requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.transform='translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px) scale(.4)';p.style.opacity='0'}));
-    setTimeout(()=>p.remove(),700);
-  }},220);
-}
-const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-
-/* ---------- input ---------- */
-function rectsOverlap(a,b){return Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]))}
-function dropTarget(d){
-  const e=els[d.ids[0]],r=[parseFloat(e.style.left),parseFloat(e.style.top),L.cw,L.ch],c=[];
-  for(let k=0;k<4;k++){const[x,y]=L.found(k);c.push({p:'f',i:k,r:[x,y,L.cw,L.fH(k)]})}
-  for(let k=0;k<7;k++){const a=S.t[k],last=a.length?els[a[a.length-1]]._y:L.ty;c.push({p:'t',i:k,r:[L.tx(k),L.ty,L.cw,last-L.ty+L.ch]})}
-  return c.map(o=>({...o,o:rectsOverlap(r,o.r)})).filter(o=>o.o>0).sort((a,b)=>b.o-a.o).find(o=>canMove(d.ids,o))||null;
-}
-function slotPile(k){return k[0]==='f'?{p:'f',i:+k.slice(1)}:k[0]==='t'?{p:'t',i:+k.slice(1)}:null}
-function setSel(d){clearSel();sel={w:d.w,ids:d.ids};d.ids.forEach(id=>els[id].classList.add('sel'))}
-function clearSel(){if(sel)sel.ids.forEach(id=>els[id].classList.remove('sel'));sel=null}
-function nope(ids){snd('nope');if(!anim())return;ids.forEach(id=>{const e=els[id];e.classList.remove('nope');void e.offsetWidth;e.classList.add('nope');setTimeout(()=>e.classList.remove('nope'),400)})}
-const onDown=e=>{
-  if(busy||drag||casc)return;
-  audio();
-  const c=e.target.closest('.c'),sl=e.target.closest('.slot');
-  if(c){
-    const id=+c.dataset.id,w=where(id);
-    if(!w)return;
-    if(w.p==='s'){drag={stock:true};try{board.setPointerCapture(e.pointerId)}catch(_){}return}
-    const ids=movable(w);
-    drag={w,ids,sx:e.clientX,sy:e.clientY,on:false,o:ids&&ids.map(i=>[els[i]._x,els[i]._y])};
-    if(ids){e.preventDefault();try{board.setPointerCapture(e.pointerId)}catch(_){}}
-  }else if(sl){
-    if(sl.dataset.s==='s'){drag={stock:true};try{board.setPointerCapture(e.pointerId)}catch(_){}return}
-    drag={slot:sl.dataset.s,on:false};
-  }
-};
-const onMove=e=>{
-  if(!drag||!drag.ids)return;
-  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
-  if(!drag.on){if(Math.hypot(dx,dy)<9)return;drag.on=true;clearSel();drag.ids.forEach((id,i)=>{els[id].classList.add('drag');els[id].style.zIndex=3000+i})}
-  drag.ids.forEach((id,i)=>{els[id].style.left=drag.o[i][0]+dx+'px';els[id].style.top=drag.o[i][1]+dy+'px'});
-  if(set.tap===false||true){const t=dropTarget(drag);for(const k in slots)slots[k].classList.remove('glow');if(t){const p=pile(t.p,t.i);if(!p.length)slots[t.p+t.i].classList.add('glow')}}
-};
-function endDrag(d,cancel){
-  for(const k in slots)slots[k].classList.remove('glow');
-  d.ids.forEach(id=>{els[id].classList.remove('drag');els[id]._x=null});
-  const to=!cancel&&dropTarget(d);
-  if(to)doMove(d.w,to);else{render();if(!cancel)snd('nope')}
-}
-const onUp=()=>{
-  if(!drag)return;
-  const d=drag;drag=null;
-  if(d.stock){drawStock();return}
-  if(d.on){endDrag(d);return}
-  tap(d);
-};
-const onCancel=()=>{if(!drag)return;const d=drag;drag=null;if(d.on)endDrag(d,true)};
-if(window.PointerEvent){board.addEventListener('pointerdown',onDown);board.addEventListener('pointermove',onMove);board.addEventListener('pointerup',onUp);board.addEventListener('pointercancel',onCancel)}
-else{
-  const tp=(e,t)=>({target:e.target,clientX:t.clientX,clientY:t.clientY,pointerId:0,preventDefault:()=>e.preventDefault()});
-  board.addEventListener('touchstart',e=>onDown(tp(e,e.changedTouches[0])),{passive:false});
-  board.addEventListener('touchmove',e=>{if(drag&&drag.ids)e.preventDefault();onMove(tp(e,e.changedTouches[0]))},{passive:false});
-  board.addEventListener('touchend',e=>{if(drag){e.preventDefault();onUp()}},{passive:false});
-  board.addEventListener('touchcancel',onCancel);
-  board.addEventListener('mousedown',onDown);addEventListener('mousemove',onMove);addEventListener('mouseup',onUp);
-}
-function tap(d){
-  if(set.tap){
-    if(!d.ids)return;
-    const to=findTarget(d.w,d.ids);if(to)doMove(d.w,to);else nope(d.ids);return;
-  }
-  const dest=d.slot?slotPile(d.slot):d.w&&(d.w.p==='t'||d.w.p==='f')?{p:d.w.p,i:d.w.i}:null;
-  if(sel){
-    if(d.ids&&d.ids[0]===sel.ids[0]){const s=sel;clearSel();const to=findTarget(s.w,s.ids);if(to)doMove(s.w,to);else nope(s.ids);return}
-    if(dest&&!(dest.p===sel.w.p&&dest.i===sel.w.i)&&canMove(sel.ids,dest)){const s=sel;clearSel();doMove(s.w,dest);return}
-    if(d.ids){setSel(d);return}
-    nope(sel.ids);clearSel();return;
-  }
-  if(d.ids)setSel(d);
-}
-
-/* ---------- sound ---------- */
-let ac=null;
-function audio(){if(!set.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}}
-function snd(t){
-  if(!set.sound||!ac)return;
-  try{
-    const n=ac.currentTime;
-    const tone=(f,d,v,ty,s)=>{s=s||0;const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,n+s);g.gain.setValueAtTime(0,n+s);g.gain.linearRampToValueAtTime(v,n+s+.006);g.gain.exponentialRampToValueAtTime(.0001,n+s+d);o.connect(g).connect(ac.destination);o.start(n+s);o.stop(n+s+d+.03)};
-    const noise=(d,v,f)=>{const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,3);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.9;g.gain.value=v;s.buffer=b;s.connect(fl).connect(g).connect(ac.destination);s.start(n)};
-    if(t==='flip')noise(.07,.45,3200);
-    else if(t==='place')noise(.09,.55,1300);
-    else if(t==='found'){noise(.07,.35,1600);tone(880,.2,.09);tone(1318,.28,.08,'sine',.07)}
-    else if(t==='pair'){noise(.07,.35,1500);tone(660,.18,.08,'triangle');tone(990,.24,.08,'triangle',.06);tone(1320,.3,.06,'triangle',.12)}
-    else if(t==='nope')tone(170,.16,.07,'triangle');
-    else if(t==='win')[523,659,784,1046,1318].forEach((f,i)=>tone(f,.4,.1,'triangle',i*.11));
-  }catch(_){}
-}
-
-/* ---------- buttons, hint, finish ---------- */
-function toast(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),3000)}
-function flash(list){list.forEach(el=>el&&el.classList.add('hint'));setTimeout(()=>list.forEach(el=>el&&el.classList.remove('hint')),1900)}
-function undo(){if(!hist.length||busy||casc)return;clearSel();const t=S.time;S=JSON.parse(hist.pop());S.time=t;render();save()}
-function hint(){
-  if(busy||S.won)return;clearSel();
-  const h=findHint();
-  if(h==='stock'){flash([S.stock.length?els[top(S.stock)]:slots.s]);toast(S.stock.length?'Trekk et kort fra bunken.':'Snu bunken og trekk på nytt.');return}
-  if(!h){toast('Ingen flere trekk. Trykk «Nytt spill» for å prøve igjen.');return}
-  const[w,to]=h,src=pile(w.p,w.i).slice(w.x).map(id=>els[id]),dst=pile(to.p,to.i);
-  flash([...src,dst.length?els[top(dst)]:slots[to.p+to.i]]);
-  if(S.mode==='pair'&&to.p==='t'&&isPair(src.length&&+src[0].dataset.id,to.i))toast('Det er et fargepar!');
-}
-function autoFinish(){
-  const plan=finishPlan();if(!plan)return;
-  const me=++autoId;autoRun=true;busy=true;clearTimeout(autoT);clearSel();$('auto').hidden=true;
-  const stop=()=>{busy=false;autoRun=false;render()};
-  const step=()=>{
-    if(me!==autoId)return;                               // nytt spill er startet i mellomtiden
-    const id=plan.shift(),k=id===undefined?-1:[0,1,2,3].findIndex(j=>canF(id,j));
-    if(k<0){stop();return}
-    if(!plan.length)busy=false;
-    doMove(where(id),{p:'f',i:k},true);
-    if(S.won){autoRun=false;busy=false}else setTimeout(step,anim()?95:0);
-  };
-  step();
-}
-/* ---------- vanskelighetsgrad: ferdig løste spill gruppert etter antall trekk (levels.js) ---------- */
-const lvWin=()=>{const i=lvInfo(S.seed,S.draw);return !i?'':S.moves<i[1]?' Det er færre enn den korteste løsningen appen kjente ('+i[1]+')!':S.moves===i[1]?' Det er like få som den korteste løsningen appen kjenner!':' Det går an på '+i[1]+'. Nivå: '+LV[i[0]][0]+'.'};
-const LV=[['Blandet','Tilfeldig spill'],['Lett','Få trekk'],['Ganske lett','Få til middels trekk'],['Middels','Middels antall trekk'],['Vanskelig','Mange trekk'],['Svært vanskelig','Svært mange trekk']];
-const lvIdx={};
-function lvData(draw){
-  if(!window.KABAL_LEVELS)return null;
-  if(!lvIdx[draw]){const map={},g=window.KABAL_LEVELS[draw].map((k,i)=>k.d.split(' ').map(x=>{const p=x.split('.'),sd=parseInt(p[0],36);map[sd]=[i+1,+p[1]];return sd}));lvIdx[draw]={map,g}}
-  return lvIdx[draw];
-}
-const lvInfo=(seed,draw)=>{const d=lvData(draw);return d&&d.map[seed]||null};   // [nivå, trekk i korteste kjente løsning]
-function lvPick(draw,l){
-  const d=lvData(draw);if(!d)return null;
-  const a=d.g[l-1].filter(x=>!S||x!==S.seed),nw=a.filter(x=>!H.g[gkey(x,draw)]),b=nw.length?nw:a,q=new Uint32Array(1);crypto.getRandomValues(q);
-  return b[q[0]%b.length];
-}
-const lvLine=(seed,draw)=>{const i=lvInfo(seed,draw);return i?LV[i[0]][0]+', kan løses på '+i[1]+' trekk':''};
-function paintLv(){
-  const draw=set.draw;
-  document.querySelectorAll('.lvls').forEach((e,n)=>{e.innerHTML=LV.map((l,i)=>'<label><input type="radio" name="lvl'+n+'" data-lv="'+i+'"'+(set.lvl===i?' checked':'')+'><span><b>'+l[0]+'</b><small>'+l[1]+(i&&window.KABAL_LEVELS?'<br>'+window.KABAL_LEVELS[draw][i-1].m.join('–')+' trekk':'')+'</small></span></label>').join('')});
-  const sw=document.querySelector('#setm input[data-k=solvable]');if(sw){sw.disabled=set.lvl>0;sw.closest('.sw').style.opacity=set.lvl?.45:''}
-}
-document.addEventListener('change',e=>{const v=e.target.dataset&&e.target.dataset.lv;if(v==null)return;set.lvl=+v;save();syncSet();const f=document.querySelector('.modal:not([hidden]) .lvls input:checked');f&&f.focus({preventScroll:true})});
-function newGame(){
-  hide('win');hide('ask');stopCasc();clearSel();clearTimeout(autoT);
-  if(S&&S.counted&&!S.won)st().streak=0;
-  if(set.lvl){const sd=lvPick(set.draw,set.lvl);if(sd!=null){startDeal(sd,true);return}}
-  if(!set.solvable){startDeal(null);return}
-  if(nextDeal&&nextDeal.draw===set.draw){const d=nextDeal.seed;nextDeal=null;startDeal(d,true);prefetch();return}
-  $('finding').hidden=false;busy=true;
-  const done=()=>{if(!busy)return;busy=false;$('finding').hidden=true;clearTimeout(waitT);
-    if(nextDeal&&nextDeal.draw===set.draw){const d=nextDeal.seed;nextDeal=null;startDeal(d,true)}
-    else{startDeal(null);toast('Fant ikke et sjekket spill i tide, så dette spillet er tilfeldig.')}
-    prefetch()};
-  waiting=done;const waitT=setTimeout(()=>{waiting=null;done()},15000);
-  prefetch();
-}
-function startDeal(seed,solv,draw){
-  if(S&&S.counted&&!S.won)recordAttempt(false);
-  hide('newm');hide('setm');hide('win');stopCasc();clearSel();clearTimeout(autoT);autoId++;if(autoRun){autoRun=false;busy=false}
-  deal(seed,draw);S.solv=!!solv;
-  L=geo();
-  board.classList.add('nt');
-  els.forEach(e=>{e.style.left=L.stock[0]+'px';e.style.top=L.stock[1]+'px';e._x=L.stock[0];e._y=L.stock[1];e._up=false;e.classList.add('down')});
-  void board.offsetWidth;board.classList.remove('nt');
-  const tops=[];
-  if(anim()){let k=0;for(let r=0;r<7;r++)for(let c=r;c<7;c++){const e=els[S.t[c][r]];e.style.transitionDelay=(k++)*32+'ms';if(r===c){e._air=1;e.style.transitionDuration='.55s';tops.push([e,(k-1)*32])}}}
-  render();save();
-  tops.forEach(([e,d])=>airFlip(e,d));
-  setTimeout(()=>els.forEach(e=>{if(!e._air)e.style.transitionDelay=''}),1500);
-  if(anim()&&set.sound)setTimeout(()=>snd('flip'),300);
-}
-/* ---------- card lifted, flipped in the air, landed ---------- */
-function airFlip(e,delay){
-  if(!anim()){e._air=0;e.classList.toggle('down',!e._up);e.style.transitionDuration='';e.style.transitionDelay='';return}
-  if(!e.animate){setTimeout(()=>{e._air=0;e.style.transitionDuration='';e.style.transitionDelay='';e.classList.toggle('down',!e._up)},delay+250);return}
-  setTimeout(()=>{
-    e.style.zIndex=4000;
-    const a=e.animate([
-      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)',filter:'drop-shadow(0 0 0 rgba(0,0,0,0))'},
-      {transform:'perspective(700px) translateY(-38%) scale(1.24) rotateY(90deg)',filter:'drop-shadow(0 16px 12px rgba(0,0,0,.35))',offset:.45},
-      {transform:'perspective(700px) translateY(-14%) scale(1.1) rotateY(0deg)',filter:'drop-shadow(0 10px 8px rgba(0,0,0,.3))',offset:.75},
-      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)',filter:'drop-shadow(0 0 0 rgba(0,0,0,0))'}],{duration:620,easing:'ease-in-out'});
-    setTimeout(()=>e.classList.toggle('down',!e._up),280);
-    const end=()=>{e._air=0;e.style.transitionDuration='';e.style.transitionDelay='';e.style.zIndex=e._z;e.classList.toggle('down',!e._up)};
-    a.onfinish=end;a.oncancel=end;
-  },delay);
-}
-/* ---------- history: every deal has an ID ---------- */
-const HKEY='kabal-hist';let H={g:{},o:[]};
-try{const h=JSON.parse(localStorage.getItem(HKEY));if(h&&h.g)H=h}catch(_){}
-const saveH=()=>{try{localStorage.setItem(HKEY,JSON.stringify(H))}catch(_){}};
-const gkey=(seed,draw)=>seed+'-'+draw;
-const gid=seed=>{const h=(seed>>>0).toString(16).toUpperCase().padStart(8,'0');return h.slice(0,4)+'-'+h.slice(4)};
-function touchGame(){
-  if(S.legacy)return;
-  const k=gkey(S.seed,S.draw);
-  if(!H.g[k])H.g[k]={seed:S.seed,draw:S.draw,solv:!!S.solv,a:[]};
-  H.g[k].last=Date.now();H.o=[k,...H.o.filter(x=>x!==k)].slice(0,200);
-  for(const x in H.g)if(!H.o.includes(x))delete H.g[x];
-  saveH();
-}
-function recordAttempt(won){
-  if(!S||!S.counted||S.rec)return;S.rec=true;
-  if(S.mode==='vegas'){stats.vegas.bank=(stats.vegas.bank||0)+S.score;save()}
-  const g=H.g[gkey(S.seed,S.draw)];if(!g)return;
-  g.a.push({d:Date.now(),score:won?S.score+S.bonus:S.score,time:Math.floor(S.time),moves:S.moves,won,mode:S.mode});
-  g.a=g.a.slice(-25);g.last=Date.now();saveH();
-}
-const when=t=>new Date(t).toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function board3(g,hl,mode){
-  mode=mode||(S&&S.mode)||'classic';const M=MODES[mode]||MODES.classic;
-  const a=g.a.filter(x=>(x.mode||'classic')===mode).map((x,i)=>({...x,i:g.a.indexOf(x)})).sort((x,y)=>(y.won-x.won)||(M.m==='moves'?x.moves-y.moves:M.m==='score'?y.score-x.score:0)||(x.time-y.time));
-  if(!a.length&&g.a.length)return '<p class="note">Ingen forsøk i «'+M.n+'» ennå.</p>';
-  if(!a.length)return '<p class="note">Ingen forsøk registrert ennå.</p>';
-  return '<table class="stats sb"><thead><tr><th>#</th><th>'+(M.m==='score'?(mode==='vegas'?'Resultat':'Poeng'):'')+'</th><th>Tid</th><th>Trekk</th><th>Når</th></tr></thead><tbody>'+a.slice(0,8).map((x,r)=>'<tr'+(x.i===hl?' class="me"':'')+'><td>'+(r+1)+'</td><td>'+(M.m==='score'?x.score+(mode==='vegas'?' kr':''):x.won?'Vunnet':'')+(x.won?'':' <small>(ikke ferdig)</small>')+'</td><td>'+fmt(x.time)+'</td><td>'+x.moves+'</td><td>'+when(x.d)+'</td></tr>').join('')+'</tbody></table>';
-}
-function showHist(){
-  const f=document.querySelector('#histF input:checked').value;
-  $('histWarn').hidden=!(S&&S.moves>0&&!S.won);
-  const rows=H.o.map(k=>{const g=H.g[k];if(!g)return'';
-    const won=g.a.filter(x=>x.won);if(f!=='all'&&(f==='won')!==won.length>0)return'';
-    const best=won.length?Math.max(...won.map(x=>x.score)):null,bestM=won.length?Math.min(...won.map(x=>x.moves)):null,cur=S&&gkey(S.seed,S.draw)===k;
-    return '<div class="hrow'+(cur?' cur':'')+'"><div class="hhead"><b>'+gid(g.seed)+'</b><span>'+(g.draw===3?'3 kort':'1 kort')+' · '+when(g.last)+'</span></div>'+
-      (lvLine(g.seed,g.draw)?'<div class="hmeta">'+lvLine(g.seed,g.draw)+'</div>':'')+'<div class="hmeta">'+(won.length?'Vunnet '+won.length+' av '+g.a.length+' · færrest trekk '+bestM:g.a.length?'Ikke vunnet ennå · '+g.a.length+' forsøk':(cur?'Pågår nå':'Ikke fullført'))+(cur?' · <b>dette spillet</b>':'')+'</div>'+
-      '<details><summary>Poengtavle</summary>'+board3(g,-1,set.mode)+'</details><button type="button" data-k="'+k+'">'+(cur?'Start på nytt':'Spill igjen')+'</button></div>'}).join('');
-  $('histList').innerHTML=rows||'<p>'+(H.o.length?'Ingen spill her ennå.':'Ingen spill ennå. Spill et spill, så dukker det opp her.')+'</p>';
-}
-$('histF').addEventListener('change',e=>{e.stopPropagation();showHist()});
-$('histList').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const g=H.g[b.dataset.k];if(!g)return;if(S&&S.counted&&!S.won)st().streak=0;startDeal(g.seed,g.solv,g.draw);prefetch()});
-/* ---------- solvable deals ---------- */
-let nextDeal=null,wk=null,waiting=null,syncRun=0;
-function gotDeal(d,draw){if(d!=null)nextDeal={draw,seed:d};if(waiting){const w=waiting;waiting=null;w()}else if(nextDeal&&nextDeal.draw!==set.draw){nextDeal=null;prefetch()}}
-function prefetch(){
-  if(!set.solvable||wk||syncRun)return;
-  if(nextDeal&&nextDeal.draw===set.draw){if(waiting)gotDeal(null);return}
-  const draw=set.draw;
-  try{
-    wk=new Worker('solver.js');
-    wk.onmessage=e=>{wk.terminate();wk=null;gotDeal(e.data.seed,e.data.draw)};
-    wk.onerror=e=>{try{wk.terminate()}catch(_){}wk=null;if(e&&e.preventDefault)e.preventDefault();syncSearch(draw)};
-    wk.postMessage({draw,limit:60000,max:80});
-  }catch(_){wk=null;syncSearch(draw)}
-}
-function syncSearch(draw){
-  const K=window.KabalSolver;if(!K){gotDeal(null);return}
-  syncRun=1;let n=0;
-  const tick=()=>{
-    const sd=K.cryptoSeed(),r=K.solve(K.seedDeck(sd),draw,25000);n++;
-    if(r.ok){syncRun=0;gotDeal(sd,draw);return}
-    if(n>=80){syncRun=0;gotDeal(null);return}
-    setTimeout(tick,0);
-  };
-  setTimeout(tick,0);
-}
-const show=i=>{$(i).hidden=false;const b=$(i).querySelector('button');b&&b.focus({preventScroll:true})};
-const hide=i=>{$(i).hidden=true};
-
-/* ---------- winning ---------- */
-function win(){
-  S.won=true;clearTimeout(autoT);
-  const t=Math.floor(S.time),M=MD();
-  S.bonus=S.mode==='timed'?(t>=30?Math.round(700000/t):0):M.m==='score'&&S.mode!=='vegas'?Math.max(0,600-t):0;
-  const total=S.score+S.bonus,s=st(),recs=[];
-  s.won++;s.played=Math.max(s.played,s.won);s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);
-  if(M.m==='score'&&(s.best==null||total>s.best)){if(s.best!=null)recs.push(S.mode==='vegas'?'Nytt beste Vegas-resultat!':'Ny poengrekord!');s.best=total}
-  if(!s.least||S.moves<s.least){if(s.least&&M.m==='moves')recs.push('Færrest trekk hittil!');s.least=S.moves}
-  if(!s.fast||t<s.fast){if(s.fast)recs.push('Raskeste seier!');s.fast=t}
-  S.recs=recs;recordAttempt(true);save();
-  snd('win');
-  warmDeck();
-  setTimeout(()=>cascade(),anim()?450:0);
-  setTimeout(showWin,anim()?4200:300);
-}
-function showWin(){
-  if(!S.won)return;
-  const M=MD(),kr=v=>(v>0?'+':'')+v+' kr';
-  $('winTxt').textContent='Du la kabalen på '+S.moves+' trekk'+(S.mode==='classic'?'.':' i «'+M.n+'».')+lvWin();
-  let n;
-  if(S.mode==='vegas')n=[['Resultat',kr(S.score)],['Tid',fmt(S.time)],...(set.vegasCum?[['Konto',kr(stats.vegas.bank||0)]]:[['Trekk',S.moves]])];
-  else if(M.m==='moves')n=[['Trekk',S.moves],['Tid',fmt(S.time)],['Færrest hittil',st().least]];
-  else if(M.m==='none')n=[['Trekk',S.moves],['Tid',fmt(S.time)]];
-  else n=[['Poeng',S.score+S.bonus],['Tid',fmt(S.time)],['Tidsbonus','+'+S.bonus]];
-  $('winNums').innerHTML=n.map(x=>'<div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('');
-  $('recs').textContent=[...(S.recs||[]),'Du har vunnet '+st().won+' av '+st().played+' spill i «'+M.n+'».'].join(' ');
-  const g=H.g[gkey(S.seed,S.draw)];
-  $('winBoard').innerHTML=g?'<p class="note" style="margin:6px 0">Poengtavle for spill '+gid(S.seed)+' («'+M.n+'»)</p>'+board3(g,g.a.length-1,S.mode):'';
-  show('win');
-}
-const DIM={};
-function warmDeck(){                          // tegnes på forhånd til seiersanimasjonen
-  for(let id=0;id<52;id++){delete DIM[id];if(!dkOf(rank(id)))continue;const im=new Image();im.src=deckURI(rank(id),suit(id));DIM[id]=im}
-}
-function cardCanvas(id){
-  const dm=DIM[id];
-  if(dkOf(rank(id))&&!ownFace(rank(id),suit(id))&&dm&&dm.complete&&dm.naturalWidth){
-    const dpr=Math.min(2,devicePixelRatio||1),w=L.cw,h=L.ch,r=L.r,c=document.createElement('canvas');c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
-    const edge=()=>{x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath()};
-    x.save();edge();x.clip();x.drawImage(dm,0,0,w,h);x.restore();edge();x.strokeStyle='rgba(0,0,0,.3)';x.stroke();return c;
-  }
-  const dpr=Math.min(2,devicePixelRatio||1),w=L.cw,h=L.ch,c=document.createElement('canvas');
-  c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
-  const r=L.r,edge=()=>{x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath()};edge();
-  const col=red(id)?'#c41e2a':'#15171c',rr=rank(id),s=suit(id),im=imgs[rr+'-'+s],pic=set.style!=='simple'&&ART[rr]&&im&&im.complete&&im.naturalWidth;
-  x.save();x.clip();x.fillStyle=pic?TINT[s]:'#fffdf6';x.fillRect(0,0,w,h);
-  const nm=set.style==='num'&&PIPS[rr],ten=rr===10,fz=nm?w*(ten?.55:.62):L.fi,sz=nm?w*(ten?.28:.36):L.fi*.82,own=pic&&OWN.on&&OWN.faces[ART[rr]+'-'+s];
-  const both=f=>{f();x.save();x.translate(w,h);x.rotate(Math.PI);f();x.restore()};
-  if(pic)both(()=>{
-    x.save();if(rr!==1||own){x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.lineTo(w,h*.44+.5);x.lineTo(0,h*.56+.5);x.closePath();x.clip()}
-    const iw=im.naturalWidth,ih=im.naturalHeight;
-    if(own){const bh=h*.56,sc=Math.max(w/iw,bh/ih);x.drawImage(im,(w-iw*sc)/2,(bh-ih*sc)*.3,iw*sc,ih*sc)}
-    else if(rr===1){x.beginPath();x.rect(0,h*.27,w*.5,h*.46);x.clip();const dw=w*.6,dh=dw*ih/iw;x.drawImage(im,-.1*(w-dw),(h-dh)/2,dw,dh)}
-    else{const dw=w*(rr===12&&s===1?.72:.86),dh=dw*ih/iw;x.drawImage(im,(w-dw)/2,0,dw,dh)}
-    x.restore();
-  });
-  x.restore();edge();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.stroke();
-  const suitAt=(cx,cy,sz,dn)=>{x.save();x.translate(cx,cy);if(dn)x.rotate(Math.PI);x.scale(sz/100,sz/100);x.translate(-50,-50);x.fillStyle=col;P2D[s].forEach(p=>x.fill(p));x.restore()};
-  both(()=>{x.fillStyle=col;x.font='700 '+fz+'px "Atkinson Hyperlegible",Arial,sans-serif';x.textBaseline='top';x.textAlign='left';
-    x.fillText(LAB[set.letters][rr],w*.06,h*.03);suitAt(w*.94-sz/2,h*.03+fz*.5,sz)});
-  if(!pic&&!nm){
-    both(()=>suitAt(w*.31,h/2,w*.3));
-  }
-  return c;
-}
-function cascade(){
-  if(!anim()||!S.won)return;
-  const cv=$('fx'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
-  cv.width=W*dpr;cv.height=H*dpr;cv.hidden=false;const cx=cv.getContext('2d');cx.scale(dpr,dpr);
-  const br=board.getBoundingClientRect(),q=[];
-  for(let r=12;r>=0;r--)for(let k=0;k<4;k++){const id=S.f[k][r];if(id!==undefined)q.push({id,k})}
-  let cur=null,qi=0;
-  casc={stop:false};const me=casc;
-  const spawn=()=>{
-    if(qi>=q.length)return false;
-    const{id,k}=q[qi++],[fx0,fy0]=L.found(k);els[id].style.visibility='hidden';
-    cur={c:cardCanvas(id),x:br.left+fx0,y:br.top+fy0,vx:(Math.random()<.5?-1:1)*(3+Math.random()*5),vy:-2-Math.random()*7};return true;
-  };
-  const frame=()=>{
-    if(me.stop)return;
-    if(!cur&&!spawn()){casc=null;cv.onclick=null;return}
-    for(let s=0;s<2;s++){
-      cur.vy+=.55;cur.x+=cur.vx;cur.y+=cur.vy;
-      if(cur.y>H-L.ch){cur.y=H-L.ch;cur.vy*=-.74;if(Math.abs(cur.vy)<1.5)cur.vy=-7}
-      cx.drawImage(cur.c,cur.x,cur.y,L.cw,L.ch);
-      if(cur.x<-L.cw||cur.x>W){cur=null;break}
-    }
-    requestAnimationFrame(frame);
-  };
-  cv.onclick=()=>{if(!$('win').hidden)return;showWin()};
-  requestAnimationFrame(frame);
-}
-function stopCasc(){if(casc)casc.stop=true;casc=null;const cv=$('fx');cv.hidden=true;cv.getContext('2d').clearRect(0,0,cv.width,cv.height);els.forEach(e=>e.style.visibility='')}
-
-/* ---------- settings ---------- */
-const SW={
-  swDeal:[['solvable','Bare spill som kan vinnes','Hvert spill er sjekket på forhånd. Det finnes alltid en vei til seier, men den kan kreve at du angrer og prøver noe annet.']],
-  swShow:[['showScore','Vis poeng'],['showTime','Vis tid'],['showMoves','Vis antall trekk']],
-  swHelp:[['tap','Trykk for å flytte kort','Av: trykk først på kortet, og så der det skal'],['left','Venstrehendt oppsett','Bunken på høyre side'],['autoPlay','Legg opp sikre kort automatisk','Ess, toere og kort som ikke trengs mer på bordet'],['autoSolve','Løs automatisk når alle kort er snudd','Når alle kortene fra kortstokken er spilt og alle på bordet ligger med forsiden opp, blir resten lagt opp for deg'],['autoFinish','Ellers: vis knappen «Legg opp alle»']],
-  swLook:[['bigIdx','Ekstra store tall i hjørnet','Gjør tallet og symbolet i hjørnet av kortene større']],
-  swApp:[['anim','Animasjoner'],['sound','Lyd']]
-};
-for(const box in SW)$(box).innerHTML=SW[box].map(([k,t,s])=>'<label class="sw"><span>'+t+(s?'<small>'+s+'</small>':'')+'</span><input type="checkbox" data-k="'+k+'"></label>').join('');
-function paintBacks(){
-  const list=BACKS.map((b,i)=>[i,i===7?null:backURL(i)]).filter(x=>x[1]!==null);if(OWN.on&&OWN.back)list.push([7,OWN.back]);
-$('backs').innerHTML=list.map(([i,b])=>'<label title="'+(i===7?'Egen bakside':'Bakside '+(i+1))+'"><input type="radio" name="back" value="'+i+'"><i style="background:'+(b?'url('+b+') center/cover':'#a32232 repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 5px,transparent 5px 11px)')+'"></i></label>').join('');
-}
-document.querySelectorAll('.gtile img').forEach(i=>{const c=i.dataset.c.split('-');i.src=deckURI(+c[0],+c[1],1)});
-paintBacks();
-$('modes').innerHTML=MKEYS.map(k=>'<label class="mode"><input type="radio" name="mode" value="'+k+'"><b>'+MODES[k].n+'</b><small>'+MODES[k].d+'</small></label>').join('');
-/* ---------- egne bilder ---------- */
-const ARTR={a:1,j:11,q:12,k:13};
-const SUITN=['Spar','Hjerter','Ruter','Kløver'],ARTN={a:'ess',j:'knekt',q:'dame',k:'konge'};
-const STYLES=[['d1','Enkel'],['d2','Kreativ'],['d3','Avansert'],['num','Store tall']];
-function paintStyles(){
-  const was=set.style,box=$('styles');
-  box.innerHTML=STYLES.map(([k,n])=>{set.style=k;const h=[24,30].map(id=>'<i class="c">'+faceHTML(id)+'</i>').join('');return '<label><input type="radio" name="style" value="'+k+'"><span><em aria-hidden="true">'+h+'</em>'+n+'</span></label>'}).join('');
-  set.style=was;box.querySelectorAll('input').forEach(i=>i.checked=i.value===set.style);
-  if(!window.ART3)needArt().then(paintStyles);
-}
-function paintOwn(){
-  $('ownOn').checked=!!OWN.on;$('ownBox').hidden=!OWN.on;
-  const tile=(key,u,lab,has,pick)=>'<div class="owntile'+(has?' has':'')+'"><button type="button" class="pick" data-o="'+key+'" aria-label="'+(pick||'Velg bilde for '+lab)+'">'+(u?'<i style="background-image:url('+u+')"></i>':'<i class="add">+</i>')+'<span>'+lab+'</span></button>'+(has?'<button type="button" class="x" data-x="'+key+'" aria-label="Fjern eget bilde for '+lab+'">✕</button>':'')+'</div>';
-  $('ownBack').innerHTML=tile('back',OWN.back,OWN.back?'Egen bakside':'Velg bakside',!!OWN.back,'Velg bilde til baksiden');
-  $('ownFaces').innerHTML=[0,1,2,3].map(su=>'<h4>'+SUITN[su]+'</h4><div class="owngrid">'+['a','k','q','j'].map(a=>{const k=a+'-'+su,o=OWN.faces[k];return tile(k,o||deckURI(ARTR[a],su,dkNow(ARTR[a])),SUITN[su].toLowerCase()+' '+ARTN[a],!!o)}).join('')+'</div>').join('');
-}
-function saveOwn(){
-  try{localStorage.setItem(OKEY,JSON.stringify(OWN));return true}
-  catch(_){toast('Det er ikke plass til flere bilder på enheten. Fjern noen bilder og prøv igjen.');return false}
-}
-function ownChanged(){loadImgs();paintFaces();applyBack();paintBacks();syncSet();paintOwn();rePaintAll();render()}
-function cropTo(file,w,h){
-  return new Promise((ok,bad)=>{
-    const u=URL.createObjectURL(file),im=new Image();
-    im.onload=()=>{
-      const iw=im.naturalWidth,ih=im.naturalHeight,want=w/h;let sw=iw,sh=ih,sx=0,sy=0;
-      if(iw/ih>want){sw=ih*want;sx=(iw-sw)/2}else{sh=iw/want;sy=(ih-sh)*.3}
-      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
-      x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,sx,sy,sw,sh,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82));
-    };
-    im.onerror=()=>{URL.revokeObjectURL(u);bad()};im.src=u;
-  });
-}
-let ownTarget=null;
-$('ownOn').onchange=e=>{OWN.on=e.target.checked;if(!OWN.on&&set.back===7){set.back=0;save()}saveOwn();ownChanged()};
-$('ownBox').addEventListener('click',e=>{
-  const x=e.target.closest('[data-x]');
-  if(x){e.stopPropagation();const k=x.dataset.x;if(k==='back'){OWN.back='';if(set.back===7){set.back=0;save()}}else delete OWN.faces[k];saveOwn();ownChanged();return}
-  const t=e.target.closest('[data-o]');if(!t)return;ownTarget=t.dataset.o;$('ownFile').value='';$('ownFile').click();
-});
-$('ownFile').onchange=async e=>{
-  const f=e.target.files&&e.target.files[0];if(!f||!ownTarget)return;
-  try{
-    const d=await cropTo(f,420,588),k=ownTarget,old=k==='back'?OWN.back:OWN.faces[k];
-    if(k==='back')OWN.back=d;else OWN.faces[k]=d;
-    if(!saveOwn()){if(k==='back')OWN.back=old||'';else if(old)OWN.faces[k]=old;else delete OWN.faces[k];return}
-    if(k==='back'){set.back=7;save()}
-    ownChanged();toast('Bildet er lagt inn.');
-  }catch(_){toast('Klarte ikke å lese bildet. Prøv et annet bilde.')}
-};
-$('ownClear').onclick=()=>{if(!confirmOwn())return;OWN={on:true,back:'',faces:{}};if(set.back===7){set.back=0;save()}saveOwn();ownChanged()};
-function confirmOwn(){return !Object.keys(OWN.faces).length&&!OWN.back?true:window.confirm('Fjerne alle egne bilder? Du kan velge dem på nytt senere.')}
-function syncSet(){
-  paintStyles();
-  if($('ownOn'))paintOwn();
-  document.querySelectorAll('#setm input[type=checkbox][data-k]').forEach(i=>i.checked=!!set[i.dataset.k]);
-  for(const n of['mode','draw','style','letters','back'])document.querySelectorAll('#setm input[name='+n+']').forEach(i=>i.checked=String(set[n])===i.value);
-  const li=lvInfo(S.seed,S.draw);
-  $('pending').hidden=S.won||!((S.moves>0&&(S.mode!==set.mode||S.draw!==set.draw))||(set.lvl>0&&(!li||li[0]!==set.lvl)));
-  paintLv();
-  $('vegasCumRow').hidden=set.mode!=='vegas';
-  const sm=stats[set.mode]||blankStat(),SM=MODES[set.mode]||MODES.classic,kr=v=>(v>0?'+':'')+v+' kr';
-  $('statFor').textContent='Statistikk for «'+SM.n+'»';
-  const rows=[['Spill',sm.played],['Vunnet',sm.won],['Vinnprosent',sm.played?Math.round(100*sm.won/sm.played)+' %':'–']];
-  if(SM.m==='score')rows.push([set.mode==='vegas'?'Beste resultat':'Beste poeng',sm.best==null?'–':set.mode==='vegas'?kr(sm.best):sm.best]);
-  if(set.mode==='vegas')rows.push(['Samlet konto',kr(sm.bank||0)]);
-  rows.push(['Færrest trekk',sm.least||'–'],['Raskeste seier',sm.fast?fmt(sm.fast):'–'],['Seire på rad nå',sm.streak],['Flest seire på rad',sm.bestStreak]);
-  $('statBody').innerHTML=rows.map(([t,v])=>'<tr><td>'+t+'</td><td>'+v+'</td></tr>').join('');
-}
-$('setm').addEventListener('change',e=>{
-  if(e.target.id==='ownOn'||e.target.id==='ownFile')return;
-  const i=e.target;if(i.dataset.r||i.dataset.o||i.dataset.lv!=null)return;          // reglene i Idiot lagres av idiot.js
-  if(i.type==='checkbox'&&i.dataset.k)set[i.dataset.k]=i.checked;
-  else if(i.name==='draw'||i.name==='back')set[i.name]=+i.value;
-  else set[i.name]=i.value;
-  if(i.name==='mode'||i.name==='draw'){if(S.moves===0&&!S.won){S.mode=set.mode;S.draw=set.draw}}
-  if(i.name==='style'||i.name==='letters'||i.dataset.k==='bigIdx'){paintFaces();if(!window.ART3)needArt().then(paintOwn);else paintOwn();rePaintAll()}
-  if(i.name==='back')applyBack();
-  if(i.dataset.k==='sound'&&set.sound){audio();snd('found')}
-  if(i.dataset.k==='autoPlay')schedAuto();
-  if(i.dataset.k==='solvable'||i.name==='draw')prefetch();
-  if(i.dataset.k==='tap')clearSel();
-  if(i.dataset.k==='bigIdx')rePaintAll();
-  syncSet();render();save();
-});
-$('applyNew').onclick=()=>{hide('setm');newGame()};
-$('resetStats').onclick=()=>show('reset');
-$('resYes').onclick=()=>{stats=allStats();save();hide('reset');syncSet()};
-$('resNo').onclick=()=>hide('reset');
-$('bUndo').onclick=undo;$('bHint').onclick=hint;$('auto').onclick=autoFinish;
-$('bNew').onclick=()=>{if(busy)return;$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(lvLine(S.seed,S.draw)?' · '+lvLine(S.seed,S.draw):S.solv?' · kan vinnes':'');paintLv();show('newm')};
-$('nNew').onclick=()=>{hide('newm');newGame()};
-$('nRestart').onclick=()=>{if(S.counted&&!S.won)st().streak=0;startDeal(S.seed,S.solv,S.draw);prefetch()};
-$('nHist').onclick=()=>{hide('newm');window.openSettings('hist')};$('nClose').onclick=()=>hide('newm');
-$('winReplay').onclick=()=>{startDeal(S.seed,S.solv,S.draw);prefetch()};
-$('askYes').onclick=newGame;$('askNo').onclick=()=>hide('ask');
-/* ---------- meny: én side om gangen, med lukkeknapp som alltid er synlig ---------- */
-function goPage(pg){
-  document.querySelectorAll('#setm .pg').forEach(p=>p.hidden=p.id!=='pg-'+pg);
-  $('setT').textContent=$('pg-'+pg).dataset.t;$('setBack').hidden=pg==='root';
-  if(pg==='root')paintMenu();
-  if(pg==='hist')showHist();
-  if(pg==='orules')window.Olsen.renderRules();
-  $('setm').querySelector('.box').scrollTop=0;
-}
-function paintMenu(){
-  const game=document.body.dataset.game||'kabal',kabal=game!=='idiot'&&game!=='olsen';
-  $('mi-game').textContent='Du spiller '+({idiot:'Idiot',olsen:'Olsen'}[game]||'Kabal');
-  $('mi-var').textContent=(MODES[set.mode]||MODES.classic).n+', '+(set.draw===3?'3 kort':'1 kort')+' fra bunken, '+LV[set.lvl||0][0].toLowerCase();
-  $('mi-rules').textContent=window.Idiot?window.Idiot.ruleText():'';
-  $('mi-orules').textContent=window.Olsen?window.Olsen.ruleText():'';
-  $('mi-hist').textContent=H.o.length?H.o.length+' spill du kan prøve igjen':'Spill det samme spillet på nytt';
-  $('mi-look').textContent='Kortdesign, bakside og egne bilder';
-  $('mi-app').textContent=kabal?'Lyd, animasjoner og hvordan du flytter kort':'Lyd og animasjoner';
-  document.querySelectorAll('.gtile').forEach(b=>{if(b.dataset.g===(kabal?'kabal':game))b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
-}
-window.openSettings=pg=>{syncSet();paintMenu();show('setm');goPage(typeof pg==='string'?pg:'root')};
-$('setBack').onclick=()=>goPage('root');
-$('setm').addEventListener('click',e=>{const b=e.target.closest('.mi');if(b)goPage(b.dataset.pg);const g=e.target.closest('.gtile');if(g){hide('setm');if((document.body.dataset.game||'kabal')!==g.dataset.g)switchGame(g.dataset.g)}});
-$('bMenu').onclick=()=>window.openSettings();
-$('setClose').onclick=()=>hide('setm');
-$('winNew').onclick=newGame;$('winClose').onclick=()=>{hide('win');stopCasc()};
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='win')m.hidden=true}));
-addEventListener('keydown',e=>{
-  if(e.key==='Escape'){['ask','setm','reset','newm'].forEach(hide)}
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
-});
-let rt;const relayout=()=>{if(!S)return;clearTimeout(rt);rt=setTimeout(()=>{board.classList.add('nt');quiet=true;render();quiet=false;requestAnimationFrame(()=>board.classList.remove('nt'))},60)};
-addEventListener('resize',relayout);if(sideMQ.addEventListener)sideMQ.addEventListener('change',relayout);else if(sideMQ.addListener)sideMQ.addListener(relayout);
-if(window.ResizeObserver)new ResizeObserver(relayout).observe(stage);
-
-function fitBar(id){
-  const b=$(id);if(!b||!b.offsetParent)return;const t=b.querySelector('.ttl'),g=b.querySelector('.cgrp')||t;
-  let f=1;g.style.fontSize='';
-  while(t.scrollWidth>t.clientWidth+1&&f>.72){f-=.04;g.style.fontSize=f+'em'}
-}
-window.fitBar=fitBar;
-addEventListener('resize',()=>{fitBar('top');fitBar('iTop');fitBar('oTop')});
-function paintChips(){
-  const m=MD(),veg=S.mode==='vegas';
-  $('vScore').textContent=veg?(S.score>0?'+':'')+S.score+' kr':S.score;$('vMoves').textContent=S.moves;$('vTime').textContent=fmt(S.time);
-  $('lScore').textContent=veg?'Vegas':'Poeng';
-  $('cScore').hidden=!set.showScore||m.m!=='score';$('cTime').hidden=!set.showTime||S.mode==='relax';$('cMoves').hidden=!(set.showMoves||m.m==='moves');
-  const bank=(stats.vegas.bank||0)+(S.counted&&!S.rec?S.score:0);
-  $('cBank').hidden=!(veg&&set.vegasCum&&set.showScore);$('vBank').textContent=(bank>0?'+':'')+bank+' kr';
-  $('modeTag').hidden=S.mode==='classic';$('modeTag').textContent=m.n;
-  fitBar('top');
-}
-/* ---------- clock ---------- */
-setInterval(()=>{
-  if(!S||S.won||!S.counted||document.hidden||!$('win').hidden||['idiot','olsen'].includes(document.body.dataset.game))return;
-  S.time++;$('vTime').textContent=fmt(S.time);if(S.time%60===0||S.time<2)fitBar('top');
-  if(S.mode==='timed'&&S.time%10===0){S.score=Math.max(0,S.score-2);$('vScore').textContent=S.score}
-  if(S.time%5===0)save();
-},1000);
-
-/* ---------- saving ---------- */
-const data=()=>({g:S,h:hist.slice(-60),st:stats,set});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data()))}catch(_){}}
-function load(d){
-  if(!d||!d.g){try{d=JSON.parse(localStorage.getItem(KEY))}catch(_){d=null}}
-  if(!d||!d.g){try{const o=JSON.parse(localStorage.getItem('kabal-v1'));if(o&&o.g){d={g:o.g,h:[],set:{draw:o.set&&o.set.draw||1}};if(o.st)stats.classic={...blankStat(),played:o.st.played||0,won:o.st.won||0}}}catch(_){}}
-  return d;
-}
-function start(d){
-  d=load(d);
-  if(d&&d.set){set={...DEF,...d.set};if(!d.set.v){set.style=d.set.style==='num'?'num':'d1';set.v=21}if(set.style==='simple'||set.style==='art')set.style='d1'}
-  if(d&&d.st){stats=allStats();for(const m in d.st)if(stats[m])stats[m]={...blankStat(),...d.st[m]}}
-  applyBack();paintFaces();
-  if(d&&d.g&&d.g.t){
-    S={mode:'classic',score:0,time:0,streak:0,bonus:0,draw:1,...d.g};hist=d.h||[];if(S.seed==null)S.legacy=true;
-    board.classList.add('nt');quiet=true;render();quiet=false;void board.offsetWidth;board.classList.remove('nt');
-    if(S.won)showWin();
-  }else newGame();
-  if(HOT&&HOT.snapshot)HOT.snapshot(data);
-  setTimeout(prefetch,800);
-}
-window.KabalCards={faceHTML,snd,audio,anim,toast,fiOf,svgS,bigNum:()=>set.style==='num'};
-function switchGame(g){
-  document.body.dataset.game=g;try{localStorage.setItem('kort-spill',g)}catch(_){}
-  if(g!=='idiot'&&window.Idiot)window.Idiot.leave();if(g!=='olsen'&&window.Olsen)window.Olsen.leave();
-  if(g==='idiot')window.Idiot.enter();else if(g==='olsen')window.Olsen.enter();else relayout();
-}
-window.switchGame=switchGame;
-const _paint=paintFaces;
-if(HOT&&HOT.ready)HOT.ready(start);else start(HOT&&HOT.data?HOT.data:{});
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-}
-</script>
-<script src="ai.js"></script>
-<script src="idiot.js"></script>
-<script src="olsen.js"></script>
-<script>try{const g=localStorage.getItem('kort-spill');if(g==='idiot'||g==='olsen')window.switchGame(g)}catch(_){}</script>
+<script src="decks.js"></script>
+<script src="felles/kort.js"></script>
+<script src="felles/skall.js"></script>
+<script src="felles/spillere.js"></script>
+<script src="felles/solo.js"></script>
+<script src="felles/bordmotor.js"></script>
+<script src="felles/proving.js"></script>
+<script src="spill/kabal-loser.js"></script>
+<script src="spill/kabal-nivaa.js"></script>
+<script src="spill/kabal.js"></script>
+<script src="spill/pyramide-nivaa.js"></script>
+<script src="spill/pyramide.js"></script>
+<script src="spill/frikabal-nivaa.js"></script>
+<script src="spill/frikabal.js"></script>
+<script src="spill/idiot-ai.js"></script>
+<script src="spill/idiot.js"></script>
+<script src="spill/olsen-ai.js"></script>
+<script src="spill/olsen.js"></script>
+<script src="spill/casino-regler.js"></script>
+<script src="spill/casino-ai.js"></script>
+<script src="spill/casino.js"></script>
+<script src="spill/gin-regler.js"></script>
+<script src="spill/gin-ai.js"></script>
+<script src="spill/gin.js"></script>
+<script>Spill.start()</script>
 </body>
 </html>

@@ -1,14 +1,12 @@
 # Anettes Ess
 
-Kabal, Idiot og Olsen
-
-Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, norsk tekst og virker uten nett etter første besøk.
+Reklamefrie kortspill for iPad og iPhone, på norsk og uten nett etter første besøk. For én: Kabal, Pyramide og Frikabal. For flere eller mot maskinen: Idiot, Olsen, Casino og Gin rummy.
 
 **Adresse:** https://neeraas.github.io/Claude-mini-apps/kabal/
 
 ## Funksjoner
 - **Spillmeny:** åpne menyen (tre streker) og velg «Bytt spill» for å bytte til **Idiot** (2–4 spillere, mennesker og maskiner på samme skjerm, hver på sin kant). Plass 1 er nederst, 2 øverst, 3 til venstre og 4 til høyre, og turen går med klokka. Hånden ligger midtstilt nederst som en vifte, med bordkortene i en mindre rad over (store i byttefasen og når de skal spilles). Maskinenes kort vises alltid rett vei for deg. Hjelp-knappen slår hint og aktivitet (hva hver spiller gjorde sist) av og på. Sjansekort kan trekkes når som helst på din tur så lenge kortstokken har kort (valgfritt også fra den utstikkede bunken). Valgfrie regler (i den rekkefølgen de kommer inn i spillet): Første runde: Bytt om kort, Fritt opp til 5, Serie (f.eks. 3-4-5 på én gang), Legg på nytt etter en 2-er, Sjansekort og Sjansekort når kortstokken er tom. Når bunken stikkes ut (10-er eller fire like), løftes kortene og kastes på en rotete bunke til høyre.
-- **Bare spill som kan vinnes:** hvert kabalspill sjekkes av en løser (`solver.js`) i bakgrunnen før det deles ut.
+- **Bare spill som kan vinnes:** hvert kabalspill sjekkes av en løser (`spill/kabal-loser.js`) i bakgrunnen før det deles ut.
 - **Historikk:** hvert kabalspill har en ID (f.eks. `9151-A537`), kan startes på nytt og spilles igjen, med poengtavle per spill.
 - **Hva spiller du om?** Sju mål i kabal: Klassisk, På tid (−2 poeng hvert 10. sekund, stor tidsbonus), Vegas (−52 kr, +5 kr per kort, begrenset antall runder i bunken, valgfri samlet konto), Færrest trekk, Fargepar (kløver på ruter og hjerter på spar gir bonus), Åpen kabal (alle kort synlige) og Avslappet (uten poeng og klokke).
 - **Egne bilder:** velg bilder fra enheten til baksiden og til hvert bildekort (ess, knekt, dame, konge i hver farge). Bildene lagres bare på enheten.
@@ -21,8 +19,27 @@ Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, nors
 
 Kortkunsten er laget med Nano Banana Pro i Higgsfield. Hver farge er en «familie»: spar (svart hår, gotisk), hjerter (blond, rødt), ruter (kobberrødt hår, gull og brokade) og kløver (kastanjebrunt hår, nordisk). Tallkortene har like mange symboler som tallet.
 
+## Slik er koden delt
+Hvert spill ligger for seg i `spill/`: `<spill>.js` har bord, regler, tekster, innstillinger og lagring, `<spill>-regler.js` rene regler, `<spill>-ai.js` maskinen og `<spill>-nivaa.js` ferdig løste spill. Et spill snakker bare med `Spill` (fellesdelen) og aldri med et annet spill.
+
+`felles/` kjenner ingen spilleregler: `kort.js` (kortenes utseende, egne bilder, lyd), `skall.js` (meny, bytte av spill, dialoger), `spillere.js` (hvem som spiller, hint, resultat), `solo.js` (motor for kabaler: angre, historikk, nivåer, statistikk, tips), `bordmotor.js` (motor for bordspill: plasser, hender, dra og slipp) og `proving.js` (prøvespilling for «Vanskelig»).
+
+`node tools/skille.js` stopper med feil hvis et spill bruker navn, elementer eller lagring fra et annet. Nytt spill: lag filen i `spill/`, kall `Spill.solo({...})`, `Spill.bordmotor({...})` eller `Spill.reg({...})`, legg den til i `index.html` og `FILER` i `sw.js`.
+
+## Pyramide
+To kort som blir 13 tas bort, kongen alene. Én, tre eller fritt antall omganger, og seier når pyramiden eller alle kortene er borte. De to øverste kortene i bunken kan tas sammen. Nivåene er regnet ut som færrest mulige trekk (`tools/niva/pyramide.c`).
+
+## Frikabal
+Vanlig FreeCell med fire ledige plasser. Å flytte en hel rekke er ett trekk. Nivåene bygger på korteste løsning funnet (`tools/niva/frikabal.c`). Alle løsningene i nivålistene er spilt gjennom med spillets egne regler.
+
+## Casino
+2–4 spillere. Fra hånden er ess 14, spar 2 er 15 og ruter 10 er 16. Poeng: ess 1, spar 2 1, ruter 10 2, flest spar, flest kort, siste stikk og tabbe 1 hver. Uten bygging. Valgfritt: ess også som 1, 2 poeng for flest spar, hvilke poeng som teller, og poengmål. Kilder: Store norske leksikon «kasino (kortspill)», pagat.com «Nordic Casino».
+
+## Gin rummy
+For to. Bank med 10 eller mindre i løse kort, gin 20 poeng ekstra, kontra 10, spill til 100. Valgfritt: 25/25, Oklahoma, 50 eller 150 poeng. Kilde: pagat.com «Gin Rummy».
+
 ## Olsen (vri åtter)
-`olsen.js`. 2–4 spillere, mennesker og maskiner, samme spillerliste som Idiot. Legg samme farge eller tall; 8-er kan alltid legges og velger farge. Standard: 7 kort, trekk opptil 3, flere like samtidig, og «Si Olsen!» med ett kort igjen (3 straffekort). Valgfritt: 5–8 kort, trekk 1, trekk selv om du kan legge, ingen 8-ere i første runde, 2-er gir to kort til neste, stopp når første er ferdig. Kilder: Klikk.no «Hvem blir Olsen?», lex.dk «Olsen».
+`spill/olsen.js`. 2–4 spillere, mennesker og maskiner, samme spillerliste som Idiot. Legg samme farge eller tall; 8-er kan alltid legges og velger farge. Standard: 7 kort, trekk opptil 3, flere like samtidig, og «Si Olsen!» med ett kort igjen (3 straffekort). Valgfritt: 5–8 kort, trekk 1, trekk selv om du kan legge, ingen 8-ere i første runde, 2-er gir to kort til neste, stopp når første er ferdig. Kilder: Klikk.no «Hvem blir Olsen?», lex.dk «Olsen».
 
 ## Enheter
 Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPad Pro 13", stående og liggende. I liggende format ligger knapper og poeng i en kolonne til høyre, så kortene får hele høyden. Koden holder seg til JavaScript fra 2018 og har reserveløsninger for eldre Safari, så den skal kjøre fra iOS 12.
@@ -33,7 +50,7 @@ Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPa
 3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v30`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
 
 ## Statistikk
 `node tools/stats.js <antall> <1|3> <nodegrense> [frø]` kjører løseren og tre simulerte spillere på samme utdelinger.
@@ -54,5 +71,5 @@ Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den ny
 - Tidligere spill: de 200 siste kabalene kan spilles på nytt, med filter for vunnet/uløst.
 - Automatisk fullføring når alle kortene fra kortstokken er spilt og alle på bordet er snudd.
 - Idiot, bytterunden: kortet du drar avgjør hvor det slippes (ikke fingeren), og målet lyser blått. Zoom: knip med to fingre, ikke dobbelttrykk.
-- Vanskelighetsgrader i kabal: `levels.js` har rundt 1240 ferdig løste spill i fem grupper etter hvor få trekk de kan løses på (`tools/niva/lv.c` finner løsningene, `make.js` lager filen). Tallet er den korteste løsningen som ble funnet, ikke nødvendigvis den korteste som finnes.
-- Maskinen i Idiot og Olsen har tre nivåer: Lett, Vanlig og Vanskelig. Vanskelig (`ai.js`) prøvespiller valgene på tilfeldige kortfordelinger og bruker bare kort som alle har sett.
+- Vanskelighetsgrader i kabal: `spill/kabal-nivaa.js` har rundt 1240 ferdig løste spill i fem grupper etter hvor få trekk de kan løses på (`tools/niva/lv.c` finner løsningene, `make.js` lager filen). Tallet er den korteste løsningen som ble funnet, ikke nødvendigvis den korteste som finnes.
+- Maskinen i Idiot og Olsen har tre nivåer: Lett, Vanlig og Vanskelig. Vanskelig (`spill/idiot-ai.js` og `spill/olsen-ai.js`) prøvespiller valgene på tilfeldige kortfordelinger og bruker bare kort som alle har sett.

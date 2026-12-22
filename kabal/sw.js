@@ -1,17 +1,17 @@
 // Lagrer hele kabalen på enheten, slik at den virker uten internett.
 // Øk VERSJON når filene endres, så henter iPaden/iPhonen den nye utgaven neste gang den er på nett.
-const VERSJON = 'kabal-v29';
+const VERSJON = 'kabal-v30';
 const FILER = [
   './',
   'index.html',
-  'manifest.webmanifest',
-  'solver.js',
-  'idiot.js',
-  'olsen.js',
-  'ai.js',
-  'levels.js',
-  'decks.js',
   'decks-art.js',
+  'decks.js',
+  'felles/bordmotor.js',
+  'felles/kort.js',
+  'felles/proving.js',
+  'felles/skall.js',
+  'felles/solo.js',
+  'felles/spillere.js',
   'fonts/ah-400.woff2',
   'fonts/ah-700.woff2',
   'icons/apple-touch-icon.png',
@@ -22,7 +22,25 @@ const FILER = [
   'img/b-2.webp',
   'img/b-3.webp',
   'img/b-4.webp',
-  'img/b-5.webp'
+  'img/b-5.webp',
+  'manifest.webmanifest',
+  'spill/casino-ai.js',
+  'spill/casino-regler.js',
+  'spill/casino.js',
+  'spill/frikabal-nivaa.js',
+  'spill/frikabal.js',
+  'spill/gin-ai.js',
+  'spill/gin-regler.js',
+  'spill/gin.js',
+  'spill/idiot-ai.js',
+  'spill/idiot.js',
+  'spill/kabal-loser.js',
+  'spill/kabal-nivaa.js',
+  'spill/kabal.js',
+  'spill/olsen-ai.js',
+  'spill/olsen.js',
+  'spill/pyramide-nivaa.js',
+  'spill/pyramide.js'
 ];
 
 self.addEventListener('install', e => {

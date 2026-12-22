@@ -3,7 +3,7 @@
 //  B = vanlig dyktig spiller (ser bare åpne kort, gjør også litt avanserte flytt)
 //  A = enkel spiller uten avanserte flytt (ser bare åpne kort)
 // Bruk: node stats.js <antall> <trekk 1|3> <nodegrense> [frø]
-const { solve, shuffle } = require('../solver.js');
+const { solve, shuffle } = require('../spill/kabal-loser.js');
 const SU = c => (c / 13) | 0, RK = c => c % 13 + 1, RED = c => { const s = (c / 13) | 0; return s === 1 || s === 2; };
 
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

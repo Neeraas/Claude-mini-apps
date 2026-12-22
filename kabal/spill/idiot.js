@@ -1,17 +1,54 @@
 // Idiot – kortspill for 2–4 spillere (mennesker og maskiner) på samme skjerm.
 (function () {
   'use strict';
-  const K = window.KabalCards;
-  const $ = i => document.getElementById(i);
+  const K = Spill, $ = K.$;
+  Spill.css(`#iDeckN:empty{display:none}
+#iBurnN{position:absolute;z-index:500;font-size:13px;opacity:.75;white-space:nowrap;pointer-events:none}
+#iBurn{position:absolute;z-index:700;width:10px;height:10px;margin:-5px;border-radius:50%;pointer-events:none;opacity:0}
+#iBurn.on{animation:burn .8s ease-out}
+@keyframes burn{0%{opacity:1;box-shadow:0 0 0 0 rgba(255,140,40,.9)}100%{opacity:0;box-shadow:0 0 0 120px rgba(255,140,40,0)}}`);
+  Spill.html(`<div id="idiot" class="spill bordspill">
+  <header class="tbar" id="iTop">
+    <div class="ttl">
+      <h1>Idiot</h1>
+      <span class="chip gold fit" id="iTurn" hidden></span>
+      <span class="chip" id="iDeckC" hidden><svg class="ci" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 7v11a2 2 0 0 0 2 2"/></svg><span class="lb">Kortstokk</span><b id="iDeckV"></b></span>
+    </div>
+    <nav class="tnav" aria-label="Idiot">
+      <button id="iNewB" type="button" aria-label="Ny runde" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg><span class="lg">Ny runde</span><span class="sm">Ny</span></button>
+      <button id="iPlB" type="button" aria-label="Spillere"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span class="lg">Spillere</span><span class="sm">Spillere</span></button>
+      <button id="iRuleB" type="button" aria-label="Hjelp og hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17.2v.3"/></svg><span class="lg">Hjelp og hint</span><span class="sm">Hjelp</span></button>
+      <button id="iOptB" type="button" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lg">Meny</span><span class="sm">Meny</span></button>
+    </nav>
+  </header>
+  <div id="iStage" class="gStage"><div id="iPileHit" class="gPile"></div><div id="iDeckHit" class="gDeck" hidden></div><div id="iMsg" class="gMsg"></div><div id="iDeckN" class="gDeckN"></div><div id="iBurnN"></div><div id="iBurn"></div></div>
+</div>`, `<div class="modal" id="iVote" data-fast hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iVoteT">
+    <h2 id="iVoteT">Hvem skal begynne?</h2>
+    <p id="iVoteP"></p>
+    <div class="stackb" id="iVoteB"></div>
+  </div>
+</div>`);
+  Spill.side('idiot', { id: 'rules', regler: true, t: 'Regler', ikon: `<path d="M6 3h9l4 4v14H6z"/><path d="M9.5 11h6M9.5 15h6"/>`, html: `    <p class="note" id="iRuleNote"></p>
+    <label class="sw"><span>Første runde: Bytt om kort<small>Før spillet starter kan alle samtidig bytte kort mellom hånden og kortene på bordet som har forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
+    <label class="sw"><span>Fritt opp til 5<small>Etter en 5-er må neste spiller legge 5 eller lavere. 2 og 10 kan alltid legges.</small></span><input type="checkbox" data-r="five"></label>
+    <label class="sw"><span>Serie<small>Du kan legge flere kort i stigende rekkefølge på én gang, for eksempel 3, 4 og 5, hvis det første passer. Knappen «Serie» legger den lengste for deg. Med «Fritt opp til 5» kan serien gå forbi 5, men slutter den på 5, må neste legge 5 eller lavere. 2 og 10 kan ikke være med.</small></span><input type="checkbox" data-r="series"></label>
+    <label class="sw"><span>Legg på nytt etter en 2-er<small>Den som legger en 2-er, får legge et nytt kort i samme tur</small></span><input type="checkbox" data-r="twoAgain"></label>
+    <label class="sw"><span>Fortsett med trukne kort<small>Trekker du kort fra kortstokken med samme tall som du nettopp la (eller neste tall i serien, hvis Serie er på), kan du legge dem på med en gang, igjen og igjen. Med kortene med baksiden opp til slutt kan du snu ett til så lenge det er samme tall eller neste i serien. Passer det ikke, blir det liggende åpent til neste tur, og du tar ikke opp bunken nå.</small></span><input type="checkbox" data-r="chain"></label>
+    <label class="sw"><span>Sjansekort<small>På din tur kan du snu øverste kort i kortstokken og legge det rett på bunken i stedet for å legge selv, også når du har kort som passer. Passer det ikke, tar du opp bunken. Gjelder så lenge det er kort igjen i kortstokken.</small></span><input type="checkbox" data-r="chance"></label>
+    <label class="sw"><span>Sjansekort når kortstokken er tom<small>Når kortstokken er brukt opp, trekkes sjansekortet tilfeldig fra den utstikkede bunken</small></span><input type="checkbox" data-r="chanceBurned"></label>
+    <label class="sw"><span>Snu og velg<small>Til slutt, når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du om du vil legge det eller ta det inn på hånden. Passer det ikke, tar du opp bunken med kortet.</small></span><input type="checkbox" data-r="peek"></label>
+    `, sub: () => ruleText(), aapne: () => renderRules() });
   const VAL = id => { const r = id % 13 + 1; return r === 1 ? 14 : r; };
   const top = a => a[a.length - 1];
   const KEY = 'idiot-v1';
   const stage = $('iStage');
   const ORDER = ['bottom', 'left', 'top', 'right'];          // med klokka rundt bordet
   const ROT = { bottom: 0, left: 90, top: 180, right: -90 };
-  const DEF_RULES = { five: true, series: false, chain: false, peek: false, chance: true, chanceBurned: false, twoAgain: false, swap: true, hide: true };
+  const DEF_RULES = { five: true, series: false, chain: false, peek: false, chance: true, chanceBurned: false, twoAgain: false, swap: true };
 
-  let setup = { n: 2, players: [{ name: 'Du', human: true }, { name: 'Maskin 1', human: false }, { name: 'Maskin 2', human: false }, { name: 'Maskin 3', human: false }], rules: { ...DEF_RULES }, hints: true, act: true };
+  let setup = { rules: { ...DEF_RULES } };                 // bare Idiot sine valg. Spillerlisten er felles (Spill.bord).
+  const B = Spill.bord;
   let G = null, sel = [], busy = false, aiT = 0, L = null, airQ = [];
 
   /* ---------- kort-elementer ---------- */
@@ -153,7 +190,7 @@
     return d;
   }
   function newRound() {
-    const list = setup.players.slice(0, setup.n).map(p => ({ name: p.name.trim() || (p.human ? 'Spiller' : 'Maskin'), human: p.human, lvl: p.lvl || 2 }));
+    const list = B.liste();
     const ps = seatsFor(list).map(p => ({ ...p, hand: [], up: [], down: [], place: 0 }));
     const d = shuffle();
     for (const p of ps) { p.down = d.splice(0, 3); p.up = d.splice(0, 3); p.hand = d.splice(0, 3); }
@@ -374,9 +411,9 @@
   }
   // Vanskelig: prøvespiller alle lovlige valg (ai.js) og tar det som oftest går best. Kjenner bare kort som alle har sett.
   function aiHard(pi, p) {
-    if (!window.KortAI || G.cont === 'flip') return false;
+    if (!window.IdiotAI || G.cont === 'flip') return false;
     const go = (cands, from) => {
-      const c = window.KortAI.idiot(G, pi, cands, VAL, window.KortAI.MS);
+      const c = window.IdiotAI(G, pi, cands, VAL, Spill.MS);
       if (c.end) endTurn(pi, false); else if (c.chance) chanceFix(pi); else if (!c.vals) pickUp(pi);
       else { const left = from.slice(); doPlay(pi, c.vals.map(v => left.splice(left.findIndex(id => VAL(id) === v), 1)[0])); }
       return true;
@@ -680,7 +717,7 @@
     e.className = e.className.replace(/\b(can|dim|selc|gone)\b/g, '').replace(/\s+/g, ' ') + (cls ? ' ' + cls : '');
   }
   function seatRect(seat) { const s = L.seats[seat]; return s; }
-  const showHand = p => p.human && (!G.rules.hide || humans() === 1 || G.phase === 'over' || G.phase === 'swap' || G.phase === 'vote' || G.players.indexOf(p) === activeHuman());
+  const showHand = p => p.human && (!B.skjul || humans() === 1 || G.phase === 'over' || G.phase === 'swap' || G.phase === 'vote' || G.players.indexOf(p) === activeHuman());
 
   // Menneske: hånden midtstilt helt nederst (mot kanten), bordkortene i en mindre rad over.
   // I byttefasen er bordkortene like store som håndkortene. Når hånden er tom, flytter bordkortene ned og blir store.
@@ -694,14 +731,14 @@
     const playT = G.phase === 'play' && myTurn;
     p.down.forEach((id, k) => {
       const pk = G.peek === id, [gx, gy] = toG(p.seat, tx(slotOf(p, id, k)), tabY - th * .07 + (pk ? th * .22 : 0));
-      place(id, gx, gy, rot, tw, pk ? 30 : 10 + k, pk, pk ? 'selc' : setup.hints && playT && z === 'down' && G.peek == null ? 'can' : '');
+      place(id, gx, gy, rot, tw, pk ? 30 : 10 + k, pk, pk ? 'selc' : B.hint && playT && z === 'down' && G.peek == null ? 'can' : '');
     });
     p.up.forEach((id, k) => {
       const on = sel.includes(id) || swapSel[o.pi] === id, lift = on ? th * .16 : 0;
       const [gx, gy] = toG(p.seat, tx(slotOf(p, id, k)), tabY + th * .04 + lift);
       let cls = on ? 'selc' : '';
-      if (setup.hints && playT && z === 'up') cls += canPick(p, id) ? ' can' : ' dim';
-      else if (setup.hints && playT && canPick(p, id)) cls += ' can';
+      if (B.hint && playT && z === 'up') cls += canPick(p, id) ? ' can' : ' dim';
+      else if (B.hint && playT && canPick(p, id)) cls += ' can';
       if (swap && !p.ready) cls += ' can';
       place(id, gx, gy, rot, tw, 20 + k, true, cls);
     });
@@ -713,7 +750,7 @@
       const on = sel.includes(id) || swapSel[o.pi] === id, lift = on ? ch * .2 : 0, drop = u * u * ch * .07;
       const [gx, gy] = toG(p.seat, (k - (n - 1) / 2) * hstep, handY + ch * .06 + lift - drop);
       let cls = on ? 'selc' : '';
-      if (setup.hints && myTurn && vis && G.phase === 'play' && z === 'hand') cls += canPick(p, id) ? ' can' : ' dim';
+      if (B.hint && myTurn && vis && G.phase === 'play' && z === 'hand') cls += canPick(p, id) ? ' can' : ' dim';
       if (swap && !p.ready) cls += ' can';
       place(id, gx, gy, rot + ang, cw, 40 + k, vis, cls);
     });
@@ -781,8 +818,8 @@
     // midten: kortstokk, bunke, brente kort
     const cwP = L.cwP, chP = L.chP, RG = L.reg;
     let dx = L.cx - cwP * 1.45, px = L.cx, bxp = L.cx + cwP * 1.45, pw = cwP;
-    if (setup.hints && RG.r - (bxp + cwP * .7) < 170) { dx = RG.l + 8 + cwP / 2 + 16; px = dx + cwP * 1.4; bxp = px + cwP * 1.4; }  // lag plass til hint til høyre
-    if (!setup.hints) {
+    if (B.hint && RG.r - (bxp + cwP * .7) < 170) { dx = RG.l + 8 + cwP / 2 + 16; px = dx + cwP * 1.4; bxp = px + cwP * 1.4; }  // lag plass til hint til høyre
+    if (!B.hint) {
       const rh = RG.b - RG.t, half = Math.min(L.W / 2 - RG.l, RG.r - L.W / 2);
       px = L.W / 2;
       pw = Math.round(Math.max(cwP, Math.min((rh - 20) / 1.45, (half - cwP - 26) / .62, L.sc * 1.15)));
@@ -794,7 +831,7 @@
     G.deck.forEach((id, k) => place(id, dx - Math.min(k, 8) * .6, L.cy - Math.min(k, 8) * .6, 0, cwP, 100 + k, false, ''));
     const n = G.pile.length;
     if (lifting) liftPile(lifting); else G.pile.forEach((id, k) => {
-      const back = n - 1 - k, show = back < 4, jit = (id * 37 % 11 - 5), st = setup.hints ? .16 : .05;
+      const back = n - 1 - k, show = back < 4, jit = (id * 37 % 11 - 5), st = B.hint ? .16 : .05;
       place(id, px - (show ? back : 3) * pw * st, L.cy, jit, pw, 200 + k, true, G.fresh && G.fresh.includes(id) && !G.players[G.turn].human ? 'fresh' : '');
     });
     // utstikket bunke til høyre: med baksiden opp og litt rotete
@@ -818,9 +855,9 @@
     const dxx = onDeck ? dx : L.bx;
     dh.style.cssText = 'left:' + (dxx - cwP * .5 - 6) + 'px;top:' + (L.cy - chP / 2 - 6) + 'px;width:' + (cwP + 12) + 'px;height:' + (chP + 12) + 'px';
     const canD = G.phase === 'play' && hm >= 0 && !busy && canChance() && !G.cont && G.peek == null;
-    dh.hidden = !canD; dh.classList.toggle('ready', canD && setup.hints);
-    dh.classList.toggle('urge', canD && setup.hints && zoneOf(G.players[hm]) !== 'down' && !hasLegal(G.players[hm]));
-    hit.classList.toggle('take', G.phase === 'play' && hm >= 0 && !busy && !G.cont && G.peek == null && n > 0 && !sel.length && zoneOf(G.players[hm]) !== 'down' && !hasLegal(G.players[hm]) && setup.hints);
+    dh.hidden = !canD; dh.classList.toggle('ready', canD && B.hint);
+    dh.classList.toggle('urge', canD && B.hint && zoneOf(G.players[hm]) !== 'down' && !hasLegal(G.players[hm]));
+    hit.classList.toggle('take', G.phase === 'play' && hm >= 0 && !busy && !G.cont && G.peek == null && n > 0 && !sel.length && zoneOf(G.players[hm]) !== 'down' && !hasLegal(G.players[hm]) && B.hint);
     // beskjed i midten, vendt mot den som har tur
     const msg = $('iMsg');
     const ap = G.phase === 'swap' ? G.players.find(p => p.human) : G.phase === 'play' ? G.players[G.turn] : null;
@@ -870,7 +907,7 @@
     schedule();
   }
   function hintText(ap) {
-    if (!setup.hints || !ap || !ap.human || busy) return '';
+    if (!B.hint || !ap || !ap.human || busy) return '';
     if (G.phase === 'swap') return (humans() > 1 ? 'Alle bytter samtidig: dra' : 'Dra') + ' et kort fra hånden til et kort på bordet, eller trykk på begge. Trykk «Klar» når du er ferdig.';
     if (G.phase !== 'play') return '';
     if (G.peek != null) return blindOK(VAL(G.peek)) ? (G.cont === 'flip' ? 'Kortet passer. Legg det på bunken, eller la det ligge åpent til neste tur.' : 'Kortet passer. Legg det på bunken, eller ta det inn på hånden.') : G.cont === 'flip' ? 'Kortet passer ikke, så det blir liggende til neste tur.' : 'Kortet passer ikke, så du tar opp bunken.';
@@ -892,7 +929,7 @@
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const cnt = p.hand.length + ' på hånden';
     let h = '<span class="nm">' + esc(p.name) + (p.place ? ' · ' + (p.place === G.players.length ? 'Idiot' : p.place + '. plass') : '') + '</span>';
-    const act = setup.act && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
+    const act = B.aktivitet && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
     if (!p.human) return h + '<span class="ct">' + (on && G.phase === 'play' ? 'tenker …' : cnt) + '</span>' + act;
     // Mennesker: én knapp på kantlinjen. Den viser turen, og blir til handlingen når du har valgt noe.
     const many = humans() > 1, btn = (a, txt, go, extra) => '<button type="button" data-a="' + a + '"' + (go ? ' class="go"' : '') + (extra || '') + '>' + txt + '</button>';
@@ -951,104 +988,70 @@
     render();
     setTimeout(() => els.forEach(e => e.style.transitionDelay = ''), 1200);
   }
-  function hideAll() { ['iSetup', 'iEnd', 'iAsk', 'iRules', 'iVote'].forEach(i => $(i).hidden = true); }
+  function hideAll() { B.lukk(); $('iVote').hidden = true; }
 
   /* ---------- slutt ---------- */
   function showEnd() {
     const P = G.players, esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const idiot = P.find(p => p.place === P.length);
-    $('iEndT').textContent = idiot ? (isYou(idiot) ? 'Du ble Idiot!' : idiot.name + ' ble Idiot!') : 'Spillet er over';
-    $('iEndList').innerHTML = P.slice().sort((a, b) => a.place - b.place).map(p => '<li><b>' + (p.place === P.length ? 'Idiot' : p.place + '.') + '</b> ' + esc(p.name) + '</li>').join('');
-    $('iEnd').hidden = false; K.snd('win');
+    B.resultat(idiot ? (isYou(idiot) ? 'Du ble Idiot!' : idiot.name + ' ble Idiot!') : 'Spillet er over',
+      P.slice().sort((a, b) => a.place - b.place).map(p => [p.place === P.length ? 'Idiot' : p.place + '.', p.name]));
   }
 
   /* ---------- oppsettskjerm ---------- */
-  // Spillerlisten, «ny runde?» og resultatlisten er felles for Idiot og Olsen. other() er Olsen når det er det som spilles.
-  const other = () => document.body.dataset.game === 'olsen' ? window.Olsen : null;
   const mine = () => !!G && (G.phase === 'play' || G.phase === 'swap');
-  const live = () => other() ? other().live() : mine();
-  function renderSetup() {
-    const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-    document.querySelectorAll('#iSetup input[name=in]').forEach(i => i.checked = +i.value === setup.n);
-    $('iPl').innerHTML = setup.players.slice(0, setup.n).map((p, i) =>
-      '<div class="prow"><span class="pnum">' + (i + 1) + '. ' + ['Nederst', 'Øverst', 'Venstre', 'Høyre'][i] + '</span><input type="text" id="pn' + i + '" value="' + esc(p.name) + '" maxlength="16" aria-label="Navn på spiller ' + (i + 1) + '">' +
-      '<div class="seg sm"><label><input type="radio" name="pt' + i + '" value="h"' + (p.human ? ' checked' : '') + '><span>Menneske</span></label><label><input type="radio" name="pt' + i + '" value="c"' + (p.human ? '' : ' checked') + '><span>Maskin</span></label></div>' +
-      (p.human ? '' : '<div class="seg sm lv" role="group" aria-label="Vanskelighetsgrad">' + ['Lett', 'Vanlig', 'Vanskelig'].map((t, k) => '<label><input type="radio" name="pl' + i + '" value="' + (k + 1) + '"' + ((p.lvl || 2) === k + 1 ? ' checked' : '') + '><span>' + t + '</span></label>').join('') + '</div>') + '</div>').join('');
-    document.querySelectorAll('input[data-r]').forEach(i => i.checked = !!setup.rules[i.dataset.r]);
-    const cb = document.querySelector('input[data-r=chanceBurned]'); cb.disabled = !setup.rules.chance; cb.parentNode.style.opacity = cb.disabled ? .45 : '';
-    const h = setup.players.slice(0, setup.n).filter(p => p.human).length;
-    $('iSetNote').textContent = h === 0 ? 'Minst én spiller må være et menneske.' : h > 1 ? 'Menneskene sitter på hver sin kant av skjermen. Legg iPaden flatt på bordet.' : '';
-    $('iStart').disabled = h === 0;
-    $('iLive').hidden = !live(); $('iToRules').hidden = live();
-    $('iRuleNote').textContent = 'I den rekkefølgen de kommer inn i spillet.' + (live() ? ' Endringer gjelder med en gang, bortsett fra «Bytt om kort», som gjelder fra neste runde.' : '');
-    $('iSetupClose').textContent = live() ? 'Tilbake' : 'Avbryt'; $('iStart').textContent = live() ? 'Start ny runde' : 'Start spillet';
+  function renderRules() {
+    document.querySelectorAll('#pg-rules input[data-r]').forEach(i => i.checked = !!setup.rules[i.dataset.r]);
+    const cb = document.querySelector('#pg-rules input[data-r=chanceBurned]'); cb.disabled = !setup.rules.chance; cb.parentNode.style.opacity = cb.disabled ? .45 : '';
+    $('iRuleNote').textContent = 'I den rekkefølgen de kommer inn i spillet.' + (mine() ? ' Endringer gjelder med en gang, bortsett fra «Bytt om kort», som gjelder fra neste runde.' : '');
   }
-  const onSetup = e => {
-    const i = e.target;
-    if (i.type === 'text') return;
-    if (/^pl\d$/.test(i.name)) {
-      const k = +i.name.slice(2), v = setup.players[k].lvl = +i.value, seat = ['bottom', 'top', 'left', 'right'][k];
-      const q = mine() && G.players.find(p => p.seat === seat); if (q) { q.lvl = v; save(); }
-      if (window.Olsen) window.Olsen.level(seat, v);
-    }
-    else if (i.name === 'in') setup.n = +i.value;
-    else if (/^pt\d$/.test(i.name)) {
-      const k = +i.name.slice(2), p = setup.players[k]; p.human = i.value === 'h';
-      if (p.human && /^Maskin/.test(p.name)) p.name = 'Spiller ' + (k + 1);
-      if (!p.human && (/^Spiller/.test(p.name) || p.name === 'Du')) p.name = 'Maskin ' + k;
-    }
-    else if (i.dataset.r) {
-      setup.rules[i.dataset.r] = i.checked;
-      if (mine()) { G.rules[i.dataset.r] = i.checked; sel = []; if (!busy && !other()) render(); }
-      if (other() && other().has()) other().render();
-    }
-    renderSetup(); saveSetup();
-  };
-  $('iSetup').addEventListener('change', onSetup); $('pg-rules').addEventListener('change', onSetup);
-  $('iSetup').addEventListener('input', e => { const m = /^pn(\d)$/.exec(e.target.id); if (m) { setup.players[+m[1]].name = e.target.value;
-    if (other()) { if (e.target.value.trim()) other().rename(+m[1], e.target.value.trim(), setup.players[+m[1]].human); saveSetup(); return; }
-    const q = live() && G.players.find(p => p.seat === ['bottom', 'top', 'left', 'right'][+m[1]]);
-    if (q && q.human === setup.players[+m[1]].human && e.target.value.trim()) { q.name = e.target.value.trim(); if (!busy) render(); }
-    saveSetup(); } });
-  $('iStart').onclick = () => { if (!setup.players.slice(0, setup.n).some(p => p.human)) return; $('iSetup').hidden = true; saveSetup(); if (other()) other().newRound(); else newRound(); };
-
-  /* ---------- meny ---------- */
-  $('iNewB').onclick = () => { if (G && G.phase === 'play') $('iAsk').hidden = false; else { hideAll(); renderSetup(); if (G) newRound(); else $('iSetup').hidden = false; } };
-  $('iAskYes').onclick = () => { $('iAsk').hidden = true; if (other()) other().newRound(); else newRound(); };
-  $('iAskNo').onclick = () => { $('iAsk').hidden = true; };
-  $('iPlB').onclick = () => { renderSetup(); $('iSetup').hidden = false; };
-  $('iRuleB').onclick = () => { $('iHints').checked = !!setup.hints; $('iAct').checked = !!setup.act; $('iRules').hidden = false; };
-  $('iHints').onchange = e => { setup.hints = e.target.checked; save(); if (other()) other().render(); else if (G) render(); };
-  $('iAct').onchange = e => { setup.act = e.target.checked; save(); if (other()) other().render(); else if (G) render(); };
-  $('iRulesClose').onclick = () => { $('iRules').hidden = true; };
-  $('iOptB').onclick = () => { renderSetup(); window.openSettings(); };
-  $('iToRules').onclick = () => window.openSettings(other() ? 'orules' : 'rules');
-  $('iAgain').onclick = () => { $('iEnd').hidden = true; if (other()) other().newRound(); else newRound(); };
-  $('iEndClose').onclick = () => { $('iEnd').hidden = true; };
-  $('iChange').onclick = () => { $('iEnd').hidden = true; renderSetup(); $('iSetup').hidden = false; };
-  $('iSetupClose').onclick = () => { $('iSetup').hidden = true; if (!(other() ? other().has() : G)) window.switchGame('kabal'); };
-
-  /* ---------- lagring ---------- */
+  const ruleText = () => ['swap', 'five', 'series', 'twoAgain', 'chain', 'chance', 'chanceBurned', 'peek'].filter(r => setup.rules[r]).length + ' av 8 valgfrie regler er på';
+  $('pg-rules').addEventListener('change', e => {
+    const i = e.target; if (!i.dataset.r) return;
+    setup.rules[i.dataset.r] = i.checked;
+    if (mine()) { G.rules[i.dataset.r] = i.checked; sel = []; if (!busy) render(); }
+    renderRules(); save();
+  });
+  $('iNewB').onclick = () => { if (G && G.phase === 'play') B.spor(); else if (G) { hideAll(); newRound(); } else B.aapne(); };
+  $('iPlB').onclick = () => B.aapne();
+  $('iRuleB').onclick = () => B.hjelp();
+  $('iOptB').onclick = () => Spill.meny();
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ setup, G })); } catch (_) { } }
   function saveSetup() { save(); }
   function load() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.setup) { setup = { ...setup, hints: true, act: true, ...d.setup, rules: { ...DEF_RULES, ...d.setup.rules } }; } if (d && d.G && d.G.players) G = d.G; } catch (_) { }
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.setup) { for (const r in DEF_RULES) if (d.setup.rules && r in d.setup.rules) setup.rules[r] = d.setup.rules[r]; setup.lastStart = d.setup.lastStart; } if (d && d.G && d.G.players) G = d.G; } catch (_) { }
   }
 
   /* ---------- inn og ut ---------- */
   let ro = null;
-  window.Idiot = {
+  Spill.reg({
+    id: 'idiot', navn: 'Idiot', om: '2–4 spillere, mennesker og maskiner', kort: '11-3', type: 'bord', rot: 'idiot', topp: 'iTop', spillere: [2, 4],
+    hjelp: `    <h3>Slik spiller du Idiot</h3>
+    <p>Målet er å bli kvitt alle kortene sine. Den som sitter igjen med kort til slutt, er Idiot.</p>
+    <p>Alle får tre kort med baksiden opp og tre med forsiden opp på bordet, og tre kort på hånden. Før start kan du bytte kort mellom hånden og kortene med forsiden opp.</p>
+    <p>Den med laveste kort begynner (2 og 10 teller ikke). Er det likt, må den som begynte forrige runde vente. Er det fortsatt likt, stemmer dere eller kaster mynt, og blir stemmene like, avgjør en tilfeldig trekning.</p>
+    <p><b>Slik legger du kort:</b> dra kortet til bunken, eller trykk på det og så på bunken eller «Legg ut». Trykk på nytt på et valgt kort for å fjerne valget. Legger du de siste kortene på hånden og har samme tall (eller neste i serien) med forsiden opp på bordet, kan du legge dem på i samme tur.</p>
+    <p>Legg ett kort, eller flere like, som er like høyt eller høyere enn det øverste i bunken. Ess er høyest. Så lenge kortstokken varer, trekker du opp til tre kort på hånden.</p>
+    <p><b>2</b> kan alltid legges, og etter en 2-er kan neste legge hva som helst. <b>10</b> kan alltid legges og brenner bunken. <b>Fire like</b> på rad brenner også bunken, selv om de er en del av en serie. Når bunken brennes, legger samme spiller igjen.</p>
+    <p><b>Fritt opp til 5</b> (hvis regelen er på): etter en 5-er må neste legge 5 eller lavere, eller en 2-er eller 10-er.</p>
+    <p><b>Sjansekort</b> (hvis regelen er på): så lenge det er kort igjen i kortstokken, kan du på din tur trykke på kortstokken for å snu øverste kort i stedet for å legge selv, også når du har kort som passer. Kortet legges rett på bunken, og du beholder kortene på hånden. Passer det ikke, må du ta opp hele bunken. Med innstillingen «Sjansekort når kortstokken er tom» kan du fortsette å trekke fra den utstikkede bunken.</p>
+    <p><b>Serie</b> (hvis regelen er på): har du kort i stigende rekkefølge, for eksempel 3, 4 og 5, kan du legge alle på én gang så lenge det første kortet passer. Trykk på kortene du vil legge, i hvilken som helst rekkefølge. Trykker du på 4 og 6 og har en 5-er, blir den med. Knappen «Serie» legger den lengste serien for deg. «Fritt opp til 5» gjelder bare neste spiller: Du kan gå forbi 5 i din egen serie, men slutter den på 5, må neste legge 5 eller lavere.</p>
+    <p><b>Fortsett med trukne kort</b> (hvis regelen er på): trekker du kort med samme tall som du nettopp la, eller neste tall i serien, kan du legge dem på i samme tur, for eksempel 5, 6 og 7 eller knekt, knekt og dame. Trykk «Ferdig» når du vil stoppe. Til slutt, med kortene med baksiden opp, kan du snu ett til etter at du har lagt et. Du får bare legge det hvis det er samme tall eller neste i serien. Ellers blir det liggende åpent på bordet, og turen er over. Neste gang må du spille det kortet, og først da tar du opp bunken hvis det ikke passer. Den som tar opp bunken, legger ikke noe i samme tur.</p>
+    <p><b>Snu og velg</b> (hvis regelen er på): når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du «Legg det» eller «Ta det inn». Passer det ikke, tar du opp bunken med kortet.</p>
+    <p><b>2-er:</b> nullstiller bunken, så alle kort kan legges på den. Med innstillingen «Legg på nytt etter en 2-er» får du legge et nytt kort i samme tur.</p>
+    <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
+`,
     enter() {
       paintFaces();
-      if (!ro && window.ResizeObserver) { ro = new ResizeObserver(() => { if (G) { stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); } }); ro.observe(stage); }
+      if (!ro && window.ResizeObserver) { ro = new ResizeObserver(() => { if (G && stage.clientWidth) { stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); } }); ro.observe(stage); }
       if (G && G.phase !== 'over') { busy = false; if (G.phase === 'swap') G.players.forEach(p => { if (p.ready == null) p.ready = !p.human; }); if (G.phase === 'vote') { votes = []; showVote(); } stage.classList.add('nt'); render(); peekWait(); requestAnimationFrame(() => stage.classList.remove('nt')); }
-      else { G = null; $('iTurn').hidden = true; $('iDeckC').hidden = true; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0'); renderSetup(); $('iSetup').hidden = false; }
+      else { G = null; $('iTurn').hidden = true; $('iDeckC').hidden = true; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0'); B.aapne(); }
     },
     leave() { clearTimeout(aiT); hideAll(); },
-    shared: () => setup,
-    openPlayers() { renderSetup(); $('iSetup').hidden = false; },
-    ruleText() { const n = ['swap', 'five', 'series', 'twoAgain', 'chain', 'chance', 'chanceBurned', 'peek'].filter(r => setup.rules[r]).length; return n + ' av 8 valgfrie regler er på'; },
-    repaint() { paintFaces(); els.forEach(e => e._cw = 0); if (G && document.body.dataset.game === 'idiot') render(); }
-  };
+    live: mine, has: () => !!G, newRound, render() { if (G) render(); }, regler: 'rules',
+    rename(seat, name, human) { const q = mine() && G.players.find(p => p.seat === seat); if (q && q.human === human) { q.name = name; if (!busy) render(); save(); } },
+    level(seat, v) { const q = mine() && G.players.find(p => p.seat === seat); if (q) { q.lvl = v; save(); } },
+    repaint() { paintFaces(); els.forEach(e => e._cw = 0); if (G && Spill.aktiv === 'idiot') render(); }
+  });
   load();
 })();

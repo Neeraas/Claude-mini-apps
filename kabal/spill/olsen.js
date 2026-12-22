@@ -2,8 +2,46 @@
 // Deler spillerliste, hint og «skjul hånden» med Idiot, og samme meny og kortutseende som resten av appen.
 (function () {
   'use strict';
-  const K = window.KabalCards, SH = window.Idiot;
-  const $ = i => document.getElementById(i);
+  const K = Spill, $ = K.$, B = Spill.bord;
+  Spill.css(`.oWish{position:absolute;z-index:420;border-radius:50%;background:#fff;display:grid;place-items:center;pointer-events:none;box-shadow:0 0 0 4px var(--gold),0 6px 18px rgba(0,0,0,.5)}.oWish[hidden]{display:none}
+.oWish .sv{width:64%;height:64%}.oWish.r,.oPick .r,.oS.r{color:var(--red)}.oWish.k,.oPick .k,.oS.k{color:var(--black)}
+.oPick{position:absolute;z-index:900;background:var(--paper);color:var(--on-paper);border-radius:22px;padding:14px 16px 16px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5);width:max-content}.oPick[hidden]{display:none}
+.oPick b{display:block;font-size:20px;margin-bottom:8px}.oPick div{display:flex;gap:10px}.oPick button{width:var(--bs);height:var(--bs);min-height:0;padding:0;border-radius:16px;background:#fff;border:2px solid #ddd5c4;display:grid;place-items:center}
+.oPick .sv{width:calc(var(--bs)*.64);height:calc(var(--bs)*.64)}
+.oS{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff}.oS .sv{width:1.05em;height:1.05em}
+/* i Olsen må fargen synes på kort som ligger under andre: symbolet står under tallet */
+#oStage .hd .f.num .cr{flex-direction:column;align-items:flex-start;justify-content:flex-start;font-size:calc(var(--cw)*.44)}#oStage .hd .f.num .cr .sv{width:calc(var(--cw)*.27);height:calc(var(--cw)*.27)}
+#oStage .seat.hum .act{max-width:17em}`);
+  Spill.html(`<div id="olsen" class="spill bordspill">
+  <header class="tbar" id="oTop">
+    <div class="ttl">
+      <h1>Olsen</h1>
+      <span class="chip gold fit" id="oTurn" hidden></span>
+      <span class="chip" id="oSuitC" hidden></span>
+    </div>
+    <nav class="tnav" aria-label="Olsen">
+      <button id="oNewB" type="button" aria-label="Ny runde" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg><span class="lg">Ny runde</span><span class="sm">Ny</span></button>
+      <button id="oPlB" type="button" aria-label="Spillere"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span class="lg">Spillere</span><span class="sm">Spillere</span></button>
+      <button id="oRuleB" type="button" aria-label="Hjelp og hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17.2v.3"/></svg><span class="lg">Hjelp og hint</span><span class="sm">Hjelp</span></button>
+      <button id="oOptB" type="button" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lg">Meny</span><span class="sm">Meny</span></button>
+    </nav>
+  </header>
+  <div id="oStage" class="gStage"><div id="oPileHit" class="gPile"></div><div id="oDeckHit" class="gDeck" hidden></div><div id="oMsg" class="gMsg" hidden></div><div id="oDeckN" class="gDeckN" hidden></div><div id="oWish" class="oWish" hidden></div><div id="oPick" class="oPick" role="dialog" aria-label="Velg farge" hidden></div></div>
+</div>`);
+  Spill.side('olsen', { id: 'orules', regler: true, t: 'Regler', ikon: `<path d="M6 3h9l4 4v14H6z"/><path d="M9.5 11h6M9.5 15h6"/>`, html: `    <p class="note" id="oRuleNote"></p>
+    <h3>Kort hver ved start</h3>
+    <div class="seg nw"><label><input type="radio" name="o-deal" data-o="deal" value="5"><span>5</span></label><label><input type="radio" name="o-deal" data-o="deal" value="6"><span>6</span></label><label><input type="radio" name="o-deal" data-o="deal" value="7"><span>7</span></label><label><input type="radio" name="o-deal" data-o="deal" value="8"><span>8</span></label></div>
+    <h3>Når ingen kort passer</h3>
+    <div class="seg nw"><label><input type="radio" name="o-draws" data-o="draws" value="1"><span>Trekk 1 kort</span></label><label><input type="radio" name="o-draws" data-o="draws" value="3"><span>Trekk opptil 3</span></label></div>
+    <label class="sw"><span>Trekk selv om du kan legge<small>Av: du må legge hvis du har et kort som passer</small></span><input type="checkbox" data-o="free"></label>
+    <h3>Slik legger du</h3>
+    <label class="sw"><span>Flere like samtidig<small>Har du flere med samme tall, kan du legge dem på én gang hvis ett av dem passer. Det du velger sist, havner øverst.</small></span><input type="checkbox" data-o="multi"></label>
+    <label class="sw"><span>Ingen 8-ere i første runde<small>8-ere kan først legges når alle har hatt én tur</small></span><input type="checkbox" data-o="first8"></label>
+    <label class="sw"><span>2-er: neste trekker to<small>Neste må trekke to kort og stå over, eller legge en 2-er selv. Da må spilleren etter trekke fire.</small></span><input type="checkbox" data-o="two"></label>
+    <h3>Mot slutten</h3>
+    <label class="sw"><span>Si «Olsen!»<small>Med ett kort igjen må du trykke «Si Olsen!» før neste spiller gjør noe. Glemmer du det, trekker du tre kort.</small></span><input type="checkbox" data-o="say"></label>
+    <label class="sw"><span>Stopp når første er ferdig<small>Av: de andre spiller videre til bare én har kort igjen</small></span><input type="checkbox" data-o="stop"></label>
+    `, sub: () => rules.deal + ' kort hver, trekk opptil ' + rules.draws, aapne: () => renderRules() });
   const KEY = 'olsen-v1', stage = $('oStage');
   const ORDER = ['bottom', 'left', 'top', 'right'], SEATS = ['bottom', 'top', 'left', 'right'];
   const ROT = { bottom: 0, left: 90, top: 180, right: -90 };
@@ -11,8 +49,7 @@
   const SUITS = ['spar', 'hjerter', 'ruter', 'kløver'], SORT = [0, 1, 3, 2];
   const DEF = { deal: 7, draws: 3, multi: true, free: false, first8: false, say: true, two: false, stop: false };
   let rules = { ...DEF }, G = null, sel = [], busy = false, aiT = 0, L = null, airQ = [];
-  const shared = () => SH.shared();                          // { n, players, rules: { hide }, hints, act }
-  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const esc = K.esc;
 
   /* ---------- kort-elementer (lages først når spillet åpnes) ---------- */
   const els = [];
@@ -58,8 +95,7 @@
   const rnd = n => { const r = new Uint32Array(1); crypto.getRandomValues(r); return r[0] % n; };
   function shuffled(a) { const d = a.slice(); for (let i = d.length - 1; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; }
   function newRound() {
-    const s = shared();
-    const ps = s.players.slice(0, s.n).map((p, k) => ({ name: p.name.trim() || (p.human ? 'Spiller' : 'Maskin'), human: p.human, lvl: p.lvl || 2, seat: SEATS[k], hand: [], place: 0, act: '' }))
+    const ps = B.liste().map((p, k) => ({ ...p, seat: SEATS[k], hand: [], place: 0, act: '' }))
       .sort((a, b) => ORDER.indexOf(a.seat) - ORDER.indexOf(b.seat));
     const d = shuffled([...Array(52).keys()]);
     for (const p of ps) p.hand = d.splice(0, rules.deal);
@@ -164,7 +200,7 @@
   }
   // Vanskelig: prøvespiller alle lovlige valg (ai.js) og tar det som oftest går best.
   function aiHard(pi, p) {
-    if (!window.KortAI) return false;
+    if (!window.OlsenAI) return false;
     const c = p.hand.filter(matches), cs = []; if (!c.length) return false;
     for (const r of new Set(c.map(rank))) {
       const ok = c.filter(id => rank(id) === r), g = rules.multi ? p.hand.filter(id => rank(id) === r) : [];
@@ -173,7 +209,7 @@
       if (g.length > 1) for (const tp of g) { const ids = order(g.filter(x => x !== tp).concat(tp)); if (top(ids) === tp) cs.push({ ids }); }
     }
     if (G.drawn && !G.due) cs.push({ pass: 1 }); if (canDraw(p)) cs.push({ draw: 1 });
-    const b = window.KortAI.olsen(G, pi, cs, rules, window.KortAI.MS);
+    const b = window.OlsenAI(G, pi, cs, rules, Spill.MS);
     if (b.pass) pass(pi); else if (b.draw) drawOne(pi); else doPlay(pi, b.ids, b.wish); return true;
   }
   function aiMove() {
@@ -195,14 +231,14 @@
   }
   function schedule() {
     clearTimeout(aiT);
-    if (!G || G.phase !== 'play' || busy || document.body.dataset.game !== 'olsen') return;
+    if (!G || G.phase !== 'play' || busy || Spill.aktiv !== 'olsen') return;
     // Venter litt ekstra når et menneske skal rekke å si «Olsen».
     if (!G.players[G.turn].human) aiT = setTimeout(aiMove, G.call && G.players[G.call.pi].human ? 5000 : K.anim() ? (G.drawn ? 1100 : 1900) : 800);
   }
 
   /* ---------- menneskelig spiller ---------- */
   const activeHuman = () => G && G.phase === 'play' && G.players[G.turn].human ? G.turn : -1;
-  const showHand = p => p.human && (!shared().rules.hide || humans() === 1 || G.phase === 'over' || G.players.indexOf(p) === activeHuman());
+  const showHand = p => p.human && (!B.skjul || humans() === 1 || G.phase === 'over' || G.players.indexOf(p) === activeHuman());
   const ownerOf = id => G.players.findIndex(p => p.hand.includes(id));
   function need() {
     if (G.due) return 'en 2-er';
@@ -296,7 +332,7 @@
     const side = s => s === 'left' || s === 'right';
     const cpuW = sc => Math.round(Math.min(62, Math.max(30, sc * .5)));
     // Er sidene maskiner, får topp og bunn hele bredden, og sidene står mellom dem.
-    const wide = !P.some(p => side(p.seat) && p.human) && P.some(p => side(p.seat)), hints = shared().hints;
+    const wide = !P.some(p => side(p.seat) && p.human) && P.some(p => side(p.seat)), hints = B.hint;
     let o = null;
     for (let x = 180; x >= 24; x -= 2) {
       const cc = cpuW(x), cwP = Math.round(Math.max(Math.min(x * .8, 120), 44)), rows = {};
@@ -316,7 +352,7 @@
       if (x > 24 && (!ok || midH < cwP * 1.4 + (hints && !beside ? 92 : 28) || midW < cwP * 2.9 || (wide && midH < cc * 1.4 + 130))) continue;
       o = { W, H, sc: x, cwP, chP: Math.round(cwP * 1.4), seats: {} };
       for (const p of P) o.seats[p.seat] = { cw: p.human ? x : cc, ch: Math.round((p.human ? x : cc) * 1.4), T: T[p.seat], rows: rows[p.seat] || 1, side: side(p.seat), span: side(p.seat) ? (wide ? H - T.top - T.bottom - 6 : H - 8) : W - (wide ? 0 : T.left + T.right) - 16 };
-      o.cx = T.left + midW / 2; o.cy = T.top + (H - T.top - T.bottom) / 2; o.sy = wide ? o.cy : H / 2;
+      o.cx = T.left + midW / 2; o.cy = T.top + (H - T.top - T.bottom) / 2; o.sy = wide ? o.cy : H / 2; o.hx = wide ? W / 2 : o.cx;
       const pad = s => at(s) && at(s).human ? 20 : 0;
       o.reg = { t: T.top + pad('top'), b: H - T.bottom - pad('bottom'), l: T.left + pad('left'), r: W - T.right - pad('right') };
       // hint under kortene på smale skjermer
@@ -327,8 +363,8 @@
   }
   function toG(seat, lx, ly) {
     const W = L.W, H = L.H;
-    if (seat === 'bottom') return [L.cx + lx, H - ly];
-    if (seat === 'top') return [L.cx - lx, ly];
+    if (seat === 'bottom') return [L.hx + lx, H - ly];
+    if (seat === 'top') return [L.hx - lx, ly];
     if (seat === 'left') return [ly, L.sy + lx];
     return [W - ly, L.sy - lx];
   }
@@ -347,7 +383,7 @@
   // Hånden sorteres etter farge (svart og rød annenhver), åtterne til slutt.
   const sorted = h => h.slice().sort((a, b) => (rank(a) === 8) - (rank(b) === 8) || SORT[suit(a)] - SORT[suit(b)] || rank(a) - rank(b));
   function layHuman(p, s, rot, bar, my, vis) {
-    const h = sorted(p.hand), n = h.length, per = Math.ceil(n / s.rows), { cw, ch } = s, hints = shared().hints;
+    const h = sorted(p.hand), n = h.length, per = Math.ceil(n / s.rows), { cw, ch } = s, hints = B.hint;
     for (let r = 0; r < s.rows; r++) {
       const row = h.slice(r * per, (r + 1) * per), m = row.length;
       const fan = s.rows === 1 && m > 1 ? Math.min(20, 5 * (m - 1)) : 0, step = m > 1 ? Math.min(cw * .9, (s.span - 16 - cw - (fan ? ch * .2 : 0)) / (per - 1)) : 0;
@@ -370,15 +406,15 @@
       h.forEach((id, k) => place(id, x, y + Math.min(k, hn - 1) * step, 0, cw, 2 + k, end, '')); return;
     }
     const step = Math.min(cw * .5, (s.span - 20 - cw) / Math.max(1, hn - 1)), rowY = 8 + ch * .5, tp = p.seat === 'top';
-    h.forEach((id, k) => place(id, L.cx + (Math.min(k, hn - 1) - (hn - 1) / 2) * step, tp ? rowY : L.H - rowY, 0, cw, 2 + k, end, ''));
+    h.forEach((id, k) => place(id, L.hx + (Math.min(k, hn - 1) - (hn - 1) / 2) * step, tp ? rowY : L.H - rowY, 0, cw, 2 + k, end, ''));
     bar.style.maxWidth = (s.span - 12) + 'px';
     const by = tp ? s.T - 20 : L.H - (s.T - 20);
-    bar.style.left = (L.cx - bar.offsetWidth / 2) + 'px'; bar.style.top = (by - bar.offsetHeight / 2) + 'px';
+    bar.style.left = (L.hx - bar.offsetWidth / 2) + 'px'; bar.style.top = (by - bar.offsetHeight / 2) + 'px';
   }
   function render() {
-    if (!G || document.body.dataset.game !== 'olsen' || !stage.clientWidth) return;
+    if (!G || Spill.aktiv !== 'olsen' || !stage.clientWidth) return;
     L = geo();
-    const hi = activeHuman(), hints = shared().hints;
+    const hi = activeHuman(), hints = B.hint;
     for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove();
     G.players.forEach((p, pi) => {
       const s = L.seats[p.seat], rot = ROT[p.seat], on = G.phase === 'play' && G.turn === pi;
@@ -446,7 +482,7 @@
     msg.style.transform = 'translate(-50%,-50%) translate(' + ((best.x0 + best.x1) / 2) + 'px,' + ((best.y0 + best.y1) / 2) + 'px) rotate(' + rr + 'deg)';
   }
   function hintText(p) {
-    if (!shared().hints || G.phase !== 'play' || busy || G.pick) return '';
+    if (!B.hint || G.phase !== 'play' || busy || G.pick) return '';
     if (G.call && G.players[G.call.pi].human) return (isYou(G.players[G.call.pi]) ? 'Du' : G.players[G.call.pi].name) + ' har ett kort igjen. Trykk «Si Olsen!»' + (G.players[G.turn].human ? ' før neste legger.' : ' før maskinen legger.');
     if (!G.players[G.turn].human) return '';
     if (sel.length > 1) return cardName(top(order(sel))).replace(/^./, c => c.toUpperCase()) + ' havner øverst. Kortet du velger sist, bestemmer fargen.';
@@ -456,7 +492,7 @@
   }
   function seatHTML(p, pi, on) {
     const pl = p.place && G.phase === 'over' ? ' · ' + p.place + '. plass' : p.place ? ' · ferdig' : '', nm = '<span class="nm">' + esc(p.name) + pl + '</span>';
-    const act = shared().act && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
+    const act = B.aktivitet && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
     if (!p.human) return nm + (p.place ? '' : '<span class="ct">' + (on ? 'tenker …' : p.hand.length === 1 ? '1 kort igjen' : p.hand.length + ' kort') + '</span>') + act;
     const btn = (a, t, go) => '<button type="button" data-a="' + a + '"' + (go ? ' class="go"' : '') + '>' + t + '</button>';
     const say = G.call && G.call.pi === pi && G.phase === 'play' ? btn('say', 'Si «Olsen!»', true) : '';
@@ -491,13 +527,11 @@
     els.forEach((e, id) => e.style.transitionDelay = (id % 27) * 18 + 'ms'); render();
     setTimeout(() => els.forEach(e => e.style.transitionDelay = ''), 1200);
   }
-  function hideAll() { ['iSetup', 'iEnd', 'iAsk', 'iRules'].forEach(i => $(i).hidden = true); }
+  function hideAll() { B.lukk(); }
   function showEnd() {
-    if (!G || G.phase !== 'over' || document.body.dataset.game !== 'olsen') return;
+    if (!G || G.phase !== 'over' || Spill.aktiv !== 'olsen') return;
     const P = G.players.slice().sort((a, b) => a.place - b.place), w = P[0], out = w.hand.length === 0;
-    $('iEndT').textContent = out ? (isYou(w) ? 'Du vant!' : w.name + ' vant!') : 'Runden låste seg';
-    $('iEndList').innerHTML = P.map(p => '<li><b>' + p.place + '.</b> ' + esc(p.name) + (p.hand.length ? ' <small>(' + nCards(p.hand.length) + ' igjen)</small>' : '') + '</li>').join('');
-    $('iEnd').hidden = false; K.snd('win');
+    B.resultat(out ? (isYou(w) ? 'Du vant!' : w.name + ' vant!') : 'Runden låste seg', P.map(p => [p.place + '.', p.name, p.hand.length ? nCards(p.hand.length) + ' igjen' : '']));
   }
 
   /* ---------- regelside i menyen ---------- */
@@ -515,15 +549,27 @@
   const live = () => !!G && G.phase === 'play';
 
   /* ---------- knapper, lagring, inn og ut ---------- */
-  $('oNewB').onclick = () => { if (live()) $('iAsk').hidden = false; else if (G) newRound(); else window.Idiot.openPlayers(); };
-  $('oPlB').onclick = () => window.Idiot.openPlayers();
-  $('oRuleB').onclick = () => $('iRuleB').click();
-  $('oOptB').onclick = () => window.openSettings();
+  $('oNewB').onclick = () => { if (live()) B.spor(); else if (G) newRound(); else B.aapne(); };
+  $('oPlB').onclick = () => B.aapne();
+  $('oRuleB').onclick = () => B.hjelp();
+  $('oOptB').onclick = () => Spill.meny();
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ rules, lastStart, G })); } catch (_) { } }
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) { rules = { ...DEF, ...d.rules }; lastStart = d.lastStart || ''; if (d.G && d.G.players && d.G.pile.length) G = d.G; } } catch (_) { }
   const still = f => { stage.classList.add('nt'); f(); requestAnimationFrame(() => stage.classList.remove('nt')); };
   let ro = null;
-  window.Olsen = {
+  Spill.reg({
+    id: 'olsen', navn: 'Olsen', om: 'Vri åtter for 2–4 spillere', kort: '8-1', type: 'bord', rot: 'olsen', topp: 'oTop', spillere: [2, 4], regler: 'orules',
+    hjelp: `    <h3>Slik spiller du Olsen</h3>
+    <p>Olsen kalles også vri åtter. Målet er å bli kvitt alle kortene på hånden først.</p>
+    <p>Alle får like mange kort (vanligvis 7). Ett kort snus og blir starten på bunken. Resten er kortstokken. Den som begynner, går på rundgang.</p>
+    <p><b>Slik legger du kort:</b> legg et kort med samme farge (spar, hjerter, ruter eller kløver) eller samme tall som det øverste i bunken. Trykk på kortet og så på bunken eller «Legg ut», eller dra det dit.</p>
+    <p><b>8-er:</b> kan legges på alt. Den som legger den, velger hvilken farge neste må legge. Fargen vises stort på bunken.</p>
+    <p><b>Flere like</b> (hvis regelen er på): har du flere kort med samme tall, kan du legge dem samtidig så lenge ett av dem passer. Kortet du velger sist, havner øverst og bestemmer fargen.</p>
+    <p><b>Ingen kort passer?</b> Trekk fra kortstokken, opptil tre kort. Får du et som passer, kan du legge det med en gang. Hvis ikke, står du over. Når kortstokken er tom, stokkes bunken på nytt, men det øverste kortet blir liggende.</p>
+    <p><b>Si «Olsen!»</b> (hvis regelen er på): når du har ett kort igjen, må du trykke «Si Olsen!» før neste spiller gjør noe. Glemmer du det, trekker du tre kort.</p>
+    <p><b>2-er</b> (hvis regelen er på): neste må trekke to kort og stå over, eller legge en 2-er selv. Da må spilleren etter trekke fire, og så videre.</p>
+    <p>Runden varer til bare én sitter igjen med kort, eller til første er ferdig hvis dere velger det.</p>
+`,
     enter() {
       build(); paintFaces(); els.forEach(e => e._cw = 0);
       if (!ro && window.ResizeObserver) { ro = new ResizeObserver(() => { if (G) still(render); }); ro.observe(stage); }
@@ -533,15 +579,14 @@
         const p = G.players[G.turn]; if (p.human && G.drawn >= rules.draws && !hasLegal(p) && !G.pick) pass(G.turn);
       } else {
         G = null; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0');
-        ['oTurn', 'oSuitC', 'oWish', 'oPick', 'oMsg', 'oDeckN', 'oDeckHit'].forEach(i => $(i).hidden = true); window.Idiot.openPlayers();
+        ['oTurn', 'oSuitC', 'oWish', 'oPick', 'oMsg', 'oDeckN', 'oDeckHit'].forEach(i => $(i).hidden = true); B.aapne();
       }
     },
     leave() { clearTimeout(aiT); hideAll(); },
-    live, newRound, render, renderRules,
+    live, newRound, render() { if (G) render(); },
     has: () => !!G,
     level(seat, v) { const q = live() && G.players.find(p => p.seat === seat); if (q) { q.lvl = v; save(); } },
-    rename(k, name, human) { const q = live() && G.players.find(p => p.seat === SEATS[k]); if (q && q.human === human) { q.name = name; if (!busy) render(); save(); } },
-    ruleText: () => rules.deal + ' kort hver, trekk opptil ' + rules.draws,
+    rename(seat, name, human) { const q = live() && G.players.find(p => p.seat === seat); if (q && q.human === human) { q.name = name; if (!busy) render(); save(); } },
     repaint() { if (!els.length) return; paintFaces(); els.forEach(e => e._cw = 0); if (G) render(); }
-  };
+  });
 })();
