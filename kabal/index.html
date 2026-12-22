@@ -837,7 +837,7 @@ function render(){
   $('bUndo').disabled=!hist.length||busy;
   const plan=busy||drag||autoRun?null:finishPlan();
   $('auto').hidden=!plan||autoSolves()||!(set.autoFinish||set.autoSolve);
-  if(plan&&autoSolves()){autoRun=true;const me=++autoId;setTimeout(()=>{if(me!==autoId)return;autoRun=false;if(!busy&&!drag)autoFinish();else render()},anim()?450:0)}
+  if(plan&&autoSolves()){autoRun=true;const me=++autoId;setTimeout(()=>{if(me!==autoId)return;autoRun=false;if(!busy&&!drag)autoFinish();else render()},0)}
   document.body.classList.toggle('noanim',!anim());
   runFx();
 }
