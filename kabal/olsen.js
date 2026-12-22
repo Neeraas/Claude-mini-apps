@@ -1,0 +1,525 @@
+// Olsen (vri åtter) – kortspill for 2–4 spillere (mennesker og maskiner) på samme skjerm.
+// Deler spillerliste, hint og «skjul hånden» med Idiot, og samme meny og kortutseende som resten av appen.
+(function () {
+  'use strict';
+  const K = window.KabalCards, SH = window.Idiot;
+  const $ = i => document.getElementById(i);
+  const KEY = 'olsen-v1', stage = $('oStage');
+  const ORDER = ['bottom', 'left', 'top', 'right'], SEATS = ['bottom', 'top', 'left', 'right'];
+  const ROT = { bottom: 0, left: 90, top: 180, right: -90 };
+  const suit = id => Math.floor(id / 13), rank = id => id % 13 + 1, top = a => a[a.length - 1];
+  const SUITS = ['spar', 'hjerter', 'ruter', 'kløver'], SORT = [0, 1, 3, 2];
+  const DEF = { deal: 7, draws: 3, multi: true, free: false, first8: false, say: true, two: false, stop: false };
+  let rules = { ...DEF }, G = null, sel = [], busy = false, aiT = 0, L = null, airQ = [];
+  const shared = () => SH.shared();                          // { n, players, rules: { hide }, hints, act }
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  /* ---------- kort-elementer (lages først når spillet åpnes) ---------- */
+  const els = [];
+  function build() {
+    if (els.length) return;
+    for (let id = 0; id < 52; id++) { const d = document.createElement('div'); d.className = 'c ic down'; d.dataset.id = id; stage.appendChild(d); els.push(d); }
+  }
+  function paintFaces() { els.forEach((e, id) => e.innerHTML = K.faceHTML(id)); }
+
+  /* ---------- ord ---------- */
+  const NAMES = { 1: ['et ess', 'ess'], 11: ['en knekt', 'knekter'], 12: ['en dame', 'damer'], 13: ['en konge', 'konger'] };
+  const cardName = id => { const r = rank(id), n = { 1: 'ess', 11: 'knekt', 12: 'dame', 13: 'konge' }[r] || r; return SUITS[suit(id)] + ' ' + n; };
+  const words = ids => ids.length === 1 ? cardName(ids[0]) : ['', '', 'to', 'tre', 'fire'][ids.length] + ' ' + (NAMES[rank(ids[0])] ? NAMES[rank(ids[0])][1] : rank(ids[0]) + '-ere');
+  const nCards = n => n === 1 ? 'ett kort' : n + ' kort';
+  const humans = () => G.players.filter(p => p.human).length;
+  const isYou = p => p.human && humans() === 1;
+  const subj = p => isYou(p) ? 'Du' : p.name;
+
+  /* ---------- regler ---------- */
+  const suitNow = () => G.wish != null ? G.wish : suit(top(G.pile));
+  // Kan akkurat dette kortet legges på bunken?
+  function matches(id) {
+    if (G.due) return rank(id) === 2;                                      // må svare med en 2-er, eller trekke
+    if (rank(id) === 8) return !(rules.first8 && G.turns < G.players.length);
+    return suit(id) === suitNow() || (G.wish == null && rank(id) === rank(top(G.pile)));
+  }
+  const same = ids => ids.every(id => rank(id) === rank(ids[0]));
+  const okSet = ids => ids.length > 0 && same(ids) && (ids.length === 1 || rules.multi) && ids.some(matches);
+  // Kortet som passer må ligge underst. Det du valgte sist, havner øverst og bestemmer fargen.
+  const order = ids => ids.every(matches) ? ids.slice() : ids.filter(matches).concat(ids.filter(id => !matches(id)));
+  function grow(p, ids, id) {
+    const s = ids.includes(id) ? ids.slice() : ids.concat(id);
+    if (okSet(s)) return s;
+    if (rules.multi) { const m = p.hand.find(x => x !== id && rank(x) === rank(id) && matches(x)); if (m != null) return [m, id]; }
+    return ids.length ? grow(p, [], id) : null;
+  }
+  const hasLegal = p => p.hand.some(matches);
+  const stockLeft = () => G.deck.length > 0 || G.pile.length > 1;
+  const canDraw = p => !G.due && !G.pick && G.drawn < rules.draws && stockLeft() && (rules.free || !hasLegal(p));
+  const canPass = p => !G.due && !G.pick && (G.drawn > 0 || !hasLegal(p)) && !(canDraw(p) && !hasLegal(p));
+
+  /* ---------- ny runde ---------- */
+  const rnd = n => { const r = new Uint32Array(1); crypto.getRandomValues(r); return r[0] % n; };
+  function shuffled(a) { const d = a.slice(); for (let i = d.length - 1; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; }
+  function newRound() {
+    const s = shared();
+    const ps = s.players.slice(0, s.n).map((p, k) => ({ name: p.name.trim() || (p.human ? 'Spiller' : 'Maskin'), human: p.human, seat: SEATS[k], hand: [], place: 0, act: '' }))
+      .sort((a, b) => ORDER.indexOf(a.seat) - ORDER.indexOf(b.seat));
+    const d = shuffled([...Array(52).keys()]);
+    for (const p of ps) p.hand = d.splice(0, rules.deal);
+    // Første kort i bunken skal ikke være en åtter.
+    const k = d.findIndex(id => rank(id) !== 8), first = d.splice(k, 1)[0];
+    // Den som begynner, går på rundgang fra runde til runde. Første gang trekkes det.
+    const last = ps.findIndex(p => p.seat === lastStart), t = last < 0 ? rnd(ps.length) : (last + 1) % ps.length;
+    lastStart = ps[t].seat; ps[t].act = 'Begynner';
+    G = { players: ps, deck: d, pile: [first], turn: t, turns: 0, phase: 'play', wish: null, pick: false, drawn: 0, due: 0, call: null, idle: 0, fresh: null };
+    sel = []; busy = false; hideAll(); dealAnim(); save();
+  }
+  let lastStart = '';
+
+  /* ---------- handlinger ---------- */
+  function drawTo(p, n) {
+    let k = 0;
+    for (; k < n; k++) {
+      if (!G.deck.length) {                                                // tom kortstokk: bunken stokkes på nytt, øverste kort blir liggende
+        if (G.pile.length < 2) break;
+        const t = G.pile.pop(); G.deck = shuffled(G.pile); G.pile = [t]; K.toast('Bunken er stokket og ble ny kortstokk.');
+      }
+      const id = G.deck.pop(); p.hand.push(id); if (showHand(p)) airQ.push(id);
+    }
+    if (k) K.snd('flip');
+    return k;
+  }
+  // Glemte spilleren å si «Olsen» før neste gjorde noe?
+  function settleCall(pi) {
+    const c = G.call; if (!c || c.pi === pi) return;
+    G.call = null; const p = G.players[c.pi];
+    if (p.place || p.hand.length !== 1) return;
+    if (Date.now() - c.t < 3000) return;                                   // neste var så rask at det ikke var tid til å si det
+    const n = drawTo(p, 3);
+    p.act = 'Glemte å si «Olsen» og trakk ' + nCards(n);
+    K.toast(subj(p) + ' glemte å si «Olsen» og trakk ' + nCards(n) + '.');
+  }
+  function sayOlsen() {
+    const c = G.call; if (!c) return;
+    const p = G.players[c.pi]; G.call = null; p.act = 'Sa «Olsen!»'; K.snd('pair'); render(); save();
+  }
+  function doPlay(pi, ids) {
+    const p = G.players[pi]; settleCall(pi);
+    ids = order(ids); sel = [];
+    p.hand = p.hand.filter(id => !ids.includes(id));
+    G.pile.push(...ids); G.fresh = ids.slice(); G.wish = null; G.idle = 0;
+    if (rules.two && rank(ids[0]) === 2) G.due += 2 * ids.length;
+    if (!p.human && K.anim()) ids.forEach(id => { const e = els[id]; e.classList.add('slow'); setTimeout(() => e.classList.remove('slow'), 1000); });
+    p.act = (G.drawn ? 'Trakk ' + nCards(G.drawn) + ' og la ' : 'La ') + words(ids);
+    K.snd('place');
+    if (p.hand.length === 1 && rules.say) { if (p.human) G.call = { pi, t: Date.now() }; else p.act += ' og sa «Olsen!»'; }
+    if (rank(ids[0]) === 8) {
+      if (p.human) { G.pick = true; render(); save(); return; }
+      wish(pi, bestSuit(p.hand)); return;
+    }
+    endTurn(pi);
+  }
+  function wish(pi, s) {
+    const p = G.players[pi]; G.pick = false; G.wish = s; p.act += ' og vridde til ' + SUITS[s];
+    if (G.call) G.call.t = Date.now();
+    endTurn(pi);
+  }
+  function drawOne(pi) {
+    const p = G.players[pi]; settleCall(pi); sel = [];
+    if (G.due) { const n = drawTo(p, G.due); G.due = 0; G.idle = 0; p.act = 'Trakk ' + nCards(n) + ' og står over'; pause(() => endTurn(pi)); return; }
+    if (!canDraw(p)) return;
+    drawTo(p, 1); G.drawn++; G.idle = 0; p.act = 'Trakk ' + nCards(G.drawn);
+    if (!hasLegal(p) && !canDraw(p)) { p.act += ' og står over'; pause(() => endTurn(pi)); return; }
+    render(); save();
+  }
+  function pause(f) { const g = G; busy = true; render(); setTimeout(() => { if (G !== g) return; busy = false; f(); }, K.anim() ? 1200 : 500); }
+  function pass(pi) {
+    const p = G.players[pi]; settleCall(pi);
+    if (!G.drawn) G.idle++;
+    p.act = G.drawn ? 'Trakk ' + nCards(G.drawn) + ' og står over' : 'Står over';
+    endTurn(pi);
+  }
+  function endTurn(pi) {
+    sel = []; G.drawn = 0; G.turns++;
+    const p = G.players[pi];
+    if (!p.hand.length && !p.place) { p.place = 1 + G.players.filter(q => q.place).length; p.act += ' – ferdig!'; }
+    const left = G.players.filter(q => !q.place);
+    // Runden er over når én sitter igjen (eller når første er ferdig), eller hvis alt har låst seg.
+    if (left.length < 2 || (rules.stop && left.length < G.players.length) || G.idle >= left.length * 2) {
+      const done = G.players.length - left.length;
+      left.forEach(q => { q.place = done + 1 + left.filter(x => x.hand.length < q.hand.length).length; });
+      G.phase = 'over'; G.call = null; render(); save(); setTimeout(showEnd, 900); return;
+    }
+    let i = pi; do { i = (i + 1) % G.players.length; } while (G.players[i].place);
+    G.turn = i; render(); save();
+  }
+
+  /* ---------- maskinspiller ---------- */
+  function bestSuit(hand) {
+    const c = [0, 0, 0, 0]; hand.forEach(id => { if (rank(id) !== 8) c[suit(id)]++; });
+    const m = Math.max(...c), w = [0, 1, 2, 3].filter(s => c[s] === m); return w[rnd(w.length)];
+  }
+  function aiMove() {
+    if (!G || G.phase !== 'play' || busy) return;
+    const pi = G.turn, p = G.players[pi]; if (p.human) return;
+    let best = null, bs = -1;
+    for (const a of p.hand.filter(id => matches(id) && rank(id) !== 8)) {
+      const mates = rules.multi ? p.hand.filter(x => x !== a && rank(x) === rank(a)) : [], rest = p.hand.filter(x => rank(x) !== rank(a) || !rules.multi && x !== a);
+      const inSuit = id => rest.filter(x => suit(x) === suit(id) && rank(x) !== 8).length;
+      const free = mates.slice().sort((x, y) => inSuit(x) - inSuit(y));       // flest av samme farge på hånden skal ligge øverst
+      const ids = order([a].concat(free)), sc = ids.length * 3 + inSuit(top(ids)) + (rules.two && rank(a) === 2 ? 1 : 0);
+      if (sc > bs) { bs = sc; best = ids; }
+    }
+    if (best) { doPlay(pi, best); return; }
+    const e = p.hand.filter(id => rank(id) === 8 && matches(id));
+    if (e.length) { doPlay(pi, rules.multi && e.length === p.hand.length ? e : [e[0]]); return; }
+    if (G.due || canDraw(p)) drawOne(pi); else pass(pi);
+  }
+  function schedule() {
+    clearTimeout(aiT);
+    if (!G || G.phase !== 'play' || busy || document.body.dataset.game !== 'olsen') return;
+    // Venter litt ekstra når et menneske skal rekke å si «Olsen».
+    if (!G.players[G.turn].human) aiT = setTimeout(aiMove, G.call ? 5000 : K.anim() ? (G.drawn ? 1100 : 1900) : 800);
+  }
+
+  /* ---------- menneskelig spiller ---------- */
+  const activeHuman = () => G && G.phase === 'play' && G.players[G.turn].human ? G.turn : -1;
+  const showHand = p => p.human && (!shared().rules.hide || humans() === 1 || G.phase === 'over' || G.players.indexOf(p) === activeHuman());
+  const ownerOf = id => G.players.findIndex(p => p.hand.includes(id));
+  function need() {
+    if (G.due) return 'en 2-er';
+    const t = top(G.pile), r = rank(t), v = { 1: 'ess', 11: 'knekt', 12: 'dame', 13: 'konge' }[r] || (r + '-er');
+    return SUITS[suitNow()] + (G.wish == null ? ', ' + v : '') + (rules.first8 && G.turns < G.players.length ? '' : ' eller en 8-er');
+  }
+  function onCard(id) {
+    if (busy || !G || G.pick) return;
+    const hi = activeHuman(), oi = ownerOf(id); if (hi < 0) return;
+    if (oi < 0) { if (G.pile.includes(id)) onPile(); else if (G.deck.includes(id)) onDeck(); return; }
+    if (oi !== hi) return;
+    K.audio();
+    if (sel.includes(id)) { sel = sel.filter(x => x !== id); if (!okSet(sel)) sel = []; render(); return; }
+    const g = grow(G.players[hi], sel, id);
+    if (!g) { nope(id); K.toast('Du må legge ' + need() + '.'); return; }
+    sel = g; render();
+  }
+  function playSel() { const hi = activeHuman(); if (hi >= 0 && okSet(sel)) doPlay(hi, sel.slice()); else { sel = []; render(); } }
+  function onPile() { if (busy || !G || G.pick || activeHuman() < 0) return; if (sel.length) playSel(); }
+  function onDeck() {
+    const hi = activeHuman(); if (busy || !G || G.pick || hi < 0) return;
+    const p = G.players[hi]; K.audio();
+    if (G.due || canDraw(p)) { drawOne(hi); return; }
+    K.toast(hasLegal(p) ? (G.drawn ? 'Kortet du trakk passer. Legg det, eller stå over.' : 'Du har kort som passer. Legg ' + need() + '.') : 'Du kan ikke trekke flere kort. Trykk «Stå over».');
+  }
+  function nope(id) { if (!K.anim()) return; const e = els[id]; e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); setTimeout(() => e.classList.remove('nope'), 400); K.snd('nope'); }
+
+  /* ---------- dra og slipp ---------- */
+  let drag = null, eatClick = 0;
+  function dragStart(e) {
+    if (busy || !G || drag || G.pick || (e.button != null && e.button > 0)) return;
+    const c = e.target.closest && e.target.closest('.ic'); if (!c) return;
+    const id = +c.dataset.id, hi = activeHuman(); if (hi < 0 || ownerOf(id) !== hi) return;
+    const g = grow(G.players[hi], sel, id);
+    drag = { pid: e.pointerId, id, ids: sel.includes(id) ? sel.slice() : g && !okSet([id]) ? g : [id], x: e.clientX, y: e.clientY, on: false };
+  }
+  function overPile(e) {
+    const st = stage.getBoundingClientRect(), x = e.clientX - st.left, y = e.clientY - st.top, R = L.reg, m = 14;
+    return x > R.l - m && x < R.r + m && y > R.t - m && y < R.b + m;
+  }
+  function dragMove(e) {
+    const d = drag; if (!d || e.pointerId !== d.pid) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) { if (dx * dx + dy * dy < 100) return; d.on = true; }
+    d.ids.forEach((id, k) => { const el = els[id]; el.classList.add('held'); el.style.zIndex = 1500 + k; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (el._rot || 0) + 'deg) scale(1.06)'; });
+    $('oPileHit').classList.toggle('over', overPile(e));
+  }
+  function dragEnd(e, cancel) {
+    const d = drag; if (!d || e.pointerId !== d.pid) return;
+    drag = null; $('oPileHit').classList.remove('over'); if (!d.on) return;
+    eatClick = Date.now(); d.ids.forEach(id => els[id].classList.remove('held'));
+    const hi = activeHuman();
+    if (cancel || busy || hi < 0 || !overPile(e)) { render(); return; }
+    if (!okSet(d.ids)) { render(); nope(d.id); K.toast('Du må legge ' + need() + '.'); return; }
+    doPlay(hi, d.ids);
+  }
+  if (window.PointerEvent) {
+    stage.addEventListener('pointerdown', dragStart); window.addEventListener('pointermove', dragMove);
+    window.addEventListener('pointerup', e => dragEnd(e, false)); window.addEventListener('pointercancel', e => dragEnd(e, true));
+  } else {
+    const each = (e, f) => { for (const q of e.changedTouches) f({ target: q.target, pointerId: q.identifier, clientX: q.clientX, clientY: q.clientY }); };
+    stage.addEventListener('touchstart', e => each(e, dragStart), { passive: true });
+    stage.addEventListener('touchmove', e => { if (drag) e.preventDefault(); each(e, dragMove); }, { passive: false });
+    stage.addEventListener('touchend', e => each(e, q => dragEnd(q, false))); stage.addEventListener('touchcancel', e => each(e, q => dragEnd(q, true)));
+  }
+  stage.addEventListener('dragstart', e => e.preventDefault());
+  stage.addEventListener('click', e => { if (Date.now() - eatClick < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+  stage.addEventListener('click', e => {
+    const c = e.target.closest('.ic'); if (c) { onCard(+c.dataset.id); return; }
+    const b = e.target.closest('button[data-a]'); if (!b || !G) return;
+    const a = b.dataset.a; if (a === 'say') { sayOlsen(); return; }
+    const hi = activeHuman(); if (busy || hi < 0) return;
+    if (a === 'suit') { if (G.pick) wish(hi, +b.dataset.s); }
+    else if (G.pick) return;
+    else if (a === 'play') playSel();
+    else if (a === 'draw') drawOne(hi);
+    else if (a === 'pass') { if (canPass(G.players[hi])) pass(hi); }
+    else if (a === 'all') { const r = rank(sel[0]); sel = sel.concat(G.players[hi].hand.filter(id => rank(id) === r && !sel.includes(id))); render(); }
+  });
+  $('oPileHit').addEventListener('click', onPile);
+  $('oDeckHit').addEventListener('click', onDeck);
+
+  /* ---------- oppsett av bordet ---------- */
+  const ROW = .52;                                                          // hvor mye av raden bak som synes
+  function rowsFor(cw, n, span) {
+    const step = K.bigNum() ? cw * .52 : K.fiOf(cw) * 1.1 + cw * .05, cap = Math.max(1, Math.floor((span - 16 - cw) / step) + 1);
+    return Math.ceil(n / cap);
+  }
+  function geo() {
+    const W = stage.clientWidth, H = stage.clientHeight, P = G.players, at = s => P.find(p => p.seat === s);
+    const side = s => s === 'left' || s === 'right';
+    const cpuW = sc => Math.round(Math.min(62, Math.max(30, sc * .5)));
+    // Er sidene maskiner, får topp og bunn hele bredden, og sidene står mellom dem.
+    const wide = !P.some(p => side(p.seat) && p.human) && P.some(p => side(p.seat)), hints = shared().hints;
+    let o = null;
+    for (let x = 180; x >= 24; x -= 2) {
+      const cc = cpuW(x), cwP = Math.round(Math.max(Math.min(x * .8, 120), 44)), rows = {};
+      const Tcpu = s => side(s) ? Math.max(cc * 1.9, 92) : 8 + cc * 1.4 + 40;
+      const Th = r => 10 + x * 1.4 * (1.08 + (r - 1) * ROW) + 34;
+      // sidene først (de tar hele høyden), så topp og bunn med det som er igjen av bredden
+      const T = { left: 0, right: 0, top: 0, bottom: 0 }; let ok = true;
+      for (const s of ['left', 'right', 'top', 'bottom']) {
+        const p = at(s); if (!p) continue;
+        if (!p.human) { T[s] = Tcpu(s); continue; }
+        const span = side(s) ? H - 8 : W - (wide ? 0 : T.left + T.right) - 16, r = rowsFor(x, Math.max(p.hand.length, 5), span);
+        if (r > 3 && x > 24) { ok = false; break; }
+        rows[s] = Math.min(r, 3); T[s] = Th(rows[s]);
+      }
+      const pads = (at('top') && at('top').human ? 20 : 0) + (at('bottom') && at('bottom').human ? 20 : 0);
+      const midW = W - T.left - T.right, midH = H - T.top - T.bottom - pads, beside = midW > cwP * 2.8 + 200;   // plass til hint ved siden av bunken?
+      if (x > 24 && (!ok || midH < cwP * 1.4 + (hints && !beside ? 92 : 28) || midW < cwP * 2.9 || (wide && midH < cc * 1.4 + 130))) continue;
+      o = { W, H, sc: x, cwP, chP: Math.round(cwP * 1.4), seats: {} };
+      for (const p of P) o.seats[p.seat] = { cw: p.human ? x : cc, ch: Math.round((p.human ? x : cc) * 1.4), T: T[p.seat], rows: rows[p.seat] || 1, side: side(p.seat), span: side(p.seat) ? (wide ? H - T.top - T.bottom - 6 : H - 8) : W - (wide ? 0 : T.left + T.right) - 16 };
+      o.cx = T.left + midW / 2; o.cy = T.top + (H - T.top - T.bottom) / 2; o.sy = wide ? o.cy : H / 2;
+      const pad = s => at(s) && at(s).human ? 20 : 0;
+      o.reg = { t: T.top + pad('top'), b: H - T.bottom - pad('bottom'), l: T.left + pad('left'), r: W - T.right - pad('right') };
+      // hint under kortene på smale skjermer
+      if (hints && !beside) { const f = o.reg.b - o.reg.t - o.chP, up = !(at('bottom') && at('bottom').human); o.cy = up ? o.reg.b - 10 - o.chP / 2 : o.reg.t + Math.min(f / 2, Math.max(12, f - 84)) + o.chP / 2; }
+      break;
+    }
+    return o;
+  }
+  function toG(seat, lx, ly) {
+    const W = L.W, H = L.H;
+    if (seat === 'bottom') return [L.cx + lx, H - ly];
+    if (seat === 'top') return [L.cx - lx, ly];
+    if (seat === 'left') return [ly, L.sy + lx];
+    return [W - ly, L.sy - lx];
+  }
+  function place(id, x, y, rot, cw, z, up, cls) {
+    const e = els[id], ch = Math.round(cw * 1.4), fi = K.fiOf(cw);
+    if (e._cw !== cw || e._fi !== fi) {
+      e._cw = cw; e._fi = fi;
+      e.style.cssText += ';width:' + cw + 'px;height:' + ch + 'px;--cw:' + cw + 'px;--ch:' + ch + 'px;--fi:' + fi + 'px;--r:' + Math.round(cw * .09) + 'px;--band:' + Math.round(ch * .3) + 'px';
+    }
+    e.style.left = Math.round(x - cw / 2) + 'px'; e.style.top = Math.round(y - ch / 2) + 'px';
+    e._r0 = e._rot == null ? 0 : e._rot; e._rot = rot;
+    e.style.transform = 'rotate(' + rot + 'deg)'; e.style.zIndex = z; e.style.opacity = '';
+    if (airQ.includes(id)) { e._upT = up; e._zT = z; } else if (!e._fly) e.classList.toggle('down', !up);
+    e.className = e.className.replace(/\b(can|dim|selc|fresh|hd)\b/g, '').replace(/\s+/g, ' ') + (cls ? ' ' + cls : '');
+  }
+  // Hånden sorteres etter farge (svart og rød annenhver), åtterne til slutt.
+  const sorted = h => h.slice().sort((a, b) => (rank(a) === 8) - (rank(b) === 8) || SORT[suit(a)] - SORT[suit(b)] || rank(a) - rank(b));
+  function layHuman(p, s, rot, bar, my, vis) {
+    const h = sorted(p.hand), n = h.length, per = Math.ceil(n / s.rows), { cw, ch } = s, hints = shared().hints;
+    for (let r = 0; r < s.rows; r++) {
+      const row = h.slice(r * per, (r + 1) * per), m = row.length;
+      const fan = s.rows === 1 && m > 1 ? Math.min(20, 5 * (m - 1)) : 0, step = m > 1 ? Math.min(cw * .9, (s.span - 16 - cw - (fan ? ch * .2 : 0)) / (per - 1)) : 0;
+      row.forEach((id, k) => {
+        const u = m > 1 ? k / (m - 1) * 2 - 1 : 0, on = sel.includes(id);
+        const y = 10 + ch * .55 + (s.rows - 1 - r) * ch * ROW + (on ? ch * .16 : 0) - (fan ? u * u * ch * .05 : 0);
+        const [gx, gy] = toG(p.seat, (k - (m - 1) / 2) * step, y);
+        place(id, gx, gy, rot + u * fan / 2, cw, 40 + r * 30 + k, vis, 'hd ' + (on ? 'selc' : hints && my && vis && !G.pick && !busy ? (grow(p, sel, id) ? 'can' : 'dim') : ''));
+      });
+    }
+    const bw = bar.offsetWidth, off = Math.max(0, Math.min(s.span * .25, s.span / 2 - bw / 2 - 10)), [x, y] = toG(p.seat, off, s.T - 4);
+    bar.style.left = (x - bw / 2) + 'px'; bar.style.top = (y - bar.offsetHeight / 2) + 'px'; bar.style.transform = 'rotate(' + rot + 'deg)';
+  }
+  function layCpu(p, s, bar) {
+    const h = p.hand, n = h.length, hn = Math.min(n, 12), { cw, ch } = s, end = G.phase === 'over';
+    if (s.side) {
+      const x = p.seat === 'left' ? s.T / 2 : L.W - s.T / 2, bh = bar.offsetHeight, step = Math.min(ch * .3, (s.span - bh - ch - 26) / Math.max(1, hn - 1));
+      const tot = bh + 10 + ch + (hn - 1) * step; let y = L.sy - tot / 2;
+      bar.style.left = (x - bar.offsetWidth / 2) + 'px'; bar.style.top = y + 'px'; y += bh + 10 + ch / 2;
+      h.forEach((id, k) => place(id, x, y + Math.min(k, hn - 1) * step, 0, cw, 2 + k, end, '')); return;
+    }
+    const step = Math.min(cw * .5, (s.span - 20 - cw) / Math.max(1, hn - 1)), rowY = 8 + ch * .5, tp = p.seat === 'top';
+    h.forEach((id, k) => place(id, L.cx + (Math.min(k, hn - 1) - (hn - 1) / 2) * step, tp ? rowY : L.H - rowY, 0, cw, 2 + k, end, ''));
+    bar.style.maxWidth = (s.span - 12) + 'px';
+    const by = tp ? s.T - 20 : L.H - (s.T - 20);
+    bar.style.left = (L.cx - bar.offsetWidth / 2) + 'px'; bar.style.top = (by - bar.offsetHeight / 2) + 'px';
+  }
+  function render() {
+    if (!G || document.body.dataset.game !== 'olsen' || !stage.clientWidth) return;
+    L = geo();
+    const hi = activeHuman(), hints = shared().hints;
+    for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove();
+    G.players.forEach((p, pi) => {
+      const s = L.seats[p.seat], rot = ROT[p.seat], on = G.phase === 'play' && G.turn === pi;
+      const bg = document.createElement('div'); bg.className = 'seatbg' + (on ? ' on' : '');
+      const [bx, by] = toG(p.seat, 0, s.T / 2);
+      bg.style.cssText = 'width:' + s.span + 'px;height:' + (s.T - 6) + 'px;left:' + (bx - s.span / 2) + 'px;top:' + (by - (s.T - 6) / 2) + 'px;transform:rotate(' + rot + 'deg)';
+      stage.appendChild(bg);
+      const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (p.human ? ' hum' : ' cpu') + (!p.human && s.side ? ' col' : '');
+      bar.innerHTML = seatHTML(p, pi, on); if (!p.human && s.side) bar.style.width = (s.T - 12) + 'px';
+      if (p.human) bar.style.maxWidth = (s.span - 16) + 'px';
+      stage.appendChild(bar);
+      if (p.human) layHuman(p, s, rot, bar, pi === hi, showHand(p)); else layCpu(p, s, bar);
+    });
+    // midten: kortstokk og bunke
+    const { cwP, chP, reg: R } = L; let dx = L.cx - cwP * .68, px = L.cx + cwP * .68;
+    if (hints && !G.pick && R.r - (px + cwP * .8) < 190 && R.r - R.l > cwP * 2.6 + 190) { dx = R.l + 14 + cwP / 2; px = dx + cwP * 1.36; }
+    G.deck.forEach((id, k) => place(id, dx - Math.min(k, 8) * .6, L.cy - Math.min(k, 8) * .6, 0, cwP, 100 + k, false, ''));
+    const n = G.pile.length;
+    G.pile.forEach((id, k) => { const b = n - 1 - k; place(id, px - Math.min(b, 3) * cwP * .05, L.cy, b ? (id * 37 % 13 - 6) : 0, cwP, 200 + k, true, G.fresh && G.fresh.includes(id) && G.phase === 'play' && !b ? 'fresh' : ''); });
+    const box = (e, x) => e.style.cssText = 'left:' + (x - cwP / 2 - 6) + 'px;top:' + (L.cy - chP / 2 - 6) + 'px;width:' + (cwP + 12) + 'px;height:' + (chP + 12) + 'px';
+    const hit = $('oPileHit'), dh = $('oDeckHit'); box(hit, px); box(dh, dx);
+    hit.classList.toggle('ready', sel.length > 0);
+    const p = hi >= 0 ? G.players[hi] : null, dr = !!p && !busy && !G.pick && (G.due > 0 || canDraw(p));
+    dh.hidden = !p; dh.classList.toggle('ready', dr && hints); dh.classList.toggle('urge', dr && hints && !hasLegal(p));
+    $('oDeckN').textContent = G.deck.length; $('oDeckN').hidden = !G.deck.length;
+    $('oDeckN').style.cssText = 'left:' + (dx - cwP / 2 - 10) + 'px;top:' + (L.cy - chP / 2 - 10) + 'px';
+    // valgt farge etter en åtter: stort merke på bunken, vendt mot den som har tur
+    const reader = G.phase === 'play' && G.players[G.turn].human ? G.players[G.turn] : G.players.find(q => q.human), rr = ROT[reader.seat], vert = rr === 90 || rr === -90;
+    const w = $('oWish'), ws = Math.max(52, Math.round(cwP * .62)); w.hidden = G.wish == null;
+    if (G.wish != null) {
+      w.className = 'oWish ' + (G.wish === 1 || G.wish === 2 ? 'r' : 'k'); w.innerHTML = K.svgS(G.wish); w.setAttribute('aria-label', 'Fargen er ' + SUITS[G.wish]);
+      w.style.cssText = 'width:' + ws + 'px;height:' + ws + 'px;left:' + (px - ws / 2) + 'px;top:' + (L.cy - ws / 2) + 'px;transform:rotate(' + rr + 'deg)';
+    }
+    // velg farge
+    const pk = $('oPick'); pk.hidden = !(G.pick && p);
+    if (!pk.hidden) {
+      pk.innerHTML = '<b>Velg farge</b><div>' + [0, 1, 3, 2].map(s => '<button type="button" data-a="suit" data-s="' + s + '" class="' + (s === 1 || s === 2 ? 'r' : 'k') + '" aria-label="' + SUITS[s] + '">' + K.svgS(s) + '</button>').join('') + '</div>';
+      const room = (vert ? R.b - R.t : R.r - R.l) - 24, bs = Math.round(Math.max(48, Math.min(84, (room - 62) / 4)));
+      pk.style.cssText = '--bs:' + bs + 'px;left:' + ((R.l + R.r) / 2) + 'px;top:' + L.cy + 'px;transform:translate(-50%,-50%) rotate(' + rr + 'deg)';
+    }
+    layMsg(dx, px, rr, vert, reader);
+    // topplinjen
+    $('oTurn').hidden = false; stage.classList.toggle('many', humans() > 1);
+    const ap = G.players[G.turn];
+    $('oTurn').textContent = G.phase === 'over' ? 'Runden er ferdig' : ap.human ? 'Din tur' + (isYou(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
+    const nowS = suitNow(), c = $('oSuitC'); c.hidden = false; c.innerHTML = '<span class="lb">Farge</span><span class="oS ' + (nowS === 1 || nowS === 2 ? 'r' : 'k') + '">' + K.svgS(nowS) + '</span>'; c.setAttribute('aria-label', 'Fargen er ' + SUITS[nowS]);
+    document.body.classList.toggle('noanim', !K.anim());
+    const q = airQ; airQ = []; q.forEach((id, k) => fly(els[id], k * 140));
+    schedule();
+  }
+  function layMsg(dx, px, rr, vert, reader) {
+    const msg = $('oMsg'), { cwP, chP, reg: R } = L, t = hintText(reader);
+    msg.innerHTML = '<span class="l1"></span>'; msg.firstChild.textContent = t; msg.hidden = false; msg.style.transform = 'none'; msg.style.left = msg.style.top = '0';
+    const c = [{ x0: px + cwP * .62, x1: R.r - 8, y0: R.t + 8, y1: R.b - 8 }, { x0: R.l + 8, x1: dx - cwP * .7, y0: R.t + 8, y1: R.b - 8 },
+      { x0: R.l + 8, x1: R.r - 8, y0: L.cy + chP / 2 + 10, y1: R.b - 6 }, { x0: R.l + 8, x1: R.r - 8, y0: R.t + 6, y1: L.cy - chP / 2 - 10 }];
+    let best = null, bs = -1, mw0 = 0;
+    for (const a of c) {
+      const w = a.x1 - a.x0, h = a.y1 - a.y0, along = vert ? h : w, across = vert ? w : h; if (along < 110 || across < 34) continue;
+      const mw = Math.min(380, along - 8); msg.style.maxWidth = mw + 'px';
+      if (msg.offsetHeight > across - 4 || msg.offsetWidth > along) continue;
+      const sc = Math.min(along, 380) * Math.min(across, 110); if (sc > bs) { bs = sc; best = a; mw0 = mw; }
+    }
+    msg.hidden = !t || !best; if (msg.hidden) return;
+    msg.style.maxWidth = mw0 + 'px';
+    msg.style.transform = 'translate(-50%,-50%) translate(' + ((best.x0 + best.x1) / 2) + 'px,' + ((best.y0 + best.y1) / 2) + 'px) rotate(' + rr + 'deg)';
+  }
+  function hintText(p) {
+    if (!shared().hints || G.phase !== 'play' || busy || G.pick) return '';
+    if (G.call && G.players[G.call.pi].human) return (isYou(G.players[G.call.pi]) ? 'Du' : G.players[G.call.pi].name) + ' har ett kort igjen. Trykk «Si Olsen!»' + (G.players[G.turn].human ? ' før neste legger.' : ' før maskinen legger.');
+    if (!G.players[G.turn].human) return '';
+    if (sel.length > 1) return cardName(top(order(sel))).replace(/^./, c => c.toUpperCase()) + ' havner øverst. Kortet du velger sist, bestemmer fargen.';
+    if (G.due) return 'Legg en 2-er, eller trekk ' + G.due + ' kort og stå over.';
+    if (hasLegal(p)) return G.drawn ? 'Du kan legge ' + need() + ', eller stå over.' : 'Legg ' + need() + '.' + (canDraw(p) ? ' Eller trekk fra kortstokken.' : '');
+    return canDraw(p) ? 'Ingen kort passer. Trekk et kort fra kortstokken (' + (G.drawn + 1) + ' av ' + rules.draws + ').' : 'Ingen kort passer, og det er ingen kort å trekke. Stå over.';
+  }
+  function seatHTML(p, pi, on) {
+    const pl = p.place && G.phase === 'over' ? ' · ' + p.place + '. plass' : p.place ? ' · ferdig' : '', nm = '<span class="nm">' + esc(p.name) + pl + '</span>';
+    const act = shared().act && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
+    if (!p.human) return nm + (p.place ? '' : '<span class="ct">' + (on ? 'tenker …' : p.hand.length === 1 ? '1 kort igjen' : p.hand.length + ' kort') + '</span>') + act;
+    const btn = (a, t, go) => '<button type="button" data-a="' + a + '"' + (go ? ' class="go"' : '') + '>' + t + '</button>';
+    const say = G.call && G.call.pi === pi && G.phase === 'play' ? btn('say', 'Si «Olsen!»', true) : '';
+    if (!on || busy) return say || act + nm;
+    if (G.pick) return say || '<span class="nm">Velg farge</span>';
+    const turn = '<span class="nm">Din tur' + (humans() > 1 && p.name !== 'Du' ? ', ' + esc(p.name) : '') + '</span>';
+    if (sel.length) {
+      const all = rules.multi ? p.hand.filter(id => rank(id) === rank(sel[0])).length : 1;
+      return (all > sel.length ? btn('all', 'Velg alle ' + all) : '') + btn('play', 'Legg ut' + (sel.length > 1 ? ' ' + sel.length + ' kort' : ''), true);
+    }
+    if (G.due) return turn + btn('draw', 'Trekk ' + G.due + ' kort', !hasLegal(p));
+    if (canPass(p)) return turn + btn('pass', 'Stå over', !hasLegal(p));
+    if (!hasLegal(p)) return btn('draw', 'Trekk kort (' + (G.drawn + 1) + ' av ' + rules.draws + ')', true);
+    return turn;
+  }
+  function fly(e, delay) {
+    if (!K.anim() || !e.animate) { e.classList.toggle('down', !e._upT); return; }
+    e._fly = 1; e.classList.add('slow'); const r0 = e._r0 || 0, r1 = e._rot || 0, P = 'perspective(700px) rotate(';
+    setTimeout(() => {
+      e.style.zIndex = 900;
+      const a = e.animate([{ transform: P + r0 + 'deg) translateY(0) scale(1) rotateY(0deg)' }, { transform: P + (r0 + r1) / 2 + 'deg) translateY(-30%) scale(1.2) rotateY(90deg)', offset: .45 }, { transform: P + r1 + 'deg) translateY(0) scale(1) rotateY(0deg)' }], { duration: 600, easing: 'ease-in-out' });
+      setTimeout(() => e.classList.toggle('down', !e._upT), 270);
+      const end = () => { e._fly = 0; e.classList.remove('slow'); e.style.zIndex = e._zT; e.classList.toggle('down', !e._upT); };
+      a.onfinish = end; a.oncancel = end;
+    }, delay);
+  }
+  function dealAnim() {
+    if (!K.anim()) { render(); return; }
+    const W = stage.clientWidth, H = stage.clientHeight; stage.classList.add('nt');
+    els.forEach(e => { e.style.left = (W / 2 - 30) + 'px'; e.style.top = (H / 2 - 42) + 'px'; e.style.transform = 'rotate(0deg)'; e.classList.add('down'); });
+    void stage.offsetWidth; stage.classList.remove('nt');
+    els.forEach((e, id) => e.style.transitionDelay = (id % 27) * 18 + 'ms'); render();
+    setTimeout(() => els.forEach(e => e.style.transitionDelay = ''), 1200);
+  }
+  function hideAll() { ['iSetup', 'iEnd', 'iAsk', 'iRules'].forEach(i => $(i).hidden = true); }
+  function showEnd() {
+    if (!G || G.phase !== 'over' || document.body.dataset.game !== 'olsen') return;
+    const P = G.players.slice().sort((a, b) => a.place - b.place), w = P[0], out = w.hand.length === 0;
+    $('iEndT').textContent = out ? (isYou(w) ? 'Du vant!' : w.name + ' vant!') : 'Runden låste seg';
+    $('iEndList').innerHTML = P.map(p => '<li><b>' + p.place + '.</b> ' + esc(p.name) + (p.hand.length ? ' <small>(' + nCards(p.hand.length) + ' igjen)</small>' : '') + '</li>').join('');
+    $('iEnd').hidden = false; K.snd('win');
+  }
+
+  /* ---------- regelside i menyen ---------- */
+  const page = $('pg-orules');
+  function renderRules() {
+    page.querySelectorAll('input[data-o]').forEach(i => { const v = rules[i.dataset.o]; i.checked = i.type === 'radio' ? +i.value === v : !!v; });
+    $('oRuleNote').textContent = live() ? 'Endringer gjelder med en gang, bortsett fra antall kort ved utdeling, som gjelder fra neste runde.' : 'Reglene varierer fra bord til bord. Velg slik dere pleier å spille.';
+  }
+  page.addEventListener('change', e => {
+    const i = e.target; if (!i.dataset.o) return;
+    rules[i.dataset.o] = i.type === 'radio' ? +i.value : i.checked;
+    if (G) { sel = []; if (!rules.two) G.due = 0; if (!rules.say) G.call = null; if (!busy) render(); }
+    save();
+  });
+  const live = () => !!G && G.phase === 'play';
+
+  /* ---------- knapper, lagring, inn og ut ---------- */
+  $('oNewB').onclick = () => { if (live()) $('iAsk').hidden = false; else if (G) newRound(); else window.Idiot.openPlayers(); };
+  $('oPlB').onclick = () => window.Idiot.openPlayers();
+  $('oRuleB').onclick = () => $('iRuleB').click();
+  $('oOptB').onclick = () => window.openSettings();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ rules, lastStart, G })); } catch (_) { } }
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) { rules = { ...DEF, ...d.rules }; lastStart = d.lastStart || ''; if (d.G && d.G.players && d.G.pile.length) G = d.G; } } catch (_) { }
+  const still = f => { stage.classList.add('nt'); f(); requestAnimationFrame(() => stage.classList.remove('nt')); };
+  let ro = null;
+  window.Olsen = {
+    enter() {
+      build(); paintFaces(); els.forEach(e => e._cw = 0);
+      if (!ro && window.ResizeObserver) { ro = new ResizeObserver(() => { if (G) still(render); }); ro.observe(stage); }
+      if (live()) {
+        busy = false; if (G.call) G.call.t = Date.now(); still(render);
+        // appen ble lukket mens «står over» ble vist
+        const p = G.players[G.turn]; if (p.human && G.drawn >= rules.draws && !hasLegal(p) && !G.pick) pass(G.turn);
+      } else {
+        G = null; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0');
+        ['oTurn', 'oSuitC', 'oWish', 'oPick', 'oMsg', 'oDeckN', 'oDeckHit'].forEach(i => $(i).hidden = true); window.Idiot.openPlayers();
+      }
+    },
+    leave() { clearTimeout(aiT); hideAll(); },
+    live, newRound, render, renderRules,
+    has: () => !!G,
+    rename(k, name, human) { const q = live() && G.players.find(p => p.seat === SEATS[k]); if (q && q.human === human) { q.name = name; if (!busy) render(); save(); } },
+    ruleText: () => rules.deal + ' kort hver, trekk opptil ' + rules.draws,
+    repaint() { if (!els.length) return; paintFaces(); els.forEach(e => e._cw = 0); if (G) render(); }
+  };
+})();

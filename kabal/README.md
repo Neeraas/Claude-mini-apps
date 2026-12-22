@@ -1,6 +1,6 @@
 # Anettes Ess
 
-Kabal og Idiot
+Kabal, Idiot og Olsen
 
 Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, norsk tekst og virker uten nett etter første besøk.
 
@@ -20,6 +20,9 @@ Reklamefri 7-kabal (Klondike) for iPad og iPhone. Den har illustrerte kort, nors
 - Statistikk per spillmål. Fungerer i stående og liggende format på alle iPhone- og iPad-størrelser.
 
 Kortkunsten er laget med Nano Banana Pro i Higgsfield. Hver farge er en «familie»: spar (svart hår, gotisk), hjerter (blond, rødt), ruter (kobberrødt hår, gull og brokade) og kløver (kastanjebrunt hår, nordisk). Tallkortene har like mange symboler som tallet.
+
+## Olsen (vri åtter)
+`olsen.js`. 2–4 spillere, mennesker og maskiner, samme spillerliste som Idiot. Legg samme farge eller tall; 8-er kan alltid legges og velger farge. Standard: 7 kort, trekk opptil 3, flere like samtidig, og «Si Olsen!» med ett kort igjen (3 straffekort). Valgfritt: 5–8 kort, trekk 1, trekk selv om du kan legge, ingen 8-ere i første runde, 2-er gir to kort til neste, stopp når første er ferdig. Kilder: Klikk.no «Hvem blir Olsen?», lex.dk «Olsen».
 
 ## Enheter
 Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPad Pro 13", stående og liggende. I liggende format ligger knapper og poeng i en kolonne til høyre, så kortene får hele høyden. Koden holder seg til JavaScript fra 2018 og har reserveløsninger for eldre Safari, så den skal kjøre fra iOS 12.
@@ -49,5 +52,5 @@ Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den ny
 - Idiot: snur du ett skjult kort til og det ikke er likt eller neste i serien, blir det liggende åpent til neste tur, og bunken tas ikke opp. Ett felles regelsjekk-punkt (`okSet`) for trykk, dra og snarvei. Fire like midt i en serie stikker ut bunken.
 - Én felles meny med sider: Bytt spill, Regler (Idiot) / Spillvarianter (kabal), Utseende, Appinnstillinger, og for kabal Tidligere spill, Statistikk og Slik spiller du. Lukkeknappen er alltid synlig. «Spillere» inneholder bare spillere.
 - Tidligere spill: de 200 siste kabalene kan spilles på nytt, med filter for vunnet/uløst.
-- Automatisk fullføring når alle kort på bordet er snudd, også med kort igjen i bunken.
+- Automatisk fullføring når alle kortene fra kortstokken er spilt og alle på bordet er snudd.
 - Idiot, bytterunden: kortet du drar avgjør hvor det slippes (ikke fingeren), og målet lyser blått. Zoom: knip med to fingre, ikke dobbelttrykk.

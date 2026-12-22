@@ -1,12 +1,13 @@
 // Lagrer hele kabalen på enheten, slik at den virker uten internett.
 // Øk VERSJON når filene endres, så henter iPaden/iPhonen den nye utgaven neste gang den er på nett.
-const VERSJON = 'kabal-v27';
+const VERSJON = 'kabal-v28';
 const FILER = [
   './',
   'index.html',
   'manifest.webmanifest',
   'solver.js',
   'idiot.js',
+  'olsen.js',
   'decks.js',
   'decks-art.js',
   'fonts/ah-400.woff2',

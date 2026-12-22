@@ -922,7 +922,10 @@
   }
 
   /* ---------- oppsettskjerm ---------- */
-  const live = () => !!G && (G.phase === 'play' || G.phase === 'swap');
+  // Spillerlisten, «ny runde?» og resultatlisten er felles for Idiot og Olsen. other() er Olsen når det er det som spilles.
+  const other = () => document.body.dataset.game === 'olsen' ? window.Olsen : null;
+  const mine = () => !!G && (G.phase === 'play' || G.phase === 'swap');
+  const live = () => other() ? other().live() : mine();
   function renderSetup() {
     const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     document.querySelectorAll('#iSetup input[name=in]').forEach(i => i.checked = +i.value === setup.n);
@@ -949,31 +952,34 @@
     }
     else if (i.dataset.r) {
       setup.rules[i.dataset.r] = i.checked;
-      if (live()) { G.rules[i.dataset.r] = i.checked; sel = []; if (!busy) render(); }
+      if (mine()) { G.rules[i.dataset.r] = i.checked; sel = []; if (!busy && !other()) render(); }
+      if (other() && other().has()) other().render();
     }
     renderSetup(); saveSetup();
   };
   $('iSetup').addEventListener('change', onSetup); $('pg-rules').addEventListener('change', onSetup);
   $('iSetup').addEventListener('input', e => { const m = /^pn(\d)$/.exec(e.target.id); if (m) { setup.players[+m[1]].name = e.target.value;
+    if (other()) { if (e.target.value.trim()) other().rename(+m[1], e.target.value.trim(), setup.players[+m[1]].human); saveSetup(); return; }
     const q = live() && G.players.find(p => p.seat === ['bottom', 'top', 'left', 'right'][+m[1]]);
     if (q && q.human === setup.players[+m[1]].human && e.target.value.trim()) { q.name = e.target.value.trim(); if (!busy) render(); }
     saveSetup(); } });
-  $('iStart').onclick = () => { if (!setup.players.slice(0, setup.n).some(p => p.human)) return; $('iSetup').hidden = true; newRound(); };
+  $('iStart').onclick = () => { if (!setup.players.slice(0, setup.n).some(p => p.human)) return; $('iSetup').hidden = true; saveSetup(); if (other()) other().newRound(); else newRound(); };
 
   /* ---------- meny ---------- */
   $('iNewB').onclick = () => { if (G && G.phase === 'play') $('iAsk').hidden = false; else { hideAll(); renderSetup(); if (G) newRound(); else $('iSetup').hidden = false; } };
-  $('iAskYes').onclick = () => { $('iAsk').hidden = true; newRound(); };
+  $('iAskYes').onclick = () => { $('iAsk').hidden = true; if (other()) other().newRound(); else newRound(); };
   $('iAskNo').onclick = () => { $('iAsk').hidden = true; };
   $('iPlB').onclick = () => { renderSetup(); $('iSetup').hidden = false; };
   $('iRuleB').onclick = () => { $('iHints').checked = !!setup.hints; $('iAct').checked = !!setup.act; $('iRules').hidden = false; };
-  $('iHints').onchange = e => { setup.hints = e.target.checked; save(); if (G) render(); };
-  $('iAct').onchange = e => { setup.act = e.target.checked; save(); if (G) render(); };
+  $('iHints').onchange = e => { setup.hints = e.target.checked; save(); if (other()) other().render(); else if (G) render(); };
+  $('iAct').onchange = e => { setup.act = e.target.checked; save(); if (other()) other().render(); else if (G) render(); };
   $('iRulesClose').onclick = () => { $('iRules').hidden = true; };
   $('iOptB').onclick = () => { renderSetup(); window.openSettings(); };
-  $('iToRules').onclick = () => window.openSettings('rules');
-  $('iAgain').onclick = () => { $('iEnd').hidden = true; newRound(); };
+  $('iToRules').onclick = () => window.openSettings(other() ? 'orules' : 'rules');
+  $('iAgain').onclick = () => { $('iEnd').hidden = true; if (other()) other().newRound(); else newRound(); };
+  $('iEndClose').onclick = () => { $('iEnd').hidden = true; };
   $('iChange').onclick = () => { $('iEnd').hidden = true; renderSetup(); $('iSetup').hidden = false; };
-  $('iSetupClose').onclick = () => { $('iSetup').hidden = true; if (!G) window.switchGame('kabal'); };
+  $('iSetupClose').onclick = () => { $('iSetup').hidden = true; if (!(other() ? other().has() : G)) window.switchGame('kabal'); };
 
   /* ---------- lagring ---------- */
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ setup, G })); } catch (_) { } }
@@ -992,8 +998,10 @@
       else { G = null; $('iTurn').hidden = true; $('iDeckC').hidden = true; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0'); renderSetup(); $('iSetup').hidden = false; }
     },
     leave() { clearTimeout(aiT); hideAll(); },
+    shared: () => setup,
+    openPlayers() { renderSetup(); $('iSetup').hidden = false; },
     ruleText() { const n = ['swap', 'five', 'series', 'twoAgain', 'chain', 'chance', 'chanceBurned', 'peek'].filter(r => setup.rules[r]).length; return n + ' av 8 valgfrie regler er på'; },
-    repaint() { paintFaces(); els.forEach(e => e._cw = 0); if (G) render(); }
+    repaint() { paintFaces(); els.forEach(e => e._cw = 0); if (G && document.body.dataset.game === 'idiot') render(); }
   };
   load();
 })();
