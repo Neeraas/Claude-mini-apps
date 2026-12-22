@@ -36,8 +36,6 @@ button:active:not(:disabled){transform:scale(.96)}
 .tbar{--u:min(16px,3.9vw);flex:none;display:flex;flex-wrap:nowrap;align-items:center;gap:calc(var(--u)*.4);padding:calc(env(safe-area-inset-top) + min(env(safe-area-inset-top),8px) + var(--u)*.3) calc(var(--u)*.5) calc(var(--u)*.3);background:rgba(0,0,0,.26);color:var(--on-felt);font-size:var(--u)}
 .tbar .ttl{display:flex;align-items:center;flex-wrap:nowrap;gap:calc(var(--u)*.3);flex:1 1 auto;min-width:0;overflow:hidden}
 .tbar h1{font-size:1.3em;line-height:1;margin:0;flex:none}
-.gbtn{font:inherit;background:none;color:inherit;display:flex;align-items:center;gap:1px;padding:0;min-height:2.75em;border-radius:10px;white-space:nowrap}
-.gbtn svg{width:.75em;height:.75em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .chip{display:inline-flex;align-items:center;gap:.3em;font-size:.95em;line-height:1;padding:.4em .55em;border-radius:99px;background:rgba(0,0,0,.28);color:var(--on-felt);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .chip b{font-weight:700}
 .chip[hidden]{display:none}
@@ -61,7 +59,7 @@ button:active:not(:disabled){transform:scale(.96)}
 <div id="app">
 <header id="top" class="tbar">
   <div class="ttl">
-  <h1><button id="gameBtn" class="gbtn" type="button" aria-label="Bytt spill">Kabal<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></h1>
+  <h1>Kabal</h1>
   <span class="chip" id="modeTag" hidden>Fargepar &#9827;&#xFE0E;&#9830;&#xFE0E; &#9829;&#xFE0E;&#9824;&#xFE0E;</span>
   <span class="chip" id="cSolv" hidden>Kan vinnes</span>
   <span class="cgrp"><span class="chip" id="cScore" aria-label="Poeng"><svg class="ci" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="lb" id="lScore">Poeng</span><b id="vScore">0</b></span>
@@ -73,7 +71,7 @@ button:active:not(:disabled){transform:scale(.96)}
   <button id="bNew" type="button" aria-label="Nytt spill" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg><span class="lg">Nytt spill</span><span class="sm">Nytt</span></button>
   <button id="bUndo" type="button" aria-label="Angre"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lg">Angre</span><span class="sm">Angre</span></button>
   <button id="bHint" type="button" aria-label="Tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span class="lg">Tips</span><span class="sm">Tips</span></button>
-  <button id="bMenu" type="button" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lg">Innstillinger</span><span class="sm">Meny</span></button>
+  <button id="bMenu" type="button" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lg">Meny</span><span class="sm">Meny</span></button>
 </nav>
 </header>
 
@@ -219,50 +217,31 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 <div id="idiot">
   <header class="tbar" id="iTop">
     <div class="ttl">
-      <h1><button id="iGameBtn" class="gbtn" type="button" aria-label="Bytt spill">Idiot<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></h1>
+      <h1>Idiot</h1>
       <span class="chip gold fit" id="iTurn" hidden></span>
       <span class="chip" id="iDeckC" hidden><svg class="ci" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 7v11a2 2 0 0 0 2 2"/></svg><span class="lb">Kortstokk</span><b id="iDeckV"></b></span>
     </div>
     <nav class="tnav" aria-label="Idiot">
       <button id="iNewB" type="button" aria-label="Ny runde" class="gold"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg><span class="lg">Ny runde</span><span class="sm">Ny</span></button>
-      <button id="iPlB" type="button" aria-label="Spillere og regler"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span class="lg">Spillere og regler</span><span class="sm">Spillere</span></button>
+      <button id="iPlB" type="button" aria-label="Spillere"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span class="lg">Spillere</span><span class="sm">Spillere</span></button>
       <button id="iRuleB" type="button" aria-label="Hjelp og hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17.2v.3"/></svg><span class="lg">Hjelp og hint</span><span class="sm">Hjelp</span></button>
-      <button id="iOptB" type="button" aria-label="Innstillinger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lg">Innstillinger</span><span class="sm">Meny</span></button>
+      <button id="iOptB" type="button" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lg">Meny</span><span class="sm">Meny</span></button>
     </nav>
   </header>
   <div id="iStage"><div id="iPileHit"></div><div id="iDeckHit" hidden></div><div id="iMsg"></div><div id="iDeckN"></div><div id="iBurnN"></div><div id="iBurn"></div></div>
 </div>
-<div class="modal" id="games" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="gT">
-    <h2 id="gT">Velg spill</h2>
-    <div class="gtiles">
-      <button type="button" class="gtile" data-g="kabal"><img data-c="13-1" alt=""><b>Kabal</b><small>7-kabal for én spiller</small></button>
-      <button type="button" class="gtile" data-g="idiot"><img data-c="11-3" alt=""><b>Idiot</b><small>2–4 spillere, mennesker og maskiner</small></button>
-    </div>
-    <div class="row"><button id="gClose" type="button" class="alt">Lukk</button></div>
-  </div>
-</div>
 <div class="modal" id="iSetup" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="isT">
-    <h2 id="isT">Idiot</h2>
-    <h3>Antall spillere</h3>
+    <h2 id="isT">Spillere</h2>
+    <h3>Hvor mange spiller?</h3>
     <div class="seg nw"><label><input type="radio" name="in" value="2"><span>2</span></label><label><input type="radio" name="in" value="3"><span>3</span></label><label><input type="radio" name="in" value="4"><span>4</span></label></div>
-    <h3>Spillere</h3>
+    <h3>Hvem spiller?</h3>
     <div id="iPl"></div>
     <p class="note" id="iSetNote"></p>
-    <p class="live" id="iLive" hidden>Du er midt i en runde. Regler og navn gjelder med en gang. Antall spillere, menneske eller maskin og «Bytt om kort» gjelder fra neste runde.</p>
-    <h3>Regler</h3>
-    <p class="note" style="margin:0 0 4px">I den rekkefølgen de kommer inn i spillet.</p>
-    <label class="sw"><span>Første runde: Bytt om kort<small>Før spillet starter kan alle samtidig bytte kort mellom hånden og kortene på bordet som har forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
-    <label class="sw"><span>Fritt opp til 5<small>Etter en 5-er må neste spiller legge 5 eller lavere. 2 og 10 kan alltid legges.</small></span><input type="checkbox" data-r="five"></label>
-    <label class="sw"><span>Serie<small>Du kan legge flere kort i stigende rekkefølge på én gang, for eksempel 3, 4 og 5, hvis det første passer. Knappen «Serie» legger den lengste for deg. Med «Fritt opp til 5» kan serien gå forbi 5, men slutter den på 5, må neste legge 5 eller lavere. 2 og 10 kan ikke være med.</small></span><input type="checkbox" data-r="series"></label>
-    <label class="sw"><span>Legg på nytt etter en 2-er<small>Den som legger en 2-er, får legge et nytt kort i samme tur</small></span><input type="checkbox" data-r="twoAgain"></label>
-    <label class="sw"><span>Fortsett med trukne kort<small>Trekker du kort fra kortstokken med samme tall som du nettopp la (eller neste tall i serien, hvis Serie er på), kan du legge dem på med en gang, igjen og igjen. Med kortene med baksiden opp til slutt kan du snu ett til så lenge det er samme tall eller neste i serien. Passer det ikke, blir det liggende åpent til neste tur, og du tar ikke opp bunken nå.</small></span><input type="checkbox" data-r="chain"></label>
-    <label class="sw"><span>Sjansekort<small>På din tur kan du snu øverste kort i kortstokken og legge det rett på bunken i stedet for å legge selv, også når du har kort som passer. Passer det ikke, tar du opp bunken. Gjelder så lenge det er kort igjen i kortstokken.</small></span><input type="checkbox" data-r="chance"></label>
-    <label class="sw"><span>Sjansekort når kortstokken er tom<small>Når kortstokken er brukt opp, trekkes sjansekortet tilfeldig fra den utstikkede bunken</small></span><input type="checkbox" data-r="chanceBurned"></label>
-    <label class="sw"><span>Snu og velg<small>Til slutt, når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du om du vil legge det eller ta det inn på hånden. Passer det ikke, tar du opp bunken med kortet.</small></span><input type="checkbox" data-r="peek"></label>
-    <h3>Spillfunksjoner</h3>
+    <p class="live" id="iLive" hidden>Du er midt i en runde. Navn gjelder med en gang. Antall spillere og menneske eller maskin gjelder fra neste runde.</p>
+    <h3>Rundt samme skjerm</h3>
     <label class="sw"><span>Skjul hånden til andre<small>Når flere mennesker spiller, vises bare hånden til den som har tur. I byttefasen vises alle, siden dere bytter samtidig.</small></span><input type="checkbox" data-r="hide"></label>
+    <button type="button" class="alt wide" id="iToRules">Se eller endre regler</button>
     <div class="row foot"><button id="iSetupClose" type="button" class="alt">Avbryt</button><button id="iStart" type="button">Start spillet</button></div>
   </div>
 </div>
@@ -279,7 +258,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 </div>
 <div class="modal" id="iRules" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="irT">
-    <h2 id="irT">Hjelp</h2>
+    <div class="mhead"><h2 id="irT">Hjelp</h2><button type="button" class="mx" id="iRulesClose" aria-label="Lukk"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <label class="sw"><span>Vis hint<small>Forteller hva du kan gjøre når det er din tur, og lyser opp kortene du kan legge.</small></span><input type="checkbox" id="iHints"></label>
     <label class="sw"><span>Vis aktivitet<small>Viser ved hver spiller hva de gjorde sist. Teksten står til spilleren har gjort noe nytt.</small></span><input type="checkbox" id="iAct"></label>
     <h3>Slik spiller du Idiot</h3>
@@ -296,8 +275,6 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
     <p><b>Snu og velg</b> (hvis regelen er på): når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du «Legg det» eller «Ta det inn». Passer det ikke, tar du opp bunken med kortet.</p>
     <p><b>2-er:</b> nullstiller bunken, så alle kort kan legges på den. Med innstillingen «Legg på nytt etter en 2-er» får du legge et nytt kort i samme tur.</p>
     <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
-    <p><b>Slik legger du:</b> trykk på et kort, trykk på flere like kort hvis du vil legge dem sammen, og trykk «Legg ut» eller på bunken.</p>
-    <div class="row"><button id="iRulesClose" type="button">Lukk</button></div>
   </div>
 </div>
 <div class="modal" id="iEnd" hidden>
@@ -311,7 +288,7 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 
 <style>
 .modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:6000;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));animation:fade .2s}
-.modal[hidden]{display:none}
+.modal[hidden]{display:none}#reset{z-index:6100}#setm{align-items:start}
 @keyframes fade{from{opacity:0}}
 .box{background:var(--paper);color:var(--on-paper);border-radius:22px;padding:22px;max-width:560px;width:100%;font-size:18px;max-height:100%;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 50px rgba(0,0,0,.4);animation:rise .25s ease-out;-webkit-user-select:text;user-select:text}
 @keyframes rise{from{transform:translateY(16px) scale(.98);opacity:0}}
@@ -373,10 +350,20 @@ body[data-game=idiot] #app,body[data-game=idiot] #auto{display:none}
 .hmeta{font-size:15px;margin:2px 0 4px}.hrow button{margin-top:8px;width:100%}
 .sb td,.sb th{font-size:15px}.sb small{color:var(--on-paper-2)}.sb tr.me td{background:#fff1b8;font-weight:700}
 #winBoard{text-align:left;margin-top:6px}
-body[data-game=idiot] .konly{display:none}
+body[data-game=idiot] .konly,body:not([data-game=idiot]) .ionly{display:none!important}
+.mhead{position:sticky;top:-22px;z-index:3;display:flex;align-items:center;gap:12px;margin:-22px -22px 12px;padding:14px 14px 12px 22px;background:var(--paper);border-bottom:1px solid #e6dfcf;border-radius:22px 22px 0 0}
+.box .mhead h2{flex:1;margin:0;font-size:28px}
+.box .mhead .mx{flex:none;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:var(--btn-2);color:var(--on-paper);display:grid;place-items:center}.box .mhead .mx[hidden]{display:none}
+#setBack{margin-left:-8px}
+.mx svg,.mi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pg[hidden]{display:none}
+.box .mi{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;margin:0 0 10px;padding:12px 16px;text-align:left;background:#f3eee2;color:var(--on-paper);border-radius:16px}
+.box .mi>svg:first-child{width:30px;height:30px;stroke-width:2;color:#1d6b39}.mi span{flex:1}.mi b{display:block;font-size:21px;line-height:1.2}.mi small{display:block;font-size:15px;font-weight:400;line-height:1.3;color:var(--on-paper-2)}.mi small:empty{display:none}.mi .ch{color:var(--on-paper-2)}
+.box .gtile[aria-current]{box-shadow:inset 0 0 0 3px #1d6b39;background:#e9f3ec}
+.box .wide{width:100%;margin-top:18px}.box .wide[hidden]{display:none}
 #pending{background:#fff4cf;border-radius:12px;padding:12px;margin-top:12px}
 #pending[hidden]{display:none}
-details{margin-top:8px}
+details{margin-top:8px}summary::after{content:'';width:9px;height:9px;margin-left:10px;border-right:3px solid;border-bottom:3px solid;transform:rotate(45deg) translate(-2px,-2px)}details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 #winbox{text-align:center}
 #winbox .suits{font-size:44px;letter-spacing:.2em}
@@ -398,17 +385,9 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="newT">
     <h2 id="newT">Nytt spill</h2>
     <p class="note" id="newWarn">Spillet du holder på med blir avsluttet.</p>
-    <div class="stackb"><button id="nRestart" type="button" class="alt">Start dette spillet på nytt</button><button id="nHist" type="button" class="alt">Tidligere spill og poengtavler</button></div>
+    <div class="stackb"><button id="nRestart" type="button" class="alt">Start dette spillet på nytt</button><button id="nHist" type="button" class="alt">Velg et tidligere spill</button></div>
     <p class="note" id="newId" style="margin-top:14px"></p>
     <div class="row foot"><button id="nClose" type="button" class="alt">Avbryt</button><button id="nNew" type="button">Start nytt spill</button></div>
-  </div>
-</div>
-<div class="modal" id="hist" hidden>
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="histT">
-    <h2 id="histT">Tidligere spill</h2>
-    <p class="note">Hvert spill har sin egen ID. Spiller du det igjen, får du nøyaktig samme kort.</p>
-    <div id="histList"></div>
-    <div class="row"><button id="hClose" type="button" class="alt">Lukk</button></div>
   </div>
 </div>
 <div class="modal" id="reset" hidden>
@@ -420,28 +399,55 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 </div>
 <div class="modal" id="setm" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="setT">
-    <h2 id="setT">Innstillinger</h2>
-    <div class="konly">
+    <div class="mhead"><button type="button" class="mx" id="setBack" aria-label="Tilbake til menyen" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="setT">Meny</h2><button type="button" class="mx" id="setClose" aria-label="Lukk menyen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="pg" id="pg-root" data-t="Meny" hidden>
+      <button type="button" class="mi" data-pg="game"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="10" height="14" rx="2"/><path d="M17 6.5l2.6.9a1.6 1.6 0 0 1 1 2L17.6 18"/></svg><span><b>Bytt spill</b><small id="mi-game"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" class="mi ionly" data-pg="rules"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9.5 11h6M9.5 15h6"/></svg><span><b>Regler</b><small id="mi-rules"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" class="mi konly" data-pg="var"><svg viewBox="0 0 24 24"><path d="M5 6h9M18 6h1M5 12h2M11 12h8M5 18h7M16 18h3"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg><span><b>Spillvarianter</b><small id="mi-var"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" class="mi" data-pg="look"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.6.5-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><circle cx="7.500" cy="11" r=".8"/><circle cx="11" cy="7.300" r=".8"/><circle cx="15.800" cy="8.500" r=".8"/></svg><span><b>Utseende</b><small id="mi-look"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" class="mi" data-pg="app"><svg viewBox="0 0 24 24"><path d="M10.300 3h3.400l.5 2.500 1.900 1.100 2.400-.8 1.700 2.900-1.900 1.700v2.200l1.900 1.700-1.700 2.900-2.400-.8-1.900 1.100-.5 2.500h-3.400l-.5-2.500-1.900-1.100-2.400.8-1.700-2.900 1.900-1.700v-2.200L3.900 8.700l1.700-2.900 2.400.8 1.900-1.100z"/><circle cx="12" cy="11.500" r="2.800"/></svg><span><b>Appinnstillinger</b><small id="mi-app"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" class="mi konly" data-pg="hist"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500"/><path d="M4 4v4.500h4.500M12 8v4.500l3 1.800"/></svg><span><b>Tidligere spill</b><small id="mi-hist"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" class="mi konly" data-pg="stat"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span><b>Statistikk</b><small id="mi-stat"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" class="mi konly" data-pg="how"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.500 2.200-2.500 3.900"/><path d="M12 17.200v.300"/></svg><span><b>Slik spiller du</b><small id="mi-how"></small></span><svg class="ch" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+
+    </div>
+    <div class="pg" id="pg-game" data-t="Bytt spill" hidden>
+    <div class="gtiles">
+      <button type="button" class="gtile" data-g="kabal"><img data-c="13-1" alt=""><b>Kabal</b><small>7-kabal for én spiller</small></button>
+      <button type="button" class="gtile" data-g="idiot"><img data-c="11-3" alt=""><b>Idiot</b><small>2–4 spillere, mennesker og maskiner</small></button>
+    </div>
+    </div>
+    <div class="pg" id="pg-rules" data-t="Regler" hidden>
+    <p class="note" id="iRuleNote"></p>
+    <label class="sw"><span>Første runde: Bytt om kort<small>Før spillet starter kan alle samtidig bytte kort mellom hånden og kortene på bordet som har forsiden opp</small></span><input type="checkbox" data-r="swap"></label>
+    <label class="sw"><span>Fritt opp til 5<small>Etter en 5-er må neste spiller legge 5 eller lavere. 2 og 10 kan alltid legges.</small></span><input type="checkbox" data-r="five"></label>
+    <label class="sw"><span>Serie<small>Du kan legge flere kort i stigende rekkefølge på én gang, for eksempel 3, 4 og 5, hvis det første passer. Knappen «Serie» legger den lengste for deg. Med «Fritt opp til 5» kan serien gå forbi 5, men slutter den på 5, må neste legge 5 eller lavere. 2 og 10 kan ikke være med.</small></span><input type="checkbox" data-r="series"></label>
+    <label class="sw"><span>Legg på nytt etter en 2-er<small>Den som legger en 2-er, får legge et nytt kort i samme tur</small></span><input type="checkbox" data-r="twoAgain"></label>
+    <label class="sw"><span>Fortsett med trukne kort<small>Trekker du kort fra kortstokken med samme tall som du nettopp la (eller neste tall i serien, hvis Serie er på), kan du legge dem på med en gang, igjen og igjen. Med kortene med baksiden opp til slutt kan du snu ett til så lenge det er samme tall eller neste i serien. Passer det ikke, blir det liggende åpent til neste tur, og du tar ikke opp bunken nå.</small></span><input type="checkbox" data-r="chain"></label>
+    <label class="sw"><span>Sjansekort<small>På din tur kan du snu øverste kort i kortstokken og legge det rett på bunken i stedet for å legge selv, også når du har kort som passer. Passer det ikke, tar du opp bunken. Gjelder så lenge det er kort igjen i kortstokken.</small></span><input type="checkbox" data-r="chance"></label>
+    <label class="sw"><span>Sjansekort når kortstokken er tom<small>Når kortstokken er brukt opp, trekkes sjansekortet tilfeldig fra den utstikkede bunken</small></span><input type="checkbox" data-r="chanceBurned"></label>
+    <label class="sw"><span>Snu og velg<small>Til slutt, når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du om du vil legge det eller ta det inn på hånden. Passer det ikke, tar du opp bunken med kortet.</small></span><input type="checkbox" data-r="peek"></label>
+    </div>
+    <div class="pg" id="pg-var" data-t="Spillvarianter" hidden>
     <h3>Hva spiller du om?</h3>
     <div id="modes"></div>
     <label class="sw" id="vegasCumRow"><span>Vegas: samlet konto<small>Pengene fra hvert Vegas-spill legges sammen, så du kan se om du går i pluss over tid.</small></span><input type="checkbox" data-k="vegasCum"></label>
     <h3>Kort fra bunken</h3>
     <div class="seg"><label><input type="radio" name="draw" value="1"><span>1 kort (lettere)</span></label><label><input type="radio" name="draw" value="3"><span>3 kort (vanskeligere)</span></label></div>
+    <h3>Hvilke spill du får</h3>
+    <div id="swDeal"></div>
     <div id="pending"><p class="note" style="margin:0 0 10px">Spillmodus og antall kort gjelder fra neste spill.</p><button id="applyNew" type="button">Start nytt spill med disse valgene</button></div>
-    <h3>Vis på skjermen</h3>
-    <div id="swShow"></div>
-    <h3>Hjelp under spillet</h3>
-    <div id="swHelp"></div>
     </div>
-    <h3>Utseende og lyd</h3>
-    <p class="note" style="margin:0">Kortdesign</p>
+    <div class="pg" id="pg-look" data-t="Utseende" hidden>
+    <h3>Kortdesign</h3>
     <div class="styles" id="styles"></div>
     <p class="note" style="margin:6px 0 0">Enkel er lettest å lese. I Kreativ er symbolene en del av en tegning. Avansert har malte figurer og gullkanter. Store tall har ekstra store tall og bokstaver i hjørnene.</p>
+    <h3>Tall og bokstaver</h3>
+    <div id="swLook"></div>
     <p class="note" style="margin:12px 0 0">Bokstaver på bildekortene</p>
     <div class="seg"><label><input type="radio" name="letters" value="en"><span>J &nbsp;Q &nbsp;K</span></label><label><input type="radio" name="letters" value="no"><span>Kn &nbsp;D &nbsp;K</span></label></div>
-    <p class="note" style="margin:12px 0 0">Bakside</p>
+    <h3>Bakside</h3>
     <div class="backs" id="backs"></div>
-    <div id="swLook" style="margin-top:8px"></div>
     <h3>Egne bilder</h3>
     <label class="sw"><span>Bruk egne bilder<small>Velg bilder fra enheten til baksiden og til ess, knekt, dame og konge. Bildene blir bare lagret på denne enheten. Ingenting lastes opp.</small></span><input type="checkbox" id="ownOn"></label>
     <div id="ownBox" hidden>
@@ -452,20 +458,31 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <button type="button" class="alt" id="ownClear" style="margin-top:12px">Fjern alle egne bilder</button>
     </div>
     <input type="file" id="ownFile" accept="image/*" hidden>
-    <div class="konly">
-    <h3>Statistikk</h3>
+    </div>
+    <div class="pg" id="pg-app" data-t="Appinnstillinger" hidden>
+    <h3>Lyd og bevegelse</h3>
+    <div id="swApp"></div>
+    <div class="konly"><h3 style="border-top:1px solid #e6dfcf;padding-top:16px;margin-top:24px">Slik flytter du kort</h3>
+    <div id="swHelp"></div>
+    <h3>Vis øverst på skjermen</h3>
+    <div id="swShow"></div></div>
+    </div>
+    <div class="pg" id="pg-hist" data-t="Tidligere spill" hidden>
+    <p class="note">Hvert spill har sin egen ID. Spiller du det igjen, får du nøyaktig samme kort.<span id="histWarn"> Spillet du holder på med nå, blir avsluttet, men du finner det igjen her.</span></p>
+    <div class="seg nw" id="histF"><label><input type="radio" name="hf" value="all" checked><span>Alle</span></label><label><input type="radio" name="hf" value="won"><span>Vunnet</span></label><label><input type="radio" name="hf" value="open"><span>Uløst</span></label></div>
+    <div id="histList"></div>
+    </div>
+    <div class="pg" id="pg-stat" data-t="Statistikk" hidden>
     <p class="note" style="margin:0 0 6px" id="statFor"></p><table class="stats"><tbody id="statBody"></tbody></table>
     <div class="row"><button id="resetStats" type="button" class="alt">Nullstill statistikk</button></div>
-    <h3>Slik spiller du</h3>
-    <details><summary>Vis forklaring</summary>
+    </div>
+    <div class="pg" id="pg-how" data-t="Slik spiller du kabal" hidden>
       <p>Målet er å flytte alle kortene opp til de fire bunkene øverst, sortert etter farge fra ess til konge.</p>
       <p>Nede på bordet legger du kortene i synkende rekkefølge med annenhver rød og svart, for eksempel svart 8 på rød 9. En tom plass kan bare få en konge.</p>
       <p>Trykk på et kort, så flyttes det dit det passer. Du kan også dra kortene med fingeren. Trykk på bunken for å trekke nye kort, og på pilen for å snu bunken når den er tom.</p>
       <p><b>Poeng:</b> kort fra bunken til bordet +5, kort til de øverste bunkene +10, snu et kort på bordet +5, kort tilbake fra de øverste bunkene −15, snu bunken −50 (1 kort) eller −20 (3 kort). Du får tidsbonus når du vinner på under 10 minutter.</p>
       <p><b>Fargepar:</b> +10 for hvert fargepar, og +5 ekstra for hvert par på rad.</p>
-    </details>
     </div>
-    <div class="row"><button id="setClose" type="button">Lukk</button></div>
   </div>
 </div>
 <div class="modal" id="win" hidden>
@@ -711,9 +728,34 @@ function schedAuto(){
   clearTimeout(autoT);
   autoT=setTimeout(()=>{if(drag||busy||S.won)return;const m=safeMove();if(m){doMove(m[0],m[1],true);schedAuto()}},anim()?320:10);
 }
-const allOpen=()=>!S.won&&!S.stock.length&&!S.waste.length&&S.t.some(a=>a.length)&&S.t.every(a=>a.every(id=>S.up[id]));
-const canAuto=()=>set.autoFinish&&!set.autoSolve&&allOpen();
-let autoRun=false;
+/* Alle kort på bordet er snudd: kan resten legges rett opp? Prøvespilles med vanlige trekk fra bunken (1 eller 3 kort, og Vegas-grensen).
+   Gir rekkefølgen kortene går opp i og hvor mange trekk fra bunken det tar, eller null hvis det ikke går av seg selv. */
+function finishPlan(){
+  if(S.won||!S.moves||!S.t.every(a=>a.every(id=>S.up[id])))return null;
+  return tryFinish(false)||tryFinish(true);
+}
+function tryFinish(viaTable){                            // viaTable: kort fra bunken kan også legges ned på bordet underveis
+  const t=S.t.map(a=>a.slice()),f=[0,0,0,0],w=S.waste.slice();let st=S.stock.slice(),left=passesLeft(),draws=0,idle=0;
+  S.f.forEach(a=>{if(a.length)f[suit(a[0])]=a.length});
+  const order=[],fits=id=>id!==undefined&&rank(id)===f[suit(id)]+1,put=id=>{f[suit(id)]++;order.push({id});idle=0};
+  for(;;){
+    let best=null;
+    for(const a of t)if(fits(top(a))&&(!best||rank(top(a))<rank(top(best))))best=a;
+    if(best){put(best.pop());continue}
+    if(fits(top(w))){put(w.pop());continue}
+    if(viaTable&&w.length){
+      const c=top(w),k=t.findIndex(a=>a.length?red(top(a))!==red(c)&&rank(c)===rank(top(a))-1:rank(c)===13);
+      if(k>=0){t[k].push(w.pop());order.push({id:c,t:k});idle=0;continue}
+    }
+    if(!st.length&&!w.length)return t.some(a=>a.length)||!order.length?null:{order,draws};
+    if(st.length){for(let i=0;i<S.draw&&st.length;i++)w.push(st.pop());draws++;continue}
+    if(left<=0||idle++)return null;                    // en hel runde i bunken uten at noe passet
+    left--;draws++;st=w.reverse().slice();w.length=0;
+  }
+}
+// I «Færrest trekk» teller hvert trekk, så der får du en knapp i stedet hvis det er kort igjen i bunken.
+const autoSolves=()=>set.autoSolve&&!(MD().m==='moves'&&(S.stock.length||S.waste.length));
+let autoRun=false,autoId=0;
 
 /* ---------- layout ---------- */
 function geo(){
@@ -793,8 +835,9 @@ function render(){
   paintChips();
   $('cSolv').hidden=!S.solv||S.mode==='vegas';
   $('bUndo').disabled=!hist.length||busy;
-  $('auto').hidden=!canAuto()||busy;
-  if(set.autoSolve&&!autoRun&&!busy&&!drag&&allOpen()){autoRun=true;setTimeout(()=>{if(allOpen()&&!busy)autoFinish();else autoRun=false},anim()?450:0)}
+  const plan=busy||drag||autoRun?null:finishPlan();
+  $('auto').hidden=!plan||autoSolves()||!(set.autoFinish||set.autoSolve);
+  if(plan&&autoSolves()){autoRun=true;const me=++autoId;setTimeout(()=>{if(me!==autoId)return;autoRun=false;if(!busy&&!drag)autoFinish();else render()},anim()?450:0)}
   document.body.classList.toggle('noanim',!anim());
   runFx();
 }
@@ -927,13 +970,20 @@ function hint(){
   if(S.mode==='pair'&&to.p==='t'&&isPair(src.length&&+src[0].dataset.id,to.i))toast('Det er et fargepar!');
 }
 function autoFinish(){
-  busy=true;$('auto').hidden=true;
+  const plan=finishPlan();if(!plan)return;
+  const me=++autoId;autoRun=true;busy=true;clearTimeout(autoT);clearSel();$('auto').hidden=true;S.moves+=plan.draws;
   const step=()=>{
-    let best=null;
-    for(let k=0;k<7;k++){const a=S.t[k];if(!a.length)continue;const id=top(a);for(let j=0;j<4;j++)if(canF(id,j)&&(!best||rank(id)<rank(best.id)))best={id,k,j}}
-    if(!best){busy=false;autoRun=false;render();return}
-    busy=false;doMove({p:'t',i:best.k,x:S.t[best.k].length-1},{p:'f',i:best.j},true);
-    if(!S.won){busy=true;setTimeout(step,anim()?95:0)}
+    if(me!==autoId)return;                               // nytt spill er startet i mellomtiden
+    const m=plan.order.shift();
+    if(!m){busy=false;autoRun=false;render();return}
+    const id=m.id;
+    let w=where(id);
+    if(w.p==='s'||w.p==='w'){pile(w.p).splice(w.x,1);S.waste.push(id);S.up[id]=true;w={p:'w',i:0,x:S.waste.length-1}}
+    const to=m.t!=null?{p:'t',i:m.t}:{p:'f',i:[0,1,2,3].findIndex(j=>canF(id,j))};
+    if(to.i<0||!canMove([id],to)){busy=false;autoRun=false;render();return}
+    if(!plan.order.length)busy=false;
+    doMove(w,to,true);
+    if(S.won){autoRun=false;busy=false}else setTimeout(step,anim()?95:0);
   };
   step();
 }
@@ -952,7 +1002,7 @@ function newGame(){
 }
 function startDeal(seed,solv,draw){
   if(S&&S.counted&&!S.won)recordAttempt(false);
-  hide('newm');hide('hist');hide('win');stopCasc();clearSel();clearTimeout(autoT);
+  hide('newm');hide('setm');hide('win');stopCasc();clearSel();clearTimeout(autoT);autoId++;if(autoRun){autoRun=false;busy=false}
   deal(seed,draw);S.solv=!!solv;
   L=geo();
   board.classList.add('nt');
@@ -991,7 +1041,7 @@ function touchGame(){
   if(S.legacy)return;
   const k=gkey(S.seed,S.draw);
   if(!H.g[k])H.g[k]={seed:S.seed,draw:S.draw,solv:!!S.solv,a:[]};
-  H.g[k].last=Date.now();H.o=[k,...H.o.filter(x=>x!==k)].slice(0,60);
+  H.g[k].last=Date.now();H.o=[k,...H.o.filter(x=>x!==k)].slice(0,200);
   for(const x in H.g)if(!H.o.includes(x))delete H.g[x];
   saveH();
 }
@@ -1011,14 +1061,17 @@ function board3(g,hl,mode){
   return '<table class="stats sb"><thead><tr><th>#</th><th>'+(M.m==='score'?(mode==='vegas'?'Resultat':'Poeng'):'')+'</th><th>Tid</th><th>Trekk</th><th>Når</th></tr></thead><tbody>'+a.slice(0,8).map((x,r)=>'<tr'+(x.i===hl?' class="me"':'')+'><td>'+(r+1)+'</td><td>'+(M.m==='score'?x.score+(mode==='vegas'?' kr':''):x.won?'Vunnet':'')+(x.won?'':' <small>(ikke ferdig)</small>')+'</td><td>'+fmt(x.time)+'</td><td>'+x.moves+'</td><td>'+when(x.d)+'</td></tr>').join('')+'</tbody></table>';
 }
 function showHist(){
+  const f=document.querySelector('#histF input:checked').value;
+  $('histWarn').hidden=!(S&&S.moves>0&&!S.won);
   const rows=H.o.map(k=>{const g=H.g[k];if(!g)return'';
-    const won=g.a.filter(x=>x.won),best=won.length?Math.max(...won.map(x=>x.score)):null,bestM=won.length?Math.min(...won.map(x=>x.moves)):null,cur=S&&gkey(S.seed,S.draw)===k;
+    const won=g.a.filter(x=>x.won);if(f!=='all'&&(f==='won')!==won.length>0)return'';
+    const best=won.length?Math.max(...won.map(x=>x.score)):null,bestM=won.length?Math.min(...won.map(x=>x.moves)):null,cur=S&&gkey(S.seed,S.draw)===k;
     return '<div class="hrow'+(cur?' cur':'')+'"><div class="hhead"><b>'+gid(g.seed)+'</b><span>'+(g.draw===3?'3 kort':'1 kort')+' · '+when(g.last)+'</span></div>'+
       '<div class="hmeta">'+(won.length?'Vunnet '+won.length+' av '+g.a.length+' · færrest trekk '+bestM:g.a.length?'Ikke vunnet ennå · '+g.a.length+' forsøk':(cur?'Pågår nå':'Ikke fullført'))+(cur?' · <b>dette spillet</b>':'')+'</div>'+
-      '<details><summary>Poengtavle</summary>'+board3(g,-1,set.mode)+'</details><button type="button" data-k="'+k+'">Spill dette spillet igjen</button></div>'}).join('');
-  $('histList').innerHTML=rows||'<p>Ingen spill ennå. Spill et spill, så dukker det opp her.</p>';
-  hide('newm');show('hist');
+      '<details><summary>Poengtavle</summary>'+board3(g,-1,set.mode)+'</details><button type="button" data-k="'+k+'">'+(cur?'Start på nytt':'Spill igjen')+'</button></div>'}).join('');
+  $('histList').innerHTML=rows||'<p>'+(H.o.length?'Ingen spill her ennå.':'Ingen spill ennå. Spill et spill, så dukker det opp her.')+'</p>';
 }
+$('histF').addEventListener('change',e=>{e.stopPropagation();showHist()});
 $('histList').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const g=H.g[b.dataset.k];if(!g)return;if(S&&S.counted&&!S.won)st().streak=0;startDeal(g.seed,g.solv,g.draw);prefetch()});
 /* ---------- solvable deals ---------- */
 let nextDeal=null,wk=null,waiting=null,syncRun=0;
@@ -1145,9 +1198,11 @@ function stopCasc(){if(casc)casc.stop=true;casc=null;const cv=$('fx');cv.hidden=
 
 /* ---------- settings ---------- */
 const SW={
+  swDeal:[['solvable','Bare spill som kan vinnes','Hvert spill er sjekket på forhånd. Det finnes alltid en vei til seier, men den kan kreve at du angrer og prøver noe annet.']],
   swShow:[['showScore','Vis poeng'],['showTime','Vis tid'],['showMoves','Vis antall trekk']],
-  swHelp:[['solvable','Bare spill som kan vinnes','Hvert spill er sjekket på forhånd. Det finnes alltid en vei til seier, men den kan kreve at du angrer og prøver noe annet.'],['tap','Trykk for å flytte kort','Av: trykk først på kortet, og så der det skal'],['autoPlay','Legg opp sikre kort automatisk','Ess, toere og kort som ikke trengs mer på bordet'],['autoSolve','Løs automatisk når alle kort er snudd','Når bunken er tom og alle kortene på bordet ligger med forsiden opp, legges de opp av seg selv'],['autoFinish','Ellers: vis knappen «Legg opp alle»']],
-  swLook:[['bigIdx','Ekstra store tall i hjørnet','Gjør tallet og symbolet i hjørnet av kortene større'],['left','Venstrehendt oppsett','Bunken på høyre side'],['anim','Animasjoner'],['sound','Lyd']]
+  swHelp:[['tap','Trykk for å flytte kort','Av: trykk først på kortet, og så der det skal'],['left','Venstrehendt oppsett','Bunken på høyre side'],['autoPlay','Legg opp sikre kort automatisk','Ess, toere og kort som ikke trengs mer på bordet'],['autoSolve','Løs automatisk når alle kort er snudd','Når alle kortene på bordet ligger med forsiden opp og resten går opp av seg selv, blir de lagt opp for deg, også de som er igjen i bunken'],['autoFinish','Ellers: vis knappen «Legg opp alle»']],
+  swLook:[['bigIdx','Ekstra store tall i hjørnet','Gjør tallet og symbolet i hjørnet av kortene større']],
+  swApp:[['anim','Animasjoner'],['sound','Lyd']]
 };
 for(const box in SW)$(box).innerHTML=SW[box].map(([k,t,s])=>'<label class="sw"><span>'+t+(s?'<small>'+s+'</small>':'')+'</span><input type="checkbox" data-k="'+k+'"></label>').join('');
 function paintBacks(){
@@ -1225,12 +1280,12 @@ function syncSet(){
   $('statBody').innerHTML=rows.map(([t,v])=>'<tr><td>'+t+'</td><td>'+v+'</td></tr>').join('');
 }
 $('setm').addEventListener('change',e=>{
-  const i=e.target;
-  if(i.type==='checkbox')set[i.dataset.k]=i.checked;
+  if(e.target.id==='ownOn'||e.target.id==='ownFile')return;
+  const i=e.target;if(i.dataset.r)return;          // reglene i Idiot lagres av idiot.js
+  if(i.type==='checkbox'&&i.dataset.k)set[i.dataset.k]=i.checked;
   else if(i.name==='draw'||i.name==='back')set[i.name]=+i.value;
   else set[i.name]=i.value;
   if(i.name==='mode'||i.name==='draw'){if(S.moves===0&&!S.won){S.mode=set.mode;S.draw=set.draw}}
-  if(i.id==='ownOn'||i.id==='ownFile')return;
   if(i.name==='style'||i.name==='letters'||i.dataset.k==='bigIdx'){paintFaces();if(!window.ART3)needArt().then(paintOwn);else paintOwn();window.Idiot&&window.Idiot.repaint()}
   if(i.name==='back')applyBack();
   if(i.dataset.k==='sound'&&set.sound){audio();snd('found')}
@@ -1248,16 +1303,36 @@ $('bUndo').onclick=undo;$('bHint').onclick=hint;$('auto').onclick=autoFinish;
 $('bNew').onclick=()=>{if(busy)return;$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(S.solv?' · kan vinnes':'');show('newm')};
 $('nNew').onclick=()=>{hide('newm');newGame()};
 $('nRestart').onclick=()=>{if(S.counted&&!S.won)st().streak=0;startDeal(S.seed,S.solv,S.draw);prefetch()};
-$('nHist').onclick=showHist;$('nClose').onclick=()=>hide('newm');$('hClose').onclick=()=>hide('hist');
+$('nHist').onclick=()=>{hide('newm');window.openSettings('hist')};$('nClose').onclick=()=>hide('newm');
 $('winReplay').onclick=()=>{startDeal(S.seed,S.solv,S.draw);prefetch()};
 $('askYes').onclick=newGame;$('askNo').onclick=()=>hide('ask');
-window.openSettings=()=>{syncSet();show('setm');$('setm').querySelector('.box').scrollTop=0};
-$('bMenu').onclick=window.openSettings;
+/* ---------- meny: én side om gangen, med lukkeknapp som alltid er synlig ---------- */
+function goPage(pg){
+  document.querySelectorAll('#setm .pg').forEach(p=>p.hidden=p.id!=='pg-'+pg);
+  $('setT').textContent=$('pg-'+pg).dataset.t;$('setBack').hidden=pg==='root';
+  if(pg==='root')paintMenu();
+  if(pg==='hist')showHist();
+  $('setm').querySelector('.box').scrollTop=0;
+}
+function paintMenu(){
+  const idiot=document.body.dataset.game==='idiot';
+  $('mi-game').textContent='Du spiller '+(idiot?'Idiot':'Kabal');
+  $('mi-var').textContent=(MODES[set.mode]||MODES.classic).n+', '+(set.draw===3?'3 kort':'1 kort')+' fra bunken';
+  $('mi-rules').textContent=window.Idiot?window.Idiot.ruleText():'';
+  $('mi-hist').textContent=H.o.length?H.o.length+' spill du kan prøve igjen':'Spill det samme spillet på nytt';
+  $('mi-look').textContent='Kortdesign, bakside og egne bilder';
+  $('mi-app').textContent=idiot?'Lyd og animasjoner':'Lyd, animasjoner og hvordan du flytter kort';
+  document.querySelectorAll('.gtile').forEach(b=>{if((b.dataset.g==='idiot')===idiot)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+}
+window.openSettings=pg=>{syncSet();paintMenu();show('setm');goPage(typeof pg==='string'?pg:'root')};
+$('setBack').onclick=()=>goPage('root');
+$('setm').addEventListener('click',e=>{const b=e.target.closest('.mi');if(b)goPage(b.dataset.pg);const g=e.target.closest('.gtile');if(g){hide('setm');if((document.body.dataset.game==='idiot')!==(g.dataset.g==='idiot'))switchGame(g.dataset.g)}});
+$('bMenu').onclick=()=>window.openSettings();
 $('setClose').onclick=()=>hide('setm');
 $('winNew').onclick=newGame;$('winClose').onclick=()=>{hide('win');stopCasc()};
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='win')m.hidden=true}));
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){['ask','setm','reset','newm','hist'].forEach(hide)}
+  if(e.key==='Escape'){['ask','setm','reset','newm'].forEach(hide)}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
 });
 let rt;const relayout=()=>{if(!S)return;clearTimeout(rt);rt=setTimeout(()=>{board.classList.add('nt');quiet=true;render();quiet=false;requestAnimationFrame(()=>board.classList.remove('nt'))},60)};
@@ -1313,12 +1388,9 @@ function start(d){
 window.KabalCards={faceHTML,snd,audio,anim,toast,fiOf};
 function switchGame(g){
   document.body.dataset.game=g;try{localStorage.setItem('kort-spill',g)}catch(_){}
-  hide('games');
   if(g==='idiot'){window.Idiot&&window.Idiot.enter()}else{window.Idiot&&window.Idiot.leave();relayout()}
 }
-window.switchGame=switchGame;window.showGames=()=>show('games');
-$('gameBtn').onclick=()=>show('games');
-$('games').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b)switchGame(b.dataset.g);else if(e.target.id==='gClose')hide('games')});
+window.switchGame=switchGame;
 const _paint=paintFaces;
 if(HOT&&HOT.ready)HOT.ready(start);else start(HOT&&HOT.data?HOT.data:{});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

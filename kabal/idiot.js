@@ -911,15 +911,16 @@
     $('iPl').innerHTML = setup.players.slice(0, setup.n).map((p, i) =>
       '<div class="prow"><span class="pnum">' + (i + 1) + '. ' + ['Nederst', 'Øverst', 'Venstre', 'Høyre'][i] + '</span><input type="text" id="pn' + i + '" value="' + esc(p.name) + '" maxlength="16" aria-label="Navn på spiller ' + (i + 1) + '">' +
       '<div class="seg sm"><label><input type="radio" name="pt' + i + '" value="h"' + (p.human ? ' checked' : '') + '><span>Menneske</span></label><label><input type="radio" name="pt' + i + '" value="c"' + (p.human ? '' : ' checked') + '><span>Maskin</span></label></div></div>').join('');
-    document.querySelectorAll('#iSetup input[data-r]').forEach(i => i.checked = !!setup.rules[i.dataset.r]);
-    const cb = document.querySelector('#iSetup input[data-r=chanceBurned]'); cb.disabled = !setup.rules.chance; cb.parentNode.style.opacity = cb.disabled ? .45 : '';
+    document.querySelectorAll('input[data-r]').forEach(i => i.checked = !!setup.rules[i.dataset.r]);
+    const cb = document.querySelector('input[data-r=chanceBurned]'); cb.disabled = !setup.rules.chance; cb.parentNode.style.opacity = cb.disabled ? .45 : '';
     const h = setup.players.slice(0, setup.n).filter(p => p.human).length;
     $('iSetNote').textContent = h === 0 ? 'Minst én spiller må være et menneske.' : h > 1 ? 'Menneskene sitter på hver sin kant av skjermen. Legg iPaden flatt på bordet.' : '';
     $('iStart').disabled = h === 0;
-    $('iLive').hidden = !live();
+    $('iLive').hidden = !live(); $('iToRules').hidden = live();
+    $('iRuleNote').textContent = 'I den rekkefølgen de kommer inn i spillet.' + (live() ? ' Endringer gjelder med en gang, bortsett fra «Bytt om kort», som gjelder fra neste runde.' : '');
     $('iSetupClose').textContent = live() ? 'Tilbake' : 'Avbryt'; $('iStart').textContent = live() ? 'Start ny runde' : 'Start spillet';
   }
-  $('iSetup').addEventListener('change', e => {
+  const onSetup = e => {
     const i = e.target;
     if (i.type === 'text') return;
     if (i.name === 'in') setup.n = +i.value;
@@ -933,7 +934,8 @@
       if (live()) { G.rules[i.dataset.r] = i.checked; sel = []; if (!busy) render(); }
     }
     renderSetup(); saveSetup();
-  });
+  };
+  $('iSetup').addEventListener('change', onSetup); $('pg-rules').addEventListener('change', onSetup);
   $('iSetup').addEventListener('input', e => { const m = /^pn(\d)$/.exec(e.target.id); if (m) { setup.players[+m[1]].name = e.target.value;
     const q = live() && G.players.find(p => p.seat === ['bottom', 'top', 'left', 'right'][+m[1]]);
     if (q && q.human === setup.players[+m[1]].human && e.target.value.trim()) { q.name = e.target.value.trim(); if (!busy) render(); }
@@ -949,8 +951,8 @@
   $('iHints').onchange = e => { setup.hints = e.target.checked; save(); if (G) render(); };
   $('iAct').onchange = e => { setup.act = e.target.checked; save(); if (G) render(); };
   $('iRulesClose').onclick = () => { $('iRules').hidden = true; };
-  $('iOptB').onclick = () => window.openSettings();
-  $('iGameBtn').onclick = () => window.showGames();
+  $('iOptB').onclick = () => { renderSetup(); window.openSettings(); };
+  $('iToRules').onclick = () => window.openSettings('rules');
   $('iAgain').onclick = () => { $('iEnd').hidden = true; newRound(); };
   $('iChange').onclick = () => { $('iEnd').hidden = true; renderSetup(); $('iSetup').hidden = false; };
   $('iSetupClose').onclick = () => { $('iSetup').hidden = true; if (!G) window.switchGame('kabal'); };
@@ -971,7 +973,8 @@
       if (G && G.phase !== 'over') { busy = false; if (G.phase === 'swap') G.players.forEach(p => { if (p.ready == null) p.ready = !p.human; }); if (G.phase === 'vote') { votes = []; showVote(); } stage.classList.add('nt'); render(); peekWait(); requestAnimationFrame(() => stage.classList.remove('nt')); }
       else { G = null; $('iTurn').hidden = true; $('iDeckC').hidden = true; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0'); renderSetup(); $('iSetup').hidden = false; }
     },
-    leave() { clearTimeout(aiT); $('iVote').hidden = true; },
+    leave() { clearTimeout(aiT); hideAll(); },
+    ruleText() { const n = ['swap', 'five', 'series', 'twoAgain', 'chain', 'chance', 'chanceBurned', 'peek'].filter(r => setup.rules[r]).length; return n + ' av 8 valgfrie regler er på'; },
     repaint() { paintFaces(); els.forEach(e => e._cw = 0); if (G) render(); }
   };
   load();
