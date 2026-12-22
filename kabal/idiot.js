@@ -44,16 +44,11 @@
     return v >= t;
   }
   // Serie: kort i stigende rekkefølge (3, 4, 5), gjerne flere av samme verdi (3, 3, 4). Uten 2 og 10.
-  // Det laveste må passe på bunken, og «Fritt opp til 5» gjelder først for neste spiller, så din egen serie kan gå fra 5 til 6.
+  // Kortene regnes som lagt ett og ett, laveste først. «Fritt opp til 5» gjelder først for neste spiller, så din egen serie kan gå fra 5 til 6.
   function isSeries(ids) {
     if (!G.rules.series || ids.length < 2) return false;
     const v = [...new Set(ids.map(VAL))].sort((a, b) => a - b);
-    if (v.length < 2) return false;
-    for (let i = 0; i < v.length; i++) {
-      if (v[i] === 2 || v[i] === 10) return false;
-      if (i && v[i] !== v[i - 1] + 1) return false;
-    }
-    return legal(v[0]);
+    return v.length > 1 && v.every((x, i) => x !== 2 && x !== 10 && (!i || x === v[i - 1] + 1));
   }
   function seriesFrom(cards, v0) {            // lengste serie fra v0, med alle kortene av hver verdi
     const out = []; let v = v0;
@@ -68,7 +63,7 @@
   // «Fortsett med trukne kort»: samme tall som øverst på bunken, eller (med Serie) neste tall.
   function fits(v) {
     const t = topV();
-    if (v === t + 1 && G.rules.series && t !== 2 && v !== 10) return true;
+    if (v === t + 1 && G.rules.series && t !== 2 && t !== 10 && v !== 10) return true;
     return legal(v) && v === t;
   }
   const chainCards = p => p.hand.filter(id => (G.drawn || []).includes(id) && fits(VAL(id)));
@@ -90,27 +85,55 @@
   function setSlots(p) { p.slot = {}; p.down.forEach((id, k) => p.slot[id] = k); p.up.forEach((id, k) => p.slot[id] = k); }
   // Etter siste kort på hånden kan like kort (eller neste i serien) blant de åpne bordkortene legges på i samme tur.
   const tableCards = p => p.hand.length ? [] : p.up.filter(id => fits(VAL(id)));
-  // Kort som kan velges sammen med hånden: de åpne bordkortene når hele hånden er valgt og stokken er tom.
-  const handAll = p => !G.deck.length && p.hand.length > 0 && p.hand.every(x => sel.includes(x));
-  const comboOK = ids => sameVal(ids) || isSeries(ids);
-  const canPick = (p, id) => {
-    if (G.cont === 'draw') return chainCards(p).includes(id);
-    if (G.cont === 'table') return tableCards(p).includes(id);
-    if (p.hand.length && p.up.includes(id)) return handAll(p) && comboOK(sel.concat(id));
-    return legal(VAL(id)) || (sel.length > 0 && isSeries(sel.concat(id)));
-  };
+  /* Ett sted avgjør hva som er lov: okSet(). Trykk, dra, knapper og snarvei bruker alle den. */
+  // Kortene spilleren kan legge fra akkurat nå.
+  function pool(p) {
+    if (G.peek != null || G.cont === 'flip') return [];
+    if (G.cont === 'draw') return p.hand.filter(id => (G.drawn || []).includes(id));
+    if (G.cont === 'table') return p.up;
+    const z = zoneOf(p); return z && z !== 'down' ? zoneCards(p, z) : [];
+  }
+  const startOK = v => G.cont ? fits(v) : legal(v);           // midt i turen må neste kort være likt eller neste i serien
+  const maxV = ids => Math.max(...ids.map(VAL)), minV = ids => Math.min(...ids.map(VAL));
+  // Går hele hånden med på én gang, kan like eller høyere kort fra bordet følge etter (de ligger jo etter hånden i rekkefølgen).
+  const withUp = (p, ids) => !G.cont && !G.deck.length && p.hand.length > 0 && p.hand.every(x => ids.includes(x));
+  function okSet(p, ids) {
+    if (!ids.length) return false;
+    const P = pool(p), ex = ids.filter(id => !P.includes(id));
+    if (ex.length && !(withUp(p, ids) && ex.every(id => p.up.includes(id) && VAL(id) >= maxV(p.hand)))) return false;
+    return (sameVal(ids) || isSeries(ids)) && startOK(minV(ids));
+  }
+  // Valget når id legges til. Mangler det kort imellom (4 og 6), tas de med hvis du har dem. Går det ikke, starter et nytt valg med id.
+  function grow(p, ids, id) {
+    const s = ids.includes(id) ? ids.slice() : ids.concat(id);
+    if (okSet(p, s)) return s;
+    if (G.rules.series && s.every(x => VAL(x) !== 2 && VAL(x) !== 10)) {
+      const av = pool(p).concat(withUp(p, s) ? p.up : []), r = s.slice(), hi = maxV(s);
+      const have = v => r.some(x => VAL(x) === v), add = v => { const c = av.find(x => VAL(x) === v); if (c == null) return false; r.push(c); return true; };
+      let ok = s.every(x => av.includes(x));
+      for (let v = minV(s) + 1; ok && v < hi; v++) if (!have(v)) ok = add(v);
+      while (ok && !startOK(minV(r))) ok = minV(r) > 3 && add(minV(r) - 1);
+      if (ok && okSet(p, r)) return r;
+    }
+    return ids.length ? grow(p, [], id) : null;
+  }
+  const canPick = (p, id) => !!grow(p, sel, id);
+  // Når et kort tas ut av valget: behold resten hvis det fortsatt er lov, ellers den laveste delen av serien.
+  function shrink(p, ids, id) {
+    let r = ids.filter(x => x !== id);
+    if (!withUp(p, r)) { const P = pool(p); r = r.filter(x => P.includes(x)); }
+    while (r.length && !okSet(p, r)) { const m = maxV(r); r = r.filter(x => VAL(x) !== m); }
+    return r;
+  }
   // Lengste serie som kan legges nå (flest ulike tall, så flest kort).
   function bestSeries(p) {
-    if (!G.rules.series || G.cont || G.peek != null) return [];
-    const z = zoneOf(p); if (!z || z === 'down') return [];
-    let cs = zoneCards(p, z); if (z === 'hand' && !G.deck.length) {
-      const all = cs.concat(p.up), r = [...new Set(cs.map(VAL))].filter(legal).map(v => seriesFrom(all, v)).find(r => cs.every(id => r.includes(id)));
-      if (r && nVals(r) > 1) return r;                      // hele hånden går med, og bordkort som følger etter
-    }
-    let best = [];
-    for (const v of new Set(cs.map(VAL))) {
-      if (!legal(v)) continue; const r = seriesFrom(cs, v);
-      if (nVals(r) > 1 && (nVals(r) > nVals(best) || (nVals(r) === nVals(best) && r.length > best.length))) best = r;
+    if (!G.rules.series) return [];
+    const P = pool(p); let best = [];
+    for (const v of new Set(P.map(VAL))) {
+      if (!startOK(v)) continue;
+      let r = seriesFrom(P, v);
+      if (r.length && withUp(p, r)) { const m = maxV(r); r = r.concat(p.up.filter(id => VAL(id) === m), seriesFrom(p.up, m + 1)); }
+      if (nVals(r) > 1 && okSet(p, r) && (nVals(r) > nVals(best) || (nVals(r) === nVals(best) && r.length > best.length))) best = r;
     }
     return best;
   }
@@ -189,15 +212,22 @@
 
   /* ---------- handlinger ---------- */
   function refill(p) { while (p.hand.length < 3 && G.deck.length) { const id = G.deck.pop(); p.hand.push(id); if (showHand(p)) airQ.push(id); } }
+  // Stikkes bunken ut? Gir kortene som gjør det: en 10-er, eller fire like på rad. Fire like teller også når serien fortsetter over dem.
   function burnCheck(ids) {
-    if (ids.some(id => VAL(id) === 10)) return true;
-    let n = 0; const v = topV();
-    for (let i = G.pile.length - 1; i >= 0 && VAL(G.pile[i]) === v; i--) n++;
-    return n >= 4;
+    const ten = ids.filter(id => VAL(id) === 10); if (ten.length) return [ten[ten.length - 1]];
+    const P = G.pile, first = P.length - ids.length;
+    for (let a = 0, b; a < P.length; a = b) {
+      b = a; while (b < P.length && VAL(P[b]) === VAL(P[a])) b++;
+      if (b - a >= 4 && b > first) return P.slice(a, b);
+    }
+    return null;
   }
   function doPlay(pi, ids, how, src) {
     const p = G.players[pi];
     if (!src && !how && ids.some(id => p.hand.includes(id))) src = 'hand';
+    // et kort som ble snudd forrige gang og ble liggende, regnes fortsatt som et av de skjulte kortene
+    if (!src && !how && (p.shown || []).some(id => ids.includes(id) && p.up.includes(id))) src = 'blind';
+    if (p.shown) p.shown = p.shown.filter(id => !ids.includes(id));
     for (const id of ids) for (const z of ['hand', 'up', 'down']) { const a = p[z], k = a.indexOf(id); if (k >= 0) a.splice(k, 1); }
     sel = [];
     ids = ids.slice().sort((a, b) => VAL(a) - VAL(b));
@@ -214,7 +244,7 @@
     const burn = burnCheck(ids);
     if (burn) {
       busy = true; render();
-      const a = K.anim(), star = v === 10 ? [ids[ids.length - 1]] : G.pile.slice(-4);
+      const a = K.anim(), star = burn;
       setTimeout(() => { if (a) { lifting = star; liftPile(star); } K.snd('pair'); }, a ? 800 : 0);
       setTimeout(() => {
         lifting = null;
@@ -249,6 +279,16 @@
     G.last = subj(p) + ' tok inn ' + words(VAL(id), 1) + ' fra bordet';
     K.snd('flip'); endTurn(pi, false);
   }
+  // Snudde ett kort til i samme tur, og det kan ikke legges rett på det forrige: det blir liggende åpent på plassen sin.
+  // Bunken blir liggende. Først neste tur må kortet spilles, eller bunken tas opp hvis det fortsatt ikke passer.
+  function openCard(p, id) { p.down.splice(p.down.indexOf(id), 1); p.up.push(id); p.shown = (p.shown || []).concat(id); }
+  function leaveOpen(pi, id) {
+    const p = G.players[pi]; G.peek = null;
+    if (p.down.includes(id)) openCard(p, id);
+    p.act = 'Snudde ' + words(VAL(id), 1) + ', som blir liggende';
+    G.last = subj(p) + ' snudde ' + words(VAL(id), 1) + ', som blir liggende på bordet';
+    endTurn(pi, false);
+  }
   function peekFail(pi) {
     const p = G.players[pi], id = G.peek; G.peek = null;
     p.down.splice(p.down.indexOf(id), 1); G.pile.push(id);
@@ -282,6 +322,10 @@
   }
   function blind(pi, id) {
     const p = G.players[pi], ok = blindOK(VAL(id));
+    if (!ok && G.cont === 'flip') {
+      openCard(p, id); busy = true; airQ.push(id); render(); K.snd('flip');
+      setTimeout(() => { busy = false; leaveOpen(pi, id); }, 950); return;
+    }
     p.down.splice(p.down.indexOf(id), 1);
     G.pile.push(id); busy = true; airQ.push(id); render(); K.snd('flip');
     setTimeout(() => {
@@ -324,7 +368,7 @@
       const v0 = Math.min(...c.map(VAL)); doPlay(pi, c.filter(id => VAL(id) === v0)); return;
     }
     if (G.cont === 'flip') {
-      if (p.down.length && G.pile.length < 6) blind(pi, p.down[Math.floor(Math.random() * p.down.length)]); else endTurn(pi, false);
+      if (p.down.length) blind(pi, p.down[Math.floor(Math.random() * p.down.length)]); else endTurn(pi, false);
       return;
     }
     const z = zoneOf(p);
@@ -379,24 +423,26 @@
     if (oi !== hi) return;
     K.audio();
     const z = zoneOfId(p, id), az = zoneOf(p);
-    if (z !== az && !(z === 'up' && (sel.includes(id) || canPick(p, id)))) { K.toast(az === 'hand' ? 'Spill fra hånden først.' : 'Spill kortene med forsiden opp først.'); return; }
+    if (z !== az && !(z === 'up' && G.cont !== 'flip' && (sel.includes(id) || canPick(p, id)))) { K.toast(az === 'hand' ? 'Spill fra hånden først.' : 'Spill kortene med forsiden opp først.'); return; }
     if (z === 'down') { flipDown(hi, id); return; }
     // Trykk på et valgt kort: fjern valget. Trykk på et annet: legg til hvis de kan legges sammen, ellers bytt valg.
-    if (sel.includes(id)) {
-      sel = sel.filter(x => x !== id);
-      if (!handAll(p) && p.hand.length) sel = sel.filter(x => p.hand.includes(x));
-      if (sel.length > 1 && !comboOK(sel)) sel = [];
-      render(); return;
-    }
-    if (!canPick(p, id)) { nope(id); K.toast(G.cont ? 'Nå kan du bare legge kort med samme tall' + (G.rules.series ? ' eller neste i serien.' : '.') : 'Du må legge ' + need() + '.'); return; }
-    sel = sel.length && comboOK(sel.concat(id)) ? sel.concat(id) : [id];
-    render();
+    if (sel.includes(id)) { sel = shrink(p, sel, id); render(); return; }
+    const g = grow(p, sel, id);
+    if (!g) { nope(id); K.toast(whyNot()); return; }
+    sel = g; render();
+  }
+  const whyNot = () => G.cont ? 'Nå kan du bare legge kort med samme tall' + (G.rules.series ? ' eller neste i serien.' : '.') : 'Du må legge ' + need() + '.';
+  // Det snudde kortet passer ikke: vis det litt, og gå videre av seg selv (også hvis appen ble lukket midt i).
+  function peekWait() {
+    if (!G || G.phase !== 'play' || G.peek == null || busy || blindOK(VAL(G.peek))) return;
+    const g = G, pi = G.turn, id = G.peek; busy = true;
+    setTimeout(() => { if (G !== g) return; busy = false; if (G.cont === 'flip') leaveOpen(pi, id); else peekFail(pi); }, 1400);
   }
   function flipDown(hi, id) {
-    if (G.peek != null) { if (id !== G.peek) K.toast('Velg «Legg det» eller «Ta det inn» først.'); return; }
+    if (G.peek != null) { if (id !== G.peek) K.toast('Bruk knappene for kortet du har snudd først.'); return; }
     if (G.rules.peek) {
       G.peek = id; K.snd('flip'); render(); save();
-      if (!blindOK(VAL(id))) { busy = true; setTimeout(() => { busy = false; peekFail(hi); }, 1400); }
+      peekWait();
       return;
     }
     blind(hi, id);
@@ -404,6 +450,7 @@
   const zoneOfId = (p, id) => p.hand.includes(id) ? 'hand' : p.up.includes(id) ? 'up' : 'down';
   function playSel() {
     const hi = activeHuman(); if (hi < 0 || !sel.length || G.phase !== 'play') return;
+    if (!okSet(G.players[hi], sel)) { sel = []; render(); K.toast(whyNot()); return; }
     doPlay(hi, sel.slice());
   }
   function nope(id) { if (!K.anim()) return; const e = els[id]; e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); setTimeout(() => e.classList.remove('nope'), 400); K.snd('nope'); }
@@ -417,8 +464,9 @@
     if (G.phase !== 'play' || oi !== activeHuman() || G.peek != null) return null;
     if (z === 'down') return zoneOf(p) === 'down' ? [id] : null;
     if (sel.includes(id)) return sel.slice();
-    if (z !== zoneOf(p) && !canPick(p, id)) return null;
-    return [id];
+    const g = grow(p, sel, id);
+    if (z !== zoneOf(p) && !g) return null;
+    return !g || okSet(p, [id]) ? [id] : g;
   }
   function dragStart(e) {
     if (busy || !G || (e.button != null && e.button > 0)) return;
@@ -460,8 +508,7 @@
     }
     if (d.oi !== activeHuman() || G.phase !== 'play' || !inMiddle(x, y)) { render(); return; }
     if (p.down.includes(d.id)) { render(); flipDown(d.oi, d.id); return; }
-    const single = d.ids.length === 1 && !sel.includes(d.id);
-    if (single && !canPick(p, d.id)) { render(); nope(d.id); K.toast(G.cont ? 'Det kortet kan ikke legges på nå.' : 'Du må legge ' + need() + '.'); return; }
+    if (!okSet(p, d.ids)) { render(); nope(d.id); K.toast(whyNot()); return; }
     doPlay(d.oi, d.ids);
   }
   if (window.PointerEvent) {
@@ -490,14 +537,14 @@
     else if (a === 'series') { const r = bestSeries(G.players[hi]); if (r.length) doPlay(hi, r); }
     else if (a === 'done') endTurn(hi, false);
     else if (a === 'pplay' && G.peek != null) peekPlay(hi);
-    else if (a === 'ptake' && G.peek != null) peekTake(hi);
-    else if (a === 'all') { const v = VAL(sel[0]), p = G.players[hi]; sel = zoneCards(p, zoneOf(p)).filter(id => VAL(id) === v && canPick(p, id)); render(); }
+    else if (a === 'ptake' && G.peek != null) { if (G.cont === 'flip') leaveOpen(hi, G.peek); else peekTake(hi); }
+    else if (a === 'all') { const v = VAL(sel[0]), p = G.players[hi]; sel = pool(p).filter(id => VAL(id) === v); render(); }
   });
   // Bunken: med valgte kort legges de ut, uten valgte kort tas bunken opp (bare når ingen kort passer).
   $('iPileHit').addEventListener('click', () => {
     if (busy || !G || G.phase !== 'play') return;
     if (sel.length) { playSel(); return; }
-    if (G.cont || G.peek != null) { K.toast(G.peek != null ? 'Velg «Legg det» eller «Ta det inn».' : 'Trykk «Ferdig» for å avslutte turen.'); return; }
+    if (G.cont || G.peek != null) { K.toast(G.peek != null ? 'Bruk knappene for kortet du har snudd.' : 'Trykk «Ferdig» for å avslutte turen.'); return; }
     const hi = activeHuman(); if (hi < 0 || !G.pile.length) return;
     const p = G.players[hi];
     if (zoneOf(p) === 'down') { K.toast('Snu et av kortene dine på bordet.'); return; }
@@ -767,10 +814,10 @@
     if (!setup.hints || !ap || !ap.human || busy) return '';
     if (G.phase === 'swap') return (humans() > 1 ? 'Alle bytter samtidig: dra' : 'Dra') + ' et kort fra hånden til et kort på bordet, eller trykk på begge. Trykk «Klar» når du er ferdig.';
     if (G.phase !== 'play') return '';
-    if (G.peek != null) return blindOK(VAL(G.peek)) ? 'Kortet passer. Legg det på bunken, eller ta det inn på hånden.' : 'Kortet passer ikke, så du tar opp bunken.';
+    if (G.peek != null) return blindOK(VAL(G.peek)) ? (G.cont === 'flip' ? 'Kortet passer. Legg det på bunken, eller la det ligge åpent til neste tur.' : 'Kortet passer. Legg det på bunken, eller ta det inn på hånden.') : G.cont === 'flip' ? 'Kortet passer ikke, så det blir liggende til neste tur.' : 'Kortet passer ikke, så du tar opp bunken.';
     if (G.cont === 'draw') return 'Du trakk kort som passer (samme tall' + (G.rules.series ? ' eller neste i serien' : '') + '). Legg dem på, eller trykk «Ferdig».';
     if (G.cont === 'table') return 'Du har kort på bordet som passer (samme tall' + (G.rules.series ? ' eller neste i serien' : '') + '). Legg dem på, eller trykk «Ferdig».';
-    if (G.cont === 'flip') return 'Du kan snu ett kort til. Passer det (samme tall' + (G.rules.series ? ' eller neste i serien' : '') + '), kan du legge det. Ellers tar du opp bunken. Eller trykk «Ferdig».';
+    if (G.cont === 'flip') return 'Du kan snu ett kort til. Passer det (samme tall' + (G.rules.series ? ' eller neste i serien' : '') + '), legger du det. Ellers blir det liggende åpent til neste tur. Eller trykk «Ferdig».';
     const z = zoneOf(ap), ch = canChance();
     if (z === 'down') return 'Trykk et av kortene med baksiden opp' + (ch ? ', eller trykk på kortstokken for sjansekort' : '') + '. Passer det ikke, tar du opp bunken.';
     if (!hasLegal(ap)) return 'Ingen kort passer (du trenger ' + need() + '). Trykk på bunken for å ta den opp' + (ch ? ', eller på kortstokken for sjansekort.' : '.');
@@ -793,12 +840,12 @@
     const rd = ' data-p="' + pi + '"';
     if (G.phase === 'swap') return p.ready ? btn('ready', (many ? esc(p.name) + ': ' : '') + 'Bytt mer', false, rd) : btn('ready', 'Klar' + (many ? ', ' + esc(p.name) : ''), true, rd);
     if (G.phase !== 'play' || !on || busy) return act + h;
-    const z = zoneOf(p), turn = '<span class="nm">Din tur' + (many && p.name !== 'Du' ? ', ' + esc(p.name) : '') + '</span>';
-    if (G.peek != null) return blindOK(VAL(G.peek)) ? btn('ptake', 'Ta det inn') + btn('pplay', 'Legg det', true) : '<span class="nm">Passer ikke</span>';
-    if (G.cont && !sel.length) return btn('done', 'Ferdig', true);
+    const turn = '<span class="nm">Din tur' + (many && p.name !== 'Du' ? ', ' + esc(p.name) : '') + '</span>';
+    if (G.peek != null) return blindOK(VAL(G.peek)) ? btn('ptake', G.cont === 'flip' ? 'La det ligge' : 'Ta det inn') + btn('pplay', 'Legg det', true) : '<span class="nm">Passer ikke</span>';
     const ser = bestSeries(p), sb = ser.length && ser.length > sel.length ? btn('series', serName(ser)) : '';
+    if (G.cont && !sel.length) return sb + btn('done', 'Ferdig', true);
     if (sel.length) {
-      const same = !sb && sameVal(sel) ? zoneCards(p, z).filter(id => VAL(id) === VAL(sel[0]) && canPick(p, id)).length : 0;
+      const same = !sb && sameVal(sel) ? pool(p).filter(id => VAL(id) === VAL(sel[0])).length : 0;
       return sb + (same > sel.length ? btn('all', 'Velg alle ' + same) : '') + btn('play', 'Legg ut' + (sel.length > 1 ? ' ' + sel.length + ' kort' : ''), true);
     }
     return sb + turn;
@@ -865,6 +912,7 @@
       '<div class="prow"><span class="pnum">' + (i + 1) + '. ' + ['Nederst', 'Øverst', 'Venstre', 'Høyre'][i] + '</span><input type="text" id="pn' + i + '" value="' + esc(p.name) + '" maxlength="16" aria-label="Navn på spiller ' + (i + 1) + '">' +
       '<div class="seg sm"><label><input type="radio" name="pt' + i + '" value="h"' + (p.human ? ' checked' : '') + '><span>Menneske</span></label><label><input type="radio" name="pt' + i + '" value="c"' + (p.human ? '' : ' checked') + '><span>Maskin</span></label></div></div>').join('');
     document.querySelectorAll('#iSetup input[data-r]').forEach(i => i.checked = !!setup.rules[i.dataset.r]);
+    const cb = document.querySelector('#iSetup input[data-r=chanceBurned]'); cb.disabled = !setup.rules.chance; cb.parentNode.style.opacity = cb.disabled ? .45 : '';
     const h = setup.players.slice(0, setup.n).filter(p => p.human).length;
     $('iSetNote').textContent = h === 0 ? 'Minst én spiller må være et menneske.' : h > 1 ? 'Menneskene sitter på hver sin kant av skjermen. Legg iPaden flatt på bordet.' : '';
     $('iStart').disabled = h === 0;
@@ -920,7 +968,7 @@
     enter() {
       paintFaces();
       if (!ro && window.ResizeObserver) { ro = new ResizeObserver(() => { if (G) { stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); } }); ro.observe(stage); }
-      if (G && G.phase !== 'over') { busy = false; if (G.phase === 'swap') G.players.forEach(p => { if (p.ready == null) p.ready = !p.human; }); if (G.phase === 'vote') { votes = []; showVote(); } stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); }
+      if (G && G.phase !== 'over') { busy = false; if (G.phase === 'swap') G.players.forEach(p => { if (p.ready == null) p.ready = !p.human; }); if (G.phase === 'vote') { votes = []; showVote(); } stage.classList.add('nt'); render(); peekWait(); requestAnimationFrame(() => stage.classList.remove('nt')); }
       else { G = null; $('iTurn').hidden = true; $('iDeckC').hidden = true; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0'); renderSetup(); $('iSetup').hidden = false; }
     },
     leave() { clearTimeout(aiT); $('iVote').hidden = true; },

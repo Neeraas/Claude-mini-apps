@@ -46,3 +46,4 @@ Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v10`). Enheten henter den ny
 
 - Tre nye kortdesign, tegnet med kode (`decks.js`): Enkel (standard), Kreativ og Avansert (malte figurer i `decks-art.js`). Hvert har sin egen bakside. Store tall finnes fortsatt (Illustrert er fjernet).
 - Idiot: egen serie kan gå forbi 5 med «Fritt opp til 5», snarvei som legger den lengste serien, «Din tur»/«Legg ut» på kantlinjen, og regler og navn kan endres midt i en runde.
+- Idiot: snur du ett skjult kort til og det ikke er likt eller neste i serien, blir det liggende åpent til neste tur, og bunken tas ikke opp. Ett felles regelsjekk-punkt (`okSet`) for trykk, dra og snarvei. Fire like midt i en serie stikker ut bunken.
