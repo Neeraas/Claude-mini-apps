@@ -26,6 +26,9 @@ Hvert spill ligger for seg i `spill/`: `<spill>.js` har bord, regler, tekster, i
 
 `node tools/skille.js` stopper med feil hvis et spill bruker navn, elementer eller lagring fra et annet. Nytt spill: lag filen i `spill/`, kall `Spill.solo({...})`, `Spill.bordmotor({...})` eller `Spill.reg({...})`, legg den til i `index.html` og `FILER` i `sw.js`.
 
+## Kabal på stående skjerm
+Tid, trekk og poeng øverst, essene til venstre, kortstokken til høyre, sju kolonner kant i kant og knappene nederst. Kortdesignet «Stort i midten» gjelder bare spill som melder seg med `midt: true` (nå bare kabal).
+
 ## Pyramide
 To kort som blir 13 tas bort, kongen alene. Én, tre eller fritt antall omganger, og seier når pyramiden eller alle kortene er borte. De to øverste kortene i bunken kan tas sammen. Nivåene er regnet ut som færrest mulige trekk (`tools/niva/pyramide.c`).
 
@@ -50,7 +53,7 @@ Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPa
 3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v32`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v33`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
 
 ## Statistikk
 `node tools/stats.js <antall> <1|3> <nodegrense> [frø]` kjører løseren og tre simulerte spillere på samme utdelinger.

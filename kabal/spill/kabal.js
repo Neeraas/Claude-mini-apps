@@ -60,6 +60,23 @@ Spill.html(`<div id="app" class="spill">
     <div class="row"><button id="winNew" type="button">Nytt spill</button><button id="winReplay" type="button" class="alt">Spill samme spill igjen</button></div>
   </div>
 </div>`);
+// Stående skjerm: tid og poeng øverst, kortene kant i kant, og knappene nederst
+Spill.css(`#board .slot{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.38)}
+@media (orientation:portrait){
+#app{padding-bottom:0}#top{display:contents}#top h1,#top #cSolv,#top .ci{display:none!important}
+#top .ttl{order:0;flex:none;justify-content:space-between;align-items:flex-end;gap:6px;overflow:visible;color:var(--on-felt);font-size:min(16px,3.7vw);padding:calc(env(safe-area-inset-top) + 12px) 9px 6px}
+#top .cgrp{display:contents;font-size:inherit!important}#top .cgrp .chip{flex-direction:column;gap:5px;background:none;padding:0;font-size:1em;font-weight:700;text-transform:uppercase;letter-spacing:.03em}#top .cgrp .chip[hidden]{display:none}
+#top .cgrp .lb{display:block}#top .cgrp b{display:block;box-sizing:border-box;width:23vw;max-width:170px;text-align:center;font-size:1.42em;letter-spacing:0;line-height:1;padding:.2em 0 .22em;border-radius:99px;background:rgba(0,0,0,.36);border:2px solid rgba(140,225,165,.28)}
+#cTime{order:0}#cMoves{order:1}#modeTag{order:2;font-size:.85em;margin-bottom:.4em}#cBank{order:3}#cScore{order:4}
+#stage{order:1}
+#bar{order:2;gap:0;justify-content:space-around;padding:9px 6px calc(env(safe-area-inset-bottom) + 7px);background:rgba(0,0,0,.42);box-shadow:0 -1px 0 rgba(255,255,255,.14)}
+#bar button,#bar button.gold{flex:1 1 0;flex-direction:column;gap:4px;min-height:0;padding:0;background:none;color:var(--on-felt);font-size:14px;font-weight:700}
+#bar .sm{display:inline}#bar .lg{display:none}
+#bar svg{box-sizing:border-box;width:46px;height:46px;padding:10px;border-radius:50%;background:rgba(255,255,255,.17)}#bar .gold svg{background:var(--gold);color:#3b2b00}
+body[data-game=kabal] #msg,#auto{bottom:calc(98px + env(safe-area-inset-bottom))}
+}
+@media (orientation:portrait) and (min-width:700px){#top .ttl{font-size:19px;padding-left:16px;padding-right:16px}#bar button,#bar button.gold{font-size:17px}#bar svg{width:58px;height:58px;padding:13px}body[data-game=kabal] #msg,#auto{bottom:118px}}
+@media (orientation:portrait) and (max-height:600px){#top .ttl{padding-top:6px;padding-bottom:3px}#top .cgrp .chip{gap:2px}#bar{padding-top:5px}#bar svg{width:38px;height:38px;padding:8px}#bar button,#bar button.gold{gap:2px;font-size:13px}}`);
 Spill.side('kabal',{id:'var',regler:true,t:'Spillvarianter',ikon:`<path d="M5 6h9M18 6h1M5 12h2M11 12h8M5 18h7M16 18h3"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>`,html:`    <h3>Hva spiller du om?</h3>
     <div id="modes"></div>
     <label class="sw" id="vegasCumRow"><span>Vegas: samlet konto<small>Pengene fra hvert Vegas-spill legges sammen, så du kan se om du går i pluss over tid.</small></span><input type="checkbox" data-k="vegasCum"></label>
@@ -90,6 +107,7 @@ Spill.app('kabal',`<h3 style="border-top:1px solid #e6dfcf;padding-top:16px;marg
     <div id="swShow"></div>`);
 const top=a=>a[a.length-1];
 const board=$('board'),stage=$('stage'),KEY='kabal-v2';
+const staaMQ=matchMedia('(orientation:portrait)');
 const sideMQ=matchMedia('(orientation:landscape) and (max-height:560px)');
 const MODES={
   classic:{n:'Klassisk',d:'Vanlig 7-kabal med poeng. 10 poeng for hvert kort du legger opp, 5 for kort fra bunken til bordet og 5 for hvert kort du snur. Jo raskere du vinner, jo større tidsbonus.',m:'score'},
@@ -102,7 +120,7 @@ const MODES={
 };
 const MKEYS=Object.keys(MODES);
 const PART=[1,0,3,2];                       // fargepar: spar–hjerter og ruter–kløver
-const DEF={vegasCum:false,autoSolve:true,solvable:true,lvl:0,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,left:false};
+const DEF={vegasCum:false,autoSolve:true,solvable:true,lvl:0,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,stokkV:false};
 const blankStat=()=>({played:0,won:0,best:null,fast:0,streak:0,bestStreak:0,least:0,bank:0});
 const allStats=()=>{const o={};MKEYS.forEach(m=>o[m]=blankStat());return o};
 let S=null,hist=[],set={...DEF},stats=allStats(),L={},drag=null,sel=null,busy=false,casc=null,autoT=0;
@@ -270,20 +288,25 @@ function finishPlan(){
 let autoRun=false,autoId=0;
 
 /* ---------- layout ---------- */
+// Stående skjerm: luft over og under essene, så langt det er plass til den lengste kolonnen som kan oppstå.
+function luft(H,cw){
+  const ch=Math.round(cw*1.4),mu=fiOf(cw)*1.12+cw*.07,fri=H-2*ch-6*ch*.1-12*mu,sum=Math.max(cw*.2,Math.min(ch*1.45,fri)),y0=Math.round(sum*.45);
+  return{y0,ty:Math.round(sum)+ch};
+}
 function geo(){
   const W=stage.clientWidth,H=stage.clientHeight,side=sideMQ.matches;
-  const g=W<500?4:Math.round(Math.max(5,Math.min(10,W*.0075)));
-  let cw=side?Math.min((W-11*g)/10,(H-3*g)/2.9,200):Math.min((W-8*g)/7,(H-4*g)/5.2,200);
+  const staa=staaMQ.matches,g=staa?Math.max(1.5,(W-7*Math.min(200,Math.floor(W/7.32)))/8):W<500?4:Math.round(Math.max(5,Math.min(10,W*.0075)));
+  let cw=staa?Math.min(200,Math.floor(W/7.32)):side?Math.min((W-11*g)/10,(H-3*g)/2.9,200):Math.min((W-8*g)/7,(H-4*g)/5.2,200);
   cw=Math.max(30,Math.floor(cw));
   if(S){
-    const fits=c=>{const h=Math.round(c*1.4),f=fiOf(c),mu=Math.round(f*1.12+c*.07),ty=side?g:g+h+Math.round(g*1.6);
+    const fits=c=>{const h=Math.round(c*1.4),f=fiOf(c),mu=Math.round(f*1.12+c*.07),ty=side?g:staa?luft(H,c).ty:g+h+Math.round(g*1.6);
       let m=h;for(const a of S.t){const nD=a.filter(id=>!S.up[id]).length,nU=a.length-nD;m=Math.max(m,h+nD*h*.05+Math.max(0,nU-1)*mu)}
       return ty+m+g<=H};
     const c0=cw;while(cw>Math.max(30,c0*.62)&&!fits(cw))cw-=2;
   }
-  const ch=Math.round(cw*1.4),cols=side?10:7,ox=Math.max(0,(W-(cols*cw+(cols+1)*g))/2),X=i=>Math.round(ox+g+i*(cw+g));
+  const ch=Math.round(cw*1.4),lu=staa?luft(H,cw):null,cols=side?10:7,ox=Math.max(0,(W-(cols*cw+(cols+1)*g))/2),X=i=>Math.round(ox+g+i*(cw+g));
   const fi=fiOf(cw);
-  const l=set.left;
+  const l=!set.stokkV;                     // kortstokken til høyre
   const o={W,H,g,cw,ch,side,fi,r:Math.round(cw*.09),minUp:Math.round(fi*1.12+cw*.07)};
   if(side){
     const sc=l?9:0,fc=l?0:8,t0=l?2:1;
@@ -291,9 +314,9 @@ function geo(){
     o.found=k=>[X(fc+(k%2)),g+(k>1?ch+g:0)];o.fH=()=>ch;
     o.tx=k=>X(t0+k);o.ty=g;
   }else{
-    o.stock=[X(l?6:0),g];o.waste=[X(l?5:1),g];o.fan=[l?-cw*.3:cw*.3,0];
-    o.found=k=>[X(l?k:3+k),g];o.fH=()=>ch;
-    o.tx=k=>X(k);o.ty=g+ch+Math.round(g*1.6);
+    const y0=lu?lu.y0:g;o.stock=[X(l?6:0),y0];o.fan=[cw*.34,0];o.waste=[X(l?5:1)-(l&&S&&S.draw===3?cw*.68:0),y0];   // viften går mot høyre, så tallene synes
+    o.found=k=>[X(l?k:3+k),y0];o.fH=()=>ch;
+    o.tx=k=>X(k);o.ty=lu?lu.ty:g+ch+Math.round(g*1.6);
   }
   return o;
 }
@@ -525,7 +548,7 @@ function startDeal(seed,solv,draw){
   render();save();
   tops.forEach(([e,d])=>airFlip(e,d));
   setTimeout(()=>els.forEach(e=>{if(!e._air)e.style.transitionDelay=''}),1500);
-  if(anim()&&set.sound)setTimeout(()=>snd('flip'),300);
+  if(anim())setTimeout(()=>snd('flip'),300);
 }
 /* ---------- card lifted, flipped in the air, landed ---------- */
 function airFlip(e,delay){
@@ -675,7 +698,7 @@ function stopCasc(){if(casc)casc.stop=true;casc=null;const cv=$('fx');cv.hidden=
 const SW={
   swDeal:[['solvable','Bare spill som kan vinnes','Hvert spill er sjekket på forhånd. Det finnes alltid en vei til seier, men den kan kreve at du angrer og prøver noe annet.']],
   swShow:[['showScore','Vis poeng'],['showTime','Vis tid'],['showMoves','Vis antall trekk']],
-  swHelp:[['tap','Trykk for å flytte kort','Av: trykk først på kortet, og så der det skal'],['left','Venstrehendt oppsett','Bunken på høyre side'],['autoPlay','Legg opp sikre kort automatisk','Ess, toere og kort som ikke trengs mer på bordet'],['autoSolve','Løs automatisk når alle kort er snudd','Når alle kortene fra kortstokken er spilt og alle på bordet ligger med forsiden opp, blir resten lagt opp for deg'],['autoFinish','Ellers: vis knappen «Legg opp alle»']],
+  swHelp:[['tap','Trykk for å flytte kort','Av: trykk først på kortet, og så der det skal'],['stokkV','Kortstokken på venstre side','Av: kortstokken ligger til høyre og essene til venstre'],['autoPlay','Legg opp sikre kort automatisk','Ess, toere og kort som ikke trengs mer på bordet'],['autoSolve','Løs automatisk når alle kort er snudd','Når alle kortene fra kortstokken er spilt og alle på bordet ligger med forsiden opp, blir resten lagt opp for deg'],['autoFinish','Ellers: vis knappen «Legg opp alle»']],
 };
 for(const box in SW)$(box).innerHTML=SW[box].map(([k,t,s])=>'<label class="sw"><span>'+t+(s?'<small>'+s+'</small>':'')+'</span><input type="checkbox" data-k="'+k+'"></label>').join('');
 $('modes').innerHTML=MKEYS.map(k=>'<label class="mode"><input type="radio" name="mode" value="'+k+'"><b>'+MODES[k].n+'</b><small>'+MODES[k].d+'</small></label>').join('');
@@ -769,7 +792,8 @@ Spill.reg({
   id:'kabal',navn:'Kabal',om:'7-kabal for én spiller',kort:'13-1',type:'solo',rot:'app',topp:'top',
   enter(){if(!started){started=true;start()}else relayout()},
   leave(){clearSel();stopCasc();['finding','ask','newm','reset','win'].forEach(hide)},
-  repaint(){if(!started)return;paintFaces();render()},
+  midt:true,
+  repaint(){if(!started||!S)return;paintFaces();render()},
   innstillinger(){if(started)syncSet()}
 });
 }

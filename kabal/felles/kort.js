@@ -2,7 +2,7 @@
 window.Spill=(function(){
 'use strict';
 const $=i=>document.getElementById(i);
-const UKEY='kort-utseende',UDEF={style:'d1',letters:'en',back:0,bigIdx:true,anim:true,sound:true};
+const UKEY='kort-utseende',UDEF={style:'d1',letters:'en',back:0,bigIdx:true,anim:true,sound:true,midt:true};
 let U={...UDEF};
 (function(){
   const pick=o=>{const r={};for(const k in UDEF)if(o&&k in o)r[k]=o[k];return r};
@@ -34,6 +34,10 @@ const pipDown=([x,y])=>y>.5||(y===.5&&x>.5);
 const BACKS=['img/b-0.webp','img/b-1.webp','img/b-2.webp','img/b-3.webp','img/b-4.webp','img/b-5.webp','',null,1,2,3];   // 7 = egen bakside, 8-10 = baksidene til kortdesignene
 const backURL=i=>i>7?DECKS.backURI(i-7):BACKS[i];
 const suit=id=>Math.floor(id/13),rank=id=>id%13+1,red=id=>{const s=suit(id);return s===1||s===2};
+// Kortdesignet som gjelder nå. Et spill kan melde seg med midt:true og får da «Stort i midten» så lenge det er valgt.
+let tving='';
+const spillMidt=()=>{const g=window.Spill&&Spill.naa&&Spill.naa();return !!(g&&g.midt)};
+const st=()=>tving||(U.midt&&spillMidt()?'mid':U.style);
 const fiOf=cw=>Math.round(Math.min(cw*.44,cw*(cw<64?.4:cw<100?.33:.3)*(U.bigIdx?1.15:1)));
 const anim=()=>U.anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -46,9 +50,9 @@ function loadImgs(){for(const r of [1,11,12,13])for(let s=0;s<4;s++){const u=art
 loadImgs();
 /* Kortet er likt opp ned: alt i hjørnene tegnes to ganger, der den andre er snudd 180 grader. */
 const twice=x=>'<div class="hf">'+x+'</div><div class="hf b">'+x+'</div>';
-const DK=()=>U.style[0]==='d'?+U.style[1]:0;       // 1 enkel, 2 kreativ, 3 avansert
+const DK=()=>st()[0]==='d'?+st()[1]:0;       // 1 enkel, 2 kreativ, 3 avansert
 const ownFace=(r,s)=>OWN.on&&ART[r]&&OWN.faces[ART[r]+'-'+s];
-const dkOf=r=>U.style==='num'&&ART[r]?4:DK();          // bildekortene i «Store tall» tegnes også av decks.js
+const dkOf=r=>st()==='num'&&ART[r]?4:DK();          // bildekortene i «Store tall» tegnes også av decks.js
 const deckURI=(r,s,d=dkOf(r))=>DECKS.cardURI(d,s,r,{big:U.bigIdx,label:LAB[U.letters][r]});
 /* Malte figurer til «Avansert» hentes først når de trengs */
 let artWait=null;
@@ -63,7 +67,8 @@ function faceHTML(id,d=dkOf(rank(id))){
     const r=rank(id),s=suit(id);
     return '<div class="f dk d'+d+' '+(red(id)?'r':'k')+'"'+(d===4?' style="background:'+T4[s]+'"':'')+'><div class="dimg" style="background-image:url('+deckURI(r,s,d)+')"></div><div class="strip"'+(d===4?' style="background:'+T4[s]+'"':'')+'><div class="cr"><b>'+LAB[U.letters][r]+'</b>'+svgS(s)+'</div></div></div>';
   }
-  const r=rank(id),s=suit(id),lab=LAB[U.letters][r],art=U.style!=='simple',pic=art&&ART[r],num=U.style==='num'&&PIPS[r];
+  const r=rank(id),s=suit(id),lab=LAB[U.letters][r],mt=st()==='mid',pic=ART[r]&&(!mt||ownFace(r,s)),num=st()==='num'&&PIPS[r],art=true;
+  if(mt&&!pic)return '<div class="f mid '+(red(id)?'r':'k')+(lab.length>1?' to':'')+'"><div class="cr"><b>'+lab+'</b>'+svgS(s)+'</div><div class="mt">'+lab+'</div></div>';
   const own=pic&&OWN.on&&OWN.faces[ART[r]+'-'+s];
   let mid='';
   if(pic)mid=twice('<div class="art'+(own?' own':r===1?' ace':r===12&&s===1?' low':'')+'" style="background-image:url('+artURL(r,s)+')"></div>');
@@ -109,9 +114,9 @@ function cardCanvas(id,L){
   const dpr=Math.min(2,devicePixelRatio||1),w=L.cw,h=L.ch,c=document.createElement('canvas');
   c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
   const r=L.r,edge=()=>{x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath()};edge();
-  const col=red(id)?'#c41e2a':'#15171c',rr=rank(id),s=suit(id),im=imgs[rr+'-'+s],pic=U.style!=='simple'&&ART[rr]&&im&&im.complete&&im.naturalWidth;
+  const col=red(id)?'#c41e2a':'#15171c',rr=rank(id),s=suit(id),im=imgs[rr+'-'+s],md=st()==='mid',pic=ART[rr]&&im&&im.complete&&im.naturalWidth;
   x.save();x.clip();x.fillStyle=pic?TINT[s]:'#fffdf6';x.fillRect(0,0,w,h);
-  const nm=U.style==='num'&&PIPS[rr],ten=rr===10,fz=nm?w*(ten?.55:.62):L.fi,sz=nm?w*(ten?.28:.36):L.fi*.82,own=pic&&OWN.on&&OWN.faces[ART[rr]+'-'+s];
+  const nm=st()==='num'&&PIPS[rr],ten=rr===10,fz=nm?w*(ten?.55:.62):L.fi,sz=nm?w*(ten?.28:.36):L.fi*.82,own=pic&&OWN.on&&OWN.faces[ART[rr]+'-'+s];
   const both=f=>{f();x.save();x.translate(w,h);x.rotate(Math.PI);f();x.restore()};
   if(pic)both(()=>{
     x.save();if(rr!==1||own){x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.lineTo(w,h*.44+.5);x.lineTo(0,h*.56+.5);x.closePath();x.clip()}
@@ -123,9 +128,10 @@ function cardCanvas(id,L){
   });
   x.restore();edge();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=1;x.stroke();
   const suitAt=(cx,cy,sz,dn)=>{x.save();x.translate(cx,cy);if(dn)x.rotate(Math.PI);x.scale(sz/100,sz/100);x.translate(-50,-50);x.fillStyle=col;P2D[s].forEach(p=>x.fill(p));x.restore()};
-  both(()=>{x.fillStyle=col;x.font='700 '+fz+'px "Atkinson Hyperlegible",Arial,sans-serif';x.textBaseline='top';x.textAlign='left';
+  const lab=LAB[U.letters][rr],en=md&&!pic;(en?f=>f():both)(()=>{x.fillStyle=col;x.font='700 '+fz+'px "Atkinson Hyperlegible",Arial,sans-serif';x.textBaseline='top';x.textAlign='left';
     x.fillText(LAB[U.letters][rr],w*.06,h*.03);suitAt(w*.94-sz/2,h*.03+fz*.5,sz)});
-  if(!pic&&!nm){
+  if(en){x.fillStyle=col;x.textAlign='center';x.textBaseline='alphabetic';x.font='700 '+w*(lab.length>1?.74:.94)+'px "Atkinson Hyperlegible",Arial,sans-serif';x.fillText(lab,w/2,h*.9)}
+  else if(!pic&&!nm){
     both(()=>suitAt(w*.31,h/2,w*.3));
   }
   return c;
@@ -139,16 +145,16 @@ const ARTR={a:1,j:11,q:12,k:13};
 const SUITN=['Spar','Hjerter','Ruter','Kløver'],ARTN={a:'ess',j:'knekt',q:'dame',k:'konge'};
 const STYLES=[['d1','Enkel'],['d2','Kreativ'],['d3','Avansert'],['num','Store tall']];
 function paintStyles(){
-  const was=U.style,box=$('styles');
-  box.innerHTML=STYLES.map(([k,n])=>{U.style=k;const h=[24,30].map(id=>'<i class="c">'+faceHTML(id)+'</i>').join('');return '<label><input type="radio" name="style" value="'+k+'"><span><em aria-hidden="true">'+h+'</em>'+n+'</span></label>'}).join('');
-  U.style=was;box.querySelectorAll('input').forEach(i=>i.checked=i.value===U.style);
+  const box=$('styles'),naa=st(),l=spillMidt()?[['mid','Stort i midten']].concat(STYLES):STYLES;
+  box.innerHTML=l.map(([k,n])=>{tving=k;const h=[24,30].map(id=>'<i class="c">'+faceHTML(id)+'</i>').join('');return '<label><input type="radio" name="style" value="'+k+'"><span><em aria-hidden="true">'+h+'</em>'+n+'</span></label>'}).join('');
+  tving='';box.querySelectorAll('input').forEach(i=>i.checked=i.value===naa);
   if(!window.ART3)needArt().then(paintStyles);
 }
 function paintOwn(){
   $('ownOn').checked=!!OWN.on;$('ownBox').hidden=!OWN.on;
   const tile=(key,u,lab,has,pick)=>'<div class="owntile'+(has?' has':'')+'"><button type="button" class="pick" data-o="'+key+'" aria-label="'+(pick||'Velg bilde for '+lab)+'">'+(u?'<i style="background-image:url('+u+')"></i>':'<i class="add">+</i>')+'<span>'+lab+'</span></button>'+(has?'<button type="button" class="x" data-x="'+key+'" aria-label="Fjern eget bilde for '+lab+'">✕</button>':'')+'</div>';
   $('ownBack').innerHTML=tile('back',OWN.back,OWN.back?'Egen bakside':'Velg bakside',!!OWN.back,'Velg bilde til baksiden');
-  $('ownFaces').innerHTML=[0,1,2,3].map(su=>'<h4>'+SUITN[su]+'</h4><div class="owngrid">'+['a','k','q','j'].map(a=>{const k=a+'-'+su,o=OWN.faces[k];return tile(k,o||deckURI(ARTR[a],su,dkNow(ARTR[a])),SUITN[su].toLowerCase()+' '+ARTN[a],!!o)}).join('')+'</div>').join('');
+  $('ownFaces').innerHTML=[0,1,2,3].map(su=>'<h4>'+SUITN[su]+'</h4><div class="owngrid">'+['a','k','q','j'].map(a=>{const k=a+'-'+su,o=OWN.faces[k];return tile(k,o||deckURI(ARTR[a],su,dkNow(ARTR[a])||1),SUITN[su].toLowerCase()+' '+ARTN[a],!!o)}).join('')+'</div>').join('');
 }
 function saveOwn(){
   try{localStorage.setItem(OKEY,JSON.stringify(OWN));return true}
@@ -199,7 +205,7 @@ function syncU(){
 }
 function onU(e){
   const i=e.target;if(i.id==='ownOn'||i.id==='ownFile')return;
-  if(i.dataset.u)U[i.dataset.u]=i.checked;else if(i.name==='back')U.back=+i.value;else if(i.name==='style'||i.name==='letters')U[i.name]=i.value;else return;
+  if(i.dataset.u)U[i.dataset.u]=i.checked;else if(i.name==='back')U.back=+i.value;else if(i.name==='letters')U.letters=i.value;else if(i.name==='style'){if(i.value==='mid')U.midt=true;else{if(spillMidt())U.midt=false;U.style=i.value}}else return;
   saveU();
   if(i.name==='back')applyBack();
   if(i.dataset.u==='sound'&&U.sound){audio();snd('found')}
@@ -211,8 +217,8 @@ $('pg-look').addEventListener('change',onU);$('pg-app').addEventListener('change
 applyBack();document.body.classList.toggle('noanim',!anim());
 // tegner kortsidene på en liste med kort-elementer (nr = kortets nummer)
 function paint(els){
-  if((DK()===3||U.style==='num')&&!window.ART3)needArt().then(()=>Spill.repaint());
+  if((DK()===3||st()==='num')&&!window.ART3)needArt().then(()=>Spill.repaint());
   els.forEach((e,id)=>e.innerHTML=faceHTML(id));
 }
-return {$,suit,rank,red,faceHTML,paint,svgS,deckURI,fiOf,DK,anim,snd,audio,toast,cardCanvas,warmDeck,sw,syncU,bigNum:()=>U.style==='num'};
+return {$,suit,rank,red,faceHTML,paint,svgS,deckURI,fiOf,DK,anim,snd,audio,toast,cardCanvas,warmDeck,sw,syncU,bigNum:()=>st()==='num'};
 })();

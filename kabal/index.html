@@ -98,6 +98,8 @@ button:active:not(:disabled){transform:scale(.96)}
 .f.num .cr{font-size:calc(var(--cw)*.62)}.f.num .cr .sv{width:calc(var(--cw)*.36);height:calc(var(--cw)*.36)}
 .f.num.ten .cr{font-size:calc(var(--cw)*.55);letter-spacing:-.07em}.f.num.ten .cr .sv{width:calc(var(--cw)*.28);height:calc(var(--cw)*.28)}
 .cov .f.num .cr{font-size:var(--fi)}.cov .f.num .cr .sv{width:calc(var(--fi)*.82);height:calc(var(--fi)*.82)}
+/* «Stort i midten»: lite tall og symbol øverst, stort tall under */
+.mt{position:absolute;left:0;right:0;bottom:2%;text-align:center;font-size:calc(var(--cw)*.94);line-height:1;letter-spacing:-.02em}.f.mid.to .mt{font-size:calc(var(--cw)*.74);bottom:6%;letter-spacing:-.07em}.cov .f.mid .mt{display:none}
 .f.pic{background:var(--tint)}
 .f.pic .cr{z-index:1;text-shadow:0 0 3px var(--tint),0 0 6px var(--tint)}
 .f.pic .cr .sv{filter:drop-shadow(0 0 2px var(--tint))}
@@ -340,7 +342,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <div class="pg" id="pg-look" data-t="Utseende" hidden>
     <h3>Kortdesign</h3>
     <div class="styles" id="styles"></div>
-    <p class="note" style="margin:6px 0 0">Enkel er lettest å lese. I Kreativ er symbolene en del av en tegning. Avansert har malte figurer og gullkanter. Store tall har ekstra store tall og bokstaver i hjørnene.</p>
+    <p class="note" style="margin:6px 0 0">Stort i midten finnes bare i Kabal. Enkel er lettest å lese av de andre. I Kreativ er symbolene en del av en tegning. Avansert har malte figurer og gullkanter. Store tall har ekstra store tall og bokstaver i hjørnene.</p>
     <h3>Tall og bokstaver</h3>
     <div id="swLook"></div>
     <p class="note" style="margin:12px 0 0">Bokstaver på bildekortene</p>
