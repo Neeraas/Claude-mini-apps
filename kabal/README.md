@@ -33,7 +33,7 @@ To kort som blir 13 tas bort, kongen alene. Én, tre eller fritt antall omganger
 Vanlig FreeCell med fire ledige plasser. Å flytte en hel rekke er ett trekk. Nivåene bygger på korteste løsning funnet (`tools/niva/frikabal.c`). Alle løsningene i nivålistene er spilt gjennom med spillets egne regler.
 
 ## Casino
-2–4 spillere. Fra hånden er ess 14, spar 2 er 15 og ruter 10 er 16. Poeng: ess 1, spar 2 1, ruter 10 2, flest spar, flest kort, siste stikk og tabbe 1 hver. Bygging: et kort fra hånden legges oppå et kort på bordet, og summen (bordverdier, høyst 16) er bare til å ta med et kort som er verdt akkurat det. Byggeren må ha kortet selv (kan slås av). Andres bygg kan økes, egne ikke. Hele byggingen kan slås av. Valgfritt: ess også som 1, 2 poeng for flest spar, hvilke poeng som teller, og poengmål. Kilder: Store norske leksikon «kasino (kortspill)», pagat.com «Nordic Casino».
+2–4 spillere. Fra hånden er ess 14, spar 2 er 15 og ruter 10 er 16. Poeng: ess 1, spar 2 1, ruter 10 2, flest spar, flest kort, siste stikk og tabbe 1 hver. Bygging: et kort fra hånden legges oppå et kort på bordet, og summen (bordverdier, høyst 16) er bare til å ta med et kort som er verdt akkurat det. Byggeren må ha kortet selv (kan slås av). Andres bygg kan økes, egne ikke. Hele byggingen kan slås av. I egen tur kan kort på bordet legges sammen på prøve, med summen på et skilt, uten at det er et trekk. Slike bunker kan også bygges på under ett. Valgfritt: ess også som 1, 2 poeng for flest spar, hvilke poeng som teller, og poengmål. Kilder: Store norske leksikon «kasino (kortspill)», pagat.com «Nordic Casino».
 
 ## Gin rummy
 For to. Bank med 10 eller mindre i løse kort, gin 20 poeng ekstra, kontra 10, spill til 100. Valgfritt: 25/25, Oklahoma, 50 eller 150 poeng. Kilde: pagat.com «Gin Rummy».
@@ -50,7 +50,7 @@ Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPa
 3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v31`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v32`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
 
 ## Statistikk
 `node tools/stats.js <antall> <1|3> <nodegrense> [frø]` kjører løseren og tre simulerte spillere på samme utdelinger.

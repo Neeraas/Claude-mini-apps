@@ -44,9 +44,10 @@ window.CasinoRegler = (function () {
      Et kort fra hånden legges oppå et kort på bordet, eller på et bygg en annen eier. Alle kort teller bordverdien
      (ess 1, spar 2 er 2, ruter 10 er 10), og summen må være noe et kort kan ta fra hånden: høyst 16. */
   const harKort = (hand, id, v, r) => hand.some(x => x !== id && haand(x, r).includes(v));
-  function byggValg(hand, id, b, bygg, pi, r) {                             // → [{ paa: [kort], v }]
+  // samlet: kort på bordet som spilleren har lagt sammen selv, og som det kan bygges på under ett.
+  function byggValg(hand, id, b, bygg, pi, r, samlet) {                             // → [{ paa: [kort], v }]
     if (!r.bygg) return []; const ut = [], prov = (paa, sum) => { const v = sum + bord(id); if (v <= 16 && (!r.byggHa || harKort(hand, id, v, r))) ut.push({ paa, v }); };
-    for (const x of b) prov([x], bord(x)); for (const y of bygg || []) if (y.av !== pi) prov(y.ids, y.v); return ut;
+    const s = samlet || []; for (const x of b) if (!s.some(q => q.includes(x))) prov([x], bord(x)); for (const q of s) prov(q, q.reduce((a, x) => a + bord(x), 0)); for (const y of bygg || []) if (y.av !== pi) prov(y.ids, y.v); return ut;
   }
   function leggBygg(b, bygg, id, paa, v, pi) { return { bord: b.filter(x => !paa.includes(x)), bygg: bygg.filter(y => !y.ids.includes(paa[0])).concat({ v, ids: paa.concat(id), av: pi }) }; }
   const kanTa = (ids, id, r) => haand(id, r).some(v => gyldig(ids, v));
