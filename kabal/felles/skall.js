@@ -101,7 +101,7 @@
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 35;                                                        // samme tall som VERSJON i sw.js
+  const UTGAVE = 36;                                                        // samme tall som VERSJON i sw.js
   S.start = () => {
     fliser();
     // Utgaven står nederst i Appinnstillinger. Avviker det som er lagret på enheten, vises det også, så det er lett å se om en oppdatering er kommet helt inn.

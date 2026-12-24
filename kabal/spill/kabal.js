@@ -1,6 +1,7 @@
 // Kabal (7-kabal / Klondike). Alt om spillet ligger her: bord, regler, poeng, historikk, innstillinger og hjelpetekst.
 // Bruker bare Spill (felles) og sin egen løser og nivåliste (kabal-loser.js og kabal-nivaa.js).
-{
+// Hele filen ligger i en funksjon. En bar blokk { } virker ikke i Safari på iOS 16: funksjonene i blokken ser da ikke blokkens egne const og let.
+(function(){
 const {$,suit,rank,red,fiOf,anim,snd,audio,toast,DK,cardCanvas,warmDeck,show,hide,fitBar}=Spill;
 Spill.html(`<div id="app" class="spill">
 <header id="top" class="tbar">
@@ -842,4 +843,4 @@ Spill.reg({
   repaint(){if(!started)return;paintFaces();if(S)render()},
   innstillinger(){if(started)syncSet()}
 });
-}
+})();
