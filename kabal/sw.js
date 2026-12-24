@@ -1,6 +1,6 @@
 // Lagrer hele kabalen på enheten, slik at den virker uten internett.
 // Øk VERSJON når filene endres, så henter iPaden/iPhonen den nye utgaven neste gang den er på nett.
-const VERSJON = 'kabal-v33';
+const VERSJON = 'kabal-v34';
 const FILER = [
   './',
   'index.html',
@@ -44,14 +44,24 @@ const FILER = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSJON).then(c => c.addAll(FILER)).then(() => self.skipWaiting()));
+  // cache: 'reload' henter filene på nytt fra nettet. Ellers kan nettleserens eget mellomlager gi gamle filer
+  // de første minuttene etter en oppdatering, og da blir gammelt og nytt blandet til neste utgave kommer.
+  e.waitUntil(caches.open(VERSJON).then(c => c.addAll(FILER.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSJON).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.keys().then(keys => {
+      const gamle = keys.filter(k => k !== VERSJON);
+      return Promise.all(gamle.map(k => caches.delete(k)))
+        .then(() => self.clients.claim())
+        // En side som står åpen fra forrige utgave, ber om filer som ikke finnes lenger (bilder som ikke lastes).
+        // Derfor lastes åpne sider på nytt når en oppdatering tar over. Skjer ikke ved første installasjon.
+        .then(() => gamle.length ? self.clients.matchAll({ type: 'window' }) : [])
+        // Det ventes ikke på at siden er lastet: den hentes gjennom denne arbeideren, som først må bli ferdig her.
+        .then(cs => { cs.forEach(c => { try { if (c.navigate) c.navigate(c.url).catch(() => { }); } catch (_) { } }); })
+        .catch(() => { });
+    })
   );
 });
 

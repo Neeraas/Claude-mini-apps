@@ -92,6 +92,7 @@
       if (G.phase === 'tilbud') return 'Vil du ha ' + navnPaa(t) + '? Hvis ikke, får den andre velge.';
       if (G.phase === 'trekk') return (G.maaTrekke ? 'Trekk fra kortstokken.' : 'Trekk fra kortstokken, eller ta ' + navnPaa(t) + ' fra bunken.') + ' Du har ' + R.dw(p.hand) + ' poeng i løse kort.';
       if (valgt == null) { const m = Math.min(...p.hand.filter(x => x !== G.tatt).map(etter)); return m === 0 ? 'Du kan få gin! Velg det siste løse kortet.' : m <= G.grense ? 'Du kan banke. Velg kortet du vil kaste.' : 'Velg et kort å kaste. De løse kortene ligger sist.'; }
+      if (valgt === G.tatt) return 'Du kan ikke kaste kortet du nettopp tok fra bunken. Velg et annet kort.';
       return 'Kaster du ' + navnPaa(valgt) + ', har du ' + etter(valgt) + ' poeng i løse kort.';
     },
     knapper(p) {

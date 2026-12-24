@@ -23,7 +23,7 @@ Spill.html(`<div id="app" class="spill">
 <div id="stage"><div id="board" aria-label="Kortbordet"></div></div>
 <button id="auto" type="button" hidden>Legg opp alle kortene</button>
 </div>
-`,`<div class="modal" id="finding" hidden><div class="box" style="text-align:center;max-width:380px"><div class="spin"></div><p style="margin:12px 0 0">Finner et spill som kan vinnes …</p></div></div>
+`,`<div class="modal" id="finding" data-fast hidden><div class="box" style="text-align:center;max-width:380px"><div class="spin"></div><p style="margin:12px 0 0">Finner et spill som kan vinnes …</p></div></div>
 <div class="modal" id="ask" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="askT">
     <h2 id="askT">Starte et nytt spill?</h2>
@@ -369,7 +369,7 @@ function render(){
   board.style.height=Math.max(H,maxY+g)+'px';
   paintChips();
   $('cSolv').hidden=!S.solv||S.mode==='vegas';
-  $('bUndo').disabled=!hist.length||busy;
+  $('bUndo').disabled=!hist.length||busy||S.won;
   const plan=busy||drag||autoRun?null:finishPlan();
   $('auto').hidden=!plan||set.autoSolve||!set.autoFinish;
   if(plan&&set.autoSolve){autoRun=true;const me=++autoId;setTimeout(()=>{if(me!==autoId)return;autoRun=false;if(!busy&&!drag)autoFinish();else render()},0)}
@@ -419,46 +419,57 @@ const onDown=e=>{
   if(c){
     const id=+c.dataset.id,w=where(id);
     if(!w)return;
-    if(w.p==='s'){drag={stock:true};try{board.setPointerCapture(e.pointerId)}catch(_){}return}
+    if(w.p==='s'){drag={stock:true,pid:e.pointerId};try{board.setPointerCapture(e.pointerId)}catch(_){}return}
     const ids=movable(w);
-    drag={w,ids,sx:e.clientX,sy:e.clientY,on:false,o:ids&&ids.map(i=>[els[i]._x,els[i]._y])};
+    drag={w,ids,pid:e.pointerId,sx:e.clientX,sy:e.clientY,on:false,o:ids&&ids.map(i=>[els[i]._x,els[i]._y])};
     if(ids){e.preventDefault();try{board.setPointerCapture(e.pointerId)}catch(_){}}
   }else if(sl){
-    if(sl.dataset.s==='s'){drag={stock:true};try{board.setPointerCapture(e.pointerId)}catch(_){}return}
-    drag={slot:sl.dataset.s,on:false};
+    if(sl.dataset.s==='s'){drag={stock:true,pid:e.pointerId};try{board.setPointerCapture(e.pointerId)}catch(_){}return}
+    drag={slot:sl.dataset.s,pid:e.pointerId,on:false};
   }
 };
 const onMove=e=>{
-  if(!drag||!drag.ids)return;
+  if(!drag||!drag.ids||annen(e))return;
   const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
   if(!drag.on){if(Math.hypot(dx,dy)<9)return;drag.on=true;clearSel();drag.ids.forEach((id,i)=>{els[id].classList.add('drag');els[id].style.zIndex=3000+i})}
   drag.ids.forEach((id,i)=>{els[id].style.left=drag.o[i][0]+dx+'px';els[id].style.top=drag.o[i][1]+dy+'px'});
   if(set.tap===false||true){const t=dropTarget(drag);for(const k in slots)slots[k].classList.remove('glow');if(t){const p=pile(t.p,t.i);if(!p.length)slots[t.p+t.i].classList.add('glow')}}
 };
+// Ligger kortene fortsatt der de lå da fingeren ble satt ned? (Spillet kan ha endret seg i mellomtiden, f.eks. med Angre.)
+function gyldig(d){
+  if(!d.ids)return true;
+  const w=where(d.ids[0]),ids=w&&w.p!=='s'&&movable(w);
+  if(!ids||ids.length!==d.ids.length||ids.some((x,i)=>x!==d.ids[i]))return false;
+  d.w=w;return true;
+}
 function endDrag(d,cancel){
   for(const k in slots)slots[k].classList.remove('glow');
   d.ids.forEach(id=>{els[id].classList.remove('drag');els[id]._x=null});
-  const to=!cancel&&dropTarget(d);
-  if(to)doMove(d.w,to);else{render();if(!cancel)snd('nope')}
+  const to=!cancel&&S&&!S.won&&gyldig(d)&&dropTarget(d);
+  if(to)doMove(d.w,to);else{if(S)render();if(!cancel)snd('nope')}
 }
-const onUp=()=>{
-  if(!drag)return;
+const annen=e=>!!(e&&drag&&drag.pid!=null&&e.pointerId!=null&&e.pointerId!==drag.pid);   // en annen finger enn den som holder kortet
+const onUp=e=>{
+  if(!drag||annen(e))return;
   const d=drag;drag=null;
+  const stopp=busy||!!casc||!S;                          // spillet gjør noe selv akkurat nå
+  if(d.on){endDrag(d,stopp);return}
+  if(stopp)return;
   if(d.stock){drawStock();return}
-  if(d.on){endDrag(d);return}
-  tap(d);
+  if(gyldig(d))tap(d);
 };
-const onCancel=()=>{if(!drag)return;const d=drag;drag=null;if(d.on)endDrag(d,true)};
+const onCancel=e=>{if(!drag||annen(e))return;const d=drag;drag=null;if(d.on)endDrag(d,true)};
 if(window.PointerEvent){board.addEventListener('pointerdown',onDown);board.addEventListener('pointermove',onMove);board.addEventListener('pointerup',onUp);board.addEventListener('pointercancel',onCancel)}
 else{
   const tp=(e,t)=>({target:e.target,clientX:t.clientX,clientY:t.clientY,pointerId:0,preventDefault:()=>e.preventDefault()});
   board.addEventListener('touchstart',e=>onDown(tp(e,e.changedTouches[0])),{passive:false});
   board.addEventListener('touchmove',e=>{if(drag&&drag.ids)e.preventDefault();onMove(tp(e,e.changedTouches[0]))},{passive:false});
   board.addEventListener('touchend',e=>{if(drag){e.preventDefault();onUp()}},{passive:false});
-  board.addEventListener('touchcancel',onCancel);
-  board.addEventListener('mousedown',onDown);addEventListener('mousemove',onMove);addEventListener('mouseup',onUp);
+  board.addEventListener('touchcancel',()=>onCancel());
+  board.addEventListener('mousedown',onDown);addEventListener('mousemove',onMove);addEventListener('mouseup',()=>onUp());
 }
 function tap(d){
+  if(sel&&!gyldig(sel))clearSel();
   if(set.tap){
     if(!d.ids)return;
     const to=findTarget(d.w,d.ids);if(to)doMove(d.w,to);else nope(d.ids);return;
@@ -475,12 +486,18 @@ function tap(d){
 
 /* ---------- buttons, hint, finish ---------- */
 function flash(list){list.forEach(el=>el&&el.classList.add('hint'));setTimeout(()=>list.forEach(el=>el&&el.classList.remove('hint')),1900)}
-function undo(){if(!hist.length||busy||casc)return;clearSel();const t=S.time;S=JSON.parse(hist.pop());S.time=t;render();save()}
+function undo(){
+  if(!S||S.won||!hist.length||busy||casc)return;
+  if(drag){const d=drag;drag=null;if(d.on)endDrag(d,true)}               // et kort som holdes, legges tilbake først
+  clearSel();clearTimeout(autoT);
+  const t=S.time,c=S.counted;S=JSON.parse(hist.pop());S.time=t;S.counted=c;   // spillet er allerede talt med i statistikken
+  render();save();
+}
 function hint(){
   if(busy||S.won)return;clearSel();
   const h=findHint();
   if(h==='stock'){flash([S.stock.length?els[top(S.stock)]:slots.s]);toast(S.stock.length?'Trekk et kort fra bunken.':'Snu bunken og trekk på nytt.');return}
-  if(!h){toast('Ingen flere trekk. Trykk «Nytt spill» for å prøve igjen.');return}
+  if(!h){toast(hist.length?'Jeg ser ingen flere nyttige trekk. Prøv å angre noen trekk, eller start et nytt spill.':'Jeg ser ingen nyttige trekk. Start et nytt spill.');return}
   const[w,to]=h,src=pile(w.p,w.i).slice(w.x).map(id=>els[id]),dst=pile(to.p,to.i);
   flash([...src,dst.length?els[top(dst)]:slots[to.p+to.i]]);
   if(S.mode==='pair'&&to.p==='t'&&isPair(src.length&&+src[0].dataset.id,to.i))toast('Det er et fargepar!');
@@ -705,6 +722,7 @@ $('modes').innerHTML=MKEYS.map(k=>'<label class="mode"><input type="radio" name=
 function syncSet(){
   document.querySelectorAll('#setm input[type=checkbox][data-k]').forEach(i=>i.checked=!!set[i.dataset.k]);
   for(const n of['mode','draw'])document.querySelectorAll('#setm input[name='+n+']').forEach(i=>i.checked=String(set[n])===i.value);
+  if(!S){paintLv();return}
   const li=lvInfo(S.seed,S.draw);
   $('pending').hidden=S.won||!((S.moves>0&&(S.mode!==set.mode||S.draw!==set.draw))||(set.lvl>0&&(!li||li[0]!==set.lvl)));
   paintLv();
@@ -717,22 +735,39 @@ function syncSet(){
   rows.push(['Færrest trekk',sm.least||'–'],['Raskeste seier',sm.fast?fmt(sm.fast):'–'],['Seire på rad nå',sm.streak],['Flest seire på rad',sm.bestStreak]);
   $('statBody').innerHTML=rows.map(([t,v])=>'<tr><td>'+t+'</td><td>'+v+'</td></tr>').join('');
 }
+// Ingen trekk er gjort ennå: del ut på nytt etter de nye valgene, uten å lukke menyen.
+// Åpen kabal får alle kortene snudd, og Vegas starter på −52 kr. Byttes antall kort fra bunken, byttes også spillet
+// hvis det skal kunne vinnes: et spill som er sjekket med 1 kort, er ikke sjekket med 3.
+function omDel(){
+  let seed=S.seed,solv=S.solv;
+  if(S.draw!==set.draw&&(solv||set.solvable||set.lvl)){
+    if(!set.lvl&&nextDeal&&nextDeal.draw===set.draw){seed=nextDeal.seed;nextDeal=null;solv=true}
+    else{
+      const d=lvData(set.draw),q=new Uint32Array(1);crypto.getRandomValues(q);
+      const sd=d?lvPick(set.draw,set.lvl||1+q[0]%d.g.length):null;
+      if(sd!=null){seed=sd;solv=true}else solv=false;
+    }
+  }
+  clearSel();clearTimeout(autoT);
+  deal(S.legacy?null:seed,set.draw);S.solv=!!solv;
+  board.classList.add('nt');quiet=true;render();quiet=false;void board.offsetWidth;board.classList.remove('nt');
+}
 const onSet=e=>{
   const i=e.target;if(i.dataset.lv!=null)return;
   if(i.type==='checkbox'&&i.dataset.k)set[i.dataset.k]=i.checked;
   else if(i.name==='draw')set.draw=+i.value;else if(i.name==='mode')set.mode=i.value;else return;
-  if(i.name==='mode'||i.name==='draw'){if(S.moves===0&&!S.won){S.mode=set.mode;S.draw=set.draw}}
+  if((i.name==='mode'||i.name==='draw')&&S&&S.moves===0&&!S.won&&!busy&&(S.mode!==set.mode||S.draw!==set.draw))omDel();
   if(i.dataset.k==='autoPlay')schedAuto();
   if(i.dataset.k==='solvable'||i.name==='draw')prefetch();
   if(i.dataset.k==='tap')clearSel();
-  syncSet();render();save();
+  syncSet();if(S)render();save();
 };
 $('applyNew').onclick=()=>{hide('setm');newGame()};
 $('resetStats').onclick=()=>show('reset');
 $('resYes').onclick=()=>{stats=allStats();save();hide('reset');syncSet()};
 $('resNo').onclick=()=>hide('reset');
 $('bUndo').onclick=undo;$('bHint').onclick=hint;$('auto').onclick=autoFinish;
-$('bNew').onclick=()=>{if(busy)return;$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(lvLine(S.seed,S.draw)?' · '+lvLine(S.seed,S.draw):S.solv?' · kan vinnes':'');paintLv();show('newm')};
+$('bNew').onclick=()=>{if(busy)return;$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(S.mode==='vegas'?'':lvLine(S.seed,S.draw)?' · '+lvLine(S.seed,S.draw):S.solv?' · kan vinnes':'');paintLv();show('newm')};
 $('nNew').onclick=()=>{hide('newm');newGame()};
 $('nRestart').onclick=()=>{if(S.counted&&!S.won)st().streak=0;startDeal(S.seed,S.solv,S.draw);prefetch()};
 $('nHist').onclick=()=>{hide('newm');Spill.meny('hist')};$('nClose').onclick=()=>hide('newm');
@@ -760,7 +795,7 @@ function paintChips(){
 }
 /* ---------- clock ---------- */
 setInterval(()=>{
-  if(Spill.aktiv!=='kabal'||!S||S.won||!S.counted||document.hidden||!$('win').hidden)return;
+  if(Spill.aktiv!=='kabal'||!S||S.won||!S.counted||document.hidden||document.querySelector('.modal:not([hidden])'))return;
   S.time++;$('vTime').textContent=fmt(S.time);if(S.time%60===0||S.time<2)fitBar('top');
   if(S.mode==='timed'&&S.time%10===0){S.score=Math.max(0,S.score-2);$('vScore').textContent=S.score}
   if(S.time%5===0)save();
@@ -779,11 +814,18 @@ function start(d){
   if(d&&d.set)for(const k in DEF)if(k in d.set)set[k]=d.set[k];
   if(d&&d.st){stats=allStats();for(const m in d.st)if(stats[m])stats[m]={...blankStat(),...d.st[m]}}
   paintFaces();
+  let ok=false;
   if(d&&d.g&&d.g.t){
-    S={mode:'classic',score:0,time:0,streak:0,bonus:0,draw:1,...d.g};hist=d.h||[];if(S.seed==null)S.legacy=true;
-    board.classList.add('nt');quiet=true;render();quiet=false;void board.offsetWidth;board.classList.remove('nt');
-    if(S.won)showWin();
-  }else newGame();
+    try{
+      S={mode:'classic',score:0,time:0,streak:0,bonus:0,draw:1,...d.g};hist=Array.isArray(d.h)?d.h:[];if(S.seed==null)S.legacy=true;
+      const alle=[].concat(S.stock,S.waste,...S.f,...S.t);
+      if(alle.length!==52||new Set(alle).size!==52||alle.some(x=>!(x>=0&&x<52)))throw 0;      // alle 52 kort, hvert av dem én gang
+      board.classList.add('nt');quiet=true;render();quiet=false;void board.offsetWidth;board.classList.remove('nt');
+      if(S.won)showWin();
+      ok=true;
+    }catch(_){S=null;hist=[];board.classList.remove('nt');quiet=false}
+  }
+  if(!ok)newGame();
   setTimeout(prefetch,800);
 }
 $('pg-var').addEventListener('change',onSet);$('app-kabal').addEventListener('change',onSet);
@@ -793,7 +835,7 @@ Spill.reg({
   enter(){if(!started){started=true;start()}else relayout()},
   leave(){clearSel();stopCasc();['finding','ask','newm','reset','win'].forEach(hide)},
   midt:true,
-  repaint(){if(!started||!S)return;paintFaces();render()},
+  repaint(){if(!started)return;paintFaces();if(S)render()},
   innstillinger(){if(started)syncSet()}
 });
 }

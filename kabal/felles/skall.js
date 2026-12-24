@@ -100,13 +100,21 @@
     }).join('') + '</div>').join('');
   }
 
+  const UTGAVE = 34;                                                        // samme tall som VERSJON i sw.js
   S.start = () => {
     fliser();
+    // Utgaven står nederst i Appinnstillinger. Avviker det som er lagret på enheten, vises det også, så det er lett å se om en oppdatering er kommet helt inn.
+    $('pg-app').appendChild(el('<p class="note" id="utgave" style="margin-top:22px">Utgave ' + UTGAVE + '</p>'));
+    try { if (window.caches) caches.keys().then(k => { const n = k.map(x => (/-v(\d+)$/.exec(x) || [])[1]).filter(Boolean); if (n.length && n.join() !== String(UTGAVE)) $('utgave').textContent = 'Utgave ' + UTGAVE + ' (lagret på enheten: ' + n.join(', ') + ')'; }).catch(() => { }); } catch (_) { }
     // trykk utenfor lukker dialogen, bortsett fra der det må tas et valg
     document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && !('fast' in m.dataset)) m.hidden = true; }));
     addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal:not([data-fast])').forEach(m => { m.hidden = true; }); });
     let id = ''; try { id = localStorage.getItem('kort-spill'); } catch (_) { }
     S.bytt(id);
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude/.test(location.hostname)) {
+      // Når en ny utgave tar over mens appen står åpen, lastes siden på nytt, så gammelt og nytt aldri blandes. Spillet er lagret og fortsetter der det var.
+      if (navigator.serviceWorker.controller) { let lastet = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (lastet) return; lastet = true; setTimeout(() => location.reload(), 1200); }); }
+      addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+    }
   };
 })();

@@ -4,9 +4,10 @@
   const S = window.Spill, $ = S.$, KEY = 'kort-spillere', SETER = ['bottom', 'top', 'left', 'right'];
   let o = { n: 2, players: [{ name: 'Du', human: true }, { name: 'Maskin 1', human: false }, { name: 'Maskin 2', human: false }, { name: 'Maskin 3', human: false }], hide: true, hints: true, act: true };
   (function () {
-    const d = S.hent(KEY); if (d && d.players) { o = { ...o, ...d }; return; }
+    const std = o.players, hel = l => std.map((s, k) => { const p = Array.isArray(l) && l[k]; return p && typeof p.name === 'string' ? p : s; });   // alltid fire spillere med navn
+    const d = S.hent(KEY); if (d && d.players) { o = { ...o, ...d, players: hel(d.players), n: Math.max(2, Math.min(4, +d.n || 2)) }; return; }
     const g = S.hent('idiot-v1');                                          // fra før spillerlisten fikk sin egen plass
-    if (g && g.setup && g.setup.players) { const s = g.setup; o = { ...o, n: s.n || 2, players: s.players, hints: s.hints !== false, act: s.act !== false, hide: !s.rules || s.rules.hide !== false }; S.lagre(KEY, o); }
+    if (g && g.setup && g.setup.players) { const s = g.setup; o = { ...o, n: Math.max(2, Math.min(4, +s.n || 2)), players: hel(s.players), hints: s.hints !== false, act: s.act !== false, hide: !s.rules || s.rules.hide !== false }; S.lagre(KEY, o); }
   })();
   const lagre = () => S.lagre(KEY, o), spill = () => S.naa();
   const maks = () => (spill() && spill().spillere || [2, 4])[1], antall = () => Math.min(o.n, maks());
@@ -50,7 +51,7 @@
     else if (/^pt\d$/.test(i.name)) {
       const k = +i.name.slice(2), p = o.players[k]; p.human = i.value === 'h';
       if (p.human && /^Maskin/.test(p.name)) p.name = 'Spiller ' + (k + 1);
-      if (!p.human && (/^Spiller/.test(p.name) || p.name === 'Du')) p.name = 'Maskin ' + k;
+      if (!p.human && (/^Spiller/.test(p.name) || p.name === 'Du')) p.name = k ? 'Maskin ' + k : 'Maskin';
     }
     else if (i.id === 'iHide') { o.hide = i.checked; spill().render(); }
     else return;

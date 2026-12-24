@@ -149,7 +149,7 @@
       dekk.classList.toggle('over', inni(k)); const u = under(k), m = u == null ? null : byggMed(u); M.els.forEach((e, i) => e.classList.toggle('merket', !!m && m.paa.includes(i))); },
     slipp(ids, k) {
       dekk.classList.remove('over'); if (flytter != null) { const id = flytter, u = under(k, id); flytter = null; if (u != null && G.bord.includes(u)) { samle(id, u); Spill.snd('place'); } else fjern(id); return false; }
-      if (!inni(k)) { slippValg(); return false; }
+      if (!inni(k) || !G.players[aktiv()].hand.includes(ids[0])) { slippValg(); return false; }
       // sluppet oppå et kort: bygg eller ta akkurat det. Går begge deler, velger spilleren med knappene.
       const u = under(k); if (u != null) { const m = byggMed(u), t = taMed(u); if (m && t) { mot = m; tar = t.ids; Spill.toast('Vil du ta eller bygge?'); return false; } if (m) { bygg(aktiv(), ids[0], m.paa, m.v); return true; } if (t) tar = t.ids; }
       utfor(aktiv(), ids[0], tar); return true;

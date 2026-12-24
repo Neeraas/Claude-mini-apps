@@ -33,6 +33,10 @@ const pipS=r=>r<4?.29:r<7?.2:.16;
 const pipDown=([x,y])=>y>.5||(y===.5&&x>.5);
 const BACKS=['img/b-0.webp','img/b-1.webp','img/b-2.webp','img/b-3.webp','img/b-4.webp','img/b-5.webp','',null,1,2,3];   // 7 = egen bakside, 8-10 = baksidene til kortdesignene
 const backURL=i=>i>7?DECKS.backURI(i-7):BACKS[i];
+// Lagrede valg appen ikke kjenner (gammel eller ødelagt lagring) byttes med standard, så kortene alltid kan tegnes
+if(!LAB[U.letters])U.letters=UDEF.letters;
+if(!/^(d[123]|num)$/.test(U.style))U.style=UDEF.style;
+if(!(Number.isInteger(U.back)&&U.back>=0&&U.back<BACKS.length))U.back=UDEF.back;
 const suit=id=>Math.floor(id/13),rank=id=>id%13+1,red=id=>{const s=suit(id);return s===1||s===2};
 // Kortdesignet som gjelder nå. Et spill kan melde seg med midt:true og får da «Stort i midten» så lenge det er valgt.
 let tving='';
@@ -83,7 +87,9 @@ function applyBack(){
 
 /* ---------- sound ---------- */
 let ac=null;
-function audio(){if(!U.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}}
+// Lyden må startes fra en berøring. På iPad stanses den også når appen har ligget i bakgrunnen («interrupted»), så den vekkes hver gang den ikke går.
+function audio(){if(!U.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}}catch(_){}}
+['pointerup','touchend','click','keydown'].forEach(t=>addEventListener(t,()=>audio(),true));   // første berøring hvor som helst, også når man bare drar kort
 function snd(t){
   if(!U.sound||!ac)return;
   try{

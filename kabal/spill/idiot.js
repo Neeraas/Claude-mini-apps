@@ -58,7 +58,7 @@
     d.className = 'c ic down'; d.dataset.id = id;
     stage.appendChild(d); els.push(d);
   }
-  function paintFaces() { els.forEach((e, id) => e.innerHTML = K.faceHTML(id)); }
+  function paintFaces() { K.paint(els); }
 
   /* ---------- ord ---------- */
   const NAMES = { 11: ['knekt', 'knekter'], 12: ['dame', 'damer'], 13: ['konge', 'konger'], 14: ['ess', 'ess'] };
@@ -195,7 +195,7 @@
     const d = shuffle();
     for (const p of ps) { p.down = d.splice(0, 3); p.up = d.splice(0, 3); p.hand = d.splice(0, 3); }
     G = { players: ps, deck: d, pile: [], burned: [], turn: 0, phase: 'swap', places: [], msg: '', rules: { ...setup.rules }, last: '' };
-    sel = []; busy = false;
+    sel = []; busy = false; lifting = null; throwQ = false; airQ = [];        // ingenting fra forrige runde henger igjen
     for (const p of ps) { if (!p.human && p.lvl !== 1) aiSwap(p); setSlots(p); }
     for (const p of ps) p.ready = !p.human;
     swapSel = {}; votes = [];
@@ -281,9 +281,10 @@
     const burn = burnCheck(ids);
     if (burn) {
       busy = true; render();
-      const a = K.anim(), star = burn;
-      setTimeout(() => { if (a) { lifting = star; liftPile(star); } K.snd('pair'); }, a ? 800 : 0);
+      const a = K.anim(), star = burn, g = G;
+      setTimeout(() => { if (G !== g) return; if (a) { lifting = star; liftPile(star); } K.snd('pair'); }, a ? 800 : 0);
       setTimeout(() => {
+        if (G !== g) return;
         lifting = null;
         G.burned.push(...G.pile); G.pile = []; G.fresh = null;
         G.last += ' og stakk ut bunken'; p.act += ' og stakk ut bunken';
@@ -350,23 +351,25 @@
       const r = new Uint32Array(1); crypto.getRandomValues(r);
       c = G.burned.splice(r[0] % G.burned.length, 1)[0];
     }
-    const ok = legal(VAL(c));
+    const ok = legal(VAL(c)), g = G;
     G.pile.push(c); busy = true; airQ.push(c); render();
     setTimeout(() => {
+      if (G !== g) return;
       busy = false; G.pile.pop();
       if (ok) doPlay(pi, [c], 'fra sjansekortet');
       else { G.pile.push(c); pickUp(pi, 'Sjansekortet var ' + words(VAL(c), 1), 'Prøvde sjansekort (' + words(VAL(c), 1) + ')'); }
     }, 1000);
   }
   function blind(pi, id) {
-    const p = G.players[pi], ok = blindOK(VAL(id));
+    const p = G.players[pi], ok = blindOK(VAL(id)), g = G;
     if (!ok && G.cont === 'flip') {
       openCard(p, id); busy = true; airQ.push(id); render(); K.snd('flip');
-      setTimeout(() => { busy = false; leaveOpen(pi, id); }, 950); return;
+      setTimeout(() => { if (G !== g) return; busy = false; leaveOpen(pi, id); }, 950); return;
     }
     p.down.splice(p.down.indexOf(id), 1);
     G.pile.push(id); busy = true; airQ.push(id); render(); K.snd('flip');
     setTimeout(() => {
+      if (G !== g) return;
       busy = false; G.pile.pop();
       if (ok) doPlay(pi, [id], 'fra bordet', 'blind');
       else { G.pile.push(id); pickUp(pi, (isYou(p) ? 'Du' : p.name) + ' snudde ' + words(VAL(id), 1), 'Snudde ' + words(VAL(id), 1)); }
@@ -435,7 +438,7 @@
     return go(cs, cards);
   }
   function aiMove() {
-    if (!G || G.phase !== 'play' || busy) return;
+    if (!G || G.phase !== 'play' || busy || K.aktiv !== 'idiot') return;
     const pi = G.turn, p = G.players[pi];
     if (p.human) return;
     // Drar runden svært lenge ut, kan maskinene gå i ring. Da gjør de noe uventet av og til, så runden blir ferdig.
@@ -466,7 +469,7 @@
   }
   function schedule() {
     clearTimeout(aiT);
-    if (!G || G.phase !== 'play' || busy) return;
+    if (!G || G.phase !== 'play' || busy || K.aktiv !== 'idiot') return;
     if (!G.players[G.turn].human) aiT = setTimeout(aiMove, K.anim() ? 2000 : 900);
   }
 
@@ -595,6 +598,7 @@
     d.ids.forEach(id => els[id].classList.remove('held'));
     if (cancel || busy) { markDrop(d, null); render(); return; }
     const st = stage.getBoundingClientRect(), x = e.clientX - st.left, y = e.clientY - st.top, p = G.players[d.oi];
+    if (!p || ownerOf(d.id) !== d.oi) { markDrop(d, null); render(); return; }          // ny runde eller nytt trekk mens kortet ble holdt
     if (G.phase === 'swap') {
       const best = swapTarget(d, e);
       markDrop(d, null);
@@ -992,6 +996,7 @@
 
   /* ---------- slutt ---------- */
   function showEnd() {
+    if (!G || G.phase !== 'over' || K.aktiv !== 'idiot') return;
     const P = G.players, esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const idiot = P.find(p => p.place === P.length);
     B.resultat(idiot ? (isYou(idiot) ? 'Du ble Idiot!' : idiot.name + ' ble Idiot!') : 'Spillet er over',

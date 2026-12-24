@@ -52,7 +52,7 @@
       return { r: { cw, ch }, kort, ruter };
     },
     tips(s) {
-      const v = finn(s); if (!v) return null;
+      const v = finn(s); if (!v) return barn(s).length ? { ids: [], tekst: 'Jeg fant ingen vei til seier herfra. Prøv å angre noen trekk.' } : null;
       const [ids, til] = v.trekk, p = tilPlass(s, til);
       return { ids, til, tekst: (p[0] === 'p' ? 'Legg kortet på en ledig plass.' : p[0] === 'f' ? 'Kortet kan legges øverst.' : ids.length > 1 ? 'Flytt disse ' + ids.length + ' kortene.' : 'Flytt dette kortet.') + ' Herfra kan spillet løses på ' + v.n + ' trekk.' };
     }

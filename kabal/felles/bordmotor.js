@@ -137,21 +137,22 @@
 
     /* ---------- maskinens tur og pauser ---------- */
     function planlegg() { clearTimeout(T); const g = G(); if (!g || g.phase === 'over' || opptatt || S.aktiv !== id || g.players[g.turn].human) return; T = setTimeout(() => { if (G() === g && !opptatt && S.aktiv === id) cfg.maskin(g.turn, g.players[g.turn]); }, S.anim() ? cfg.tempo || 1500 : 300); }
-    function pause(ms, f) { const g = G(); opptatt = true; tegn(); setTimeout(() => { if (G() !== g) return; opptatt = false; f(); }, S.anim() ? ms : ms / 3); }
+    let PT = 0;
+    function pause(ms, f) { const g = G(); opptatt = true; tegn(); clearTimeout(PT); PT = setTimeout(() => { PT = 0; if (G() !== g) return; opptatt = false; f(); }, S.anim() ? ms : ms / 3); }
 
     /* ---------- trykk og dra ---------- */
     let drag = null, spis = 0; const kan = () => G() && !opptatt && cfg.aktiv() >= 0;
-    const ned = e => { if (!kan() || drag || (e.button != null && e.button > 0)) return; const c = e.target.closest('.ic'); if (!c) return; const ids = cfg.dra(+c.dataset.id); if (ids) drag = { pid: e.pointerId, ids, x: e.clientX, y: e.clientY, on: false }; };
+    const ned = e => { if (!kan() || drag || (e.button != null && e.button > 0)) return; const c = e.target.closest('.ic'); if (!c) return; const ids = cfg.dra(+c.dataset.id); if (ids) drag = { pid: e.pointerId, ids, x: e.clientX, y: e.clientY, on: false, tur: G().turn, fase: G().phase }; };
     const kort = d => { const e = els[d.ids[0]]; return { x: e._x + d.dx, y: e._y + d.dy, w: e._cw }; };
     const flyttes = e => {
       const d = drag; if (!d || e.pointerId !== d.pid) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y; if (!d.on) { if (d.dx * d.dx + d.dy * d.dy < 100) return; d.on = true; if (cfg.draStart) cfg.draStart(d.ids); }
       d.ids.forEach((i, k) => { const q = els[i]; q.classList.add('held'); q.style.zIndex = 1500 + k; q.style.transform = 'translate(' + d.dx + 'px,' + d.dy + 'px) rotate(' + (q._rot || 0) + 'deg) scale(1.06)'; });
       if (cfg.over) cfg.over(kort(d));
     };
-    const slipp = (e, avbryt) => { const d = drag; if (!d || e.pointerId !== d.pid) return; drag = null; if (!d.on) return; spis = Date.now(); d.ids.forEach(i => els[i].classList.remove('held')); if (avbryt || !kan() || !cfg.slipp(d.ids, kort(d))) tegn(); };
+    const slipp = (e, avbryt) => { const d = drag; if (!d || e.pointerId !== d.pid) return; drag = null; if (!d.on) return; spis = Date.now(); d.ids.forEach(i => els[i].classList.remove('held')); const g = G(); if (avbryt || !kan() || g.turn !== d.tur || g.phase !== d.fase || !cfg.slipp(d.ids, kort(d))) tegn(); };
     S.peker(stage, ned, flyttes, slipp); stage.addEventListener('dragstart', e => e.preventDefault());
     stage.addEventListener('click', e => {
-      if (Date.now() - spis < 350 || !G()) return; S.audio(); const b = e.target.closest('button[data-a]'), c = e.target.closest('.ic'), z = e.target.closest('[data-s]');
+      if (Date.now() - spis < 350 || !G() || (drag && drag.on)) return; S.audio(); const b = e.target.closest('button[data-a]'), c = e.target.closest('.ic'), z = e.target.closest('[data-s]');
       if (!kan()) return; if (b) cfg.knapp(b.dataset.a, b.dataset); else if (c) cfg.trykk('k', +c.dataset.id); else if (z) cfg.trykk(z.dataset.s);
     });
 
@@ -164,8 +165,8 @@
         if (def.live()) { opptatt = false; still(tegn); if (cfg.tilbake) cfg.tilbake(); }
         else { cfg.tom(); for (const e of stage.querySelectorAll('.seat,.seatbg')) e.remove(); els.forEach(e => { e.style.opacity = '0'; }); melding.hidden = true; $(p$('tur')).hidden = true; $(p$('merke')).hidden = true; if (cfg.rydd) cfg.rydd(); B.aapne(); }
       },
-      leave() { clearTimeout(T); drag = null; B.lukk(); },
-      live: () => !!G() && G().phase !== 'over', has: () => !!G(), newRound(forfra) { opptatt = false; B.lukk(); cfg.nyRunde(forfra); }, render() { if (G()) tegn(); },
+      leave() { clearTimeout(T); clearTimeout(PT); PT = 0; drag = null; B.lukk(); },
+      live: () => !!G() && G().phase !== 'over', has: () => !!G(), newRound(forfra) { clearTimeout(PT); PT = 0; opptatt = false; drag = null; B.lukk(); cfg.nyRunde(forfra); }, render() { if (G()) tegn(); },
       rename(seat, navn, human) { const q = def.live() && G().players.find(p => p.seat === seat); if (q && q.human === human) { q.name = navn; tegn(); cfg.lagre(); } },
       level(seat, v) { const q = def.live() && G().players.find(p => p.seat === seat); if (q) { q.lvl = v; cfg.lagre(); } },
       repaint() { if (!els.length) return; S.paint(els); els.forEach(e => { e._cw = 0; }); if (G()) tegn(); }

@@ -68,7 +68,7 @@
   }
   const finn = Spill.veiviser({
     barn, vunnet: regler.vunnet, bredder: [60, 500], dybde: 130,
-    nokkel: q => q.p.map(x => x == null ? 0 : 1).join('') + q.st.length + ',' + q.w.join('.') + ',' + q.n + ',' + q.u.length,
+    nokkel: q => q.p.map(x => x == null ? 0 : 1).join('') + q.st.join('.') + ',' + q.w.join('.') + ',' + q.n,
     verdi: q => igjen(q) * 2 + (q.n - 1) * 5 + (q.alt ? (q.st.length + q.w.length) * 1.6 : q.st.length * -.02) - frie(q).length * .3
   });
   Object.assign(regler, { par, frie, fri, kanSnu, finn });                 // til testene

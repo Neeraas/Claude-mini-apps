@@ -57,7 +57,7 @@
     if (els.length) return;
     for (let id = 0; id < 52; id++) { const d = document.createElement('div'); d.className = 'c ic down'; d.dataset.id = id; stage.appendChild(d); els.push(d); }
   }
-  function paintFaces() { els.forEach((e, id) => e.innerHTML = K.faceHTML(id)); }
+  function paintFaces() { K.paint(els); }
 
   /* ---------- ord ---------- */
   const NAMES = { 1: ['et ess', 'ess'], 11: ['en knekt', 'knekter'], 12: ['en dame', 'damer'], 13: ['en konge', 'konger'] };
@@ -291,7 +291,7 @@
     drag = null; $('oPileHit').classList.remove('over'); if (!d.on) return;
     eatClick = Date.now(); d.ids.forEach(id => els[id].classList.remove('held'));
     const hi = activeHuman();
-    if (cancel || busy || hi < 0 || !overPile(e)) { render(); return; }
+    if (cancel || busy || hi < 0 || !overPile(e) || !d.ids.every(id => G.players[hi].hand.includes(id))) { render(); return; }
     if (!okSet(d.ids)) { render(); nope(d.id); K.toast('Du må legge ' + need() + '.'); return; }
     doPlay(hi, d.ids);
   }

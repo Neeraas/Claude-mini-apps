@@ -88,13 +88,17 @@
     function tegnNiv() {
       const l = lister(valg), nn = nivNaa(), en = l.length < 2;
       document.querySelectorAll('.' + p('niv')).forEach((d, j) => { d.innerHTML = NIV.slice(0, en ? 1 : 6).map((n, i) => '<label><input type="radio" name="' + p('niv' + j) + '" value="' + i + '"' + (i === nn ? ' checked' : '') + '><span><b>' + n + '</b><small>' + (i ? (l[i - 1] ? l[i - 1].m[0] === l[i - 1].m[1] ? l[i - 1].m[0] + ' trekk' : l[i - 1].m[0] + '–' + l[i - 1].m[1] + ' trekk' : '') : 'alle nivåer') + '</small></span></label>').join(''); });
-      if ($(p('vent'))) $(p('vent')).hidden = !G || G.vunnet || !(U.length && JSON.stringify(G.valg) !== JSON.stringify(valg) || nn && (info(G.seed, G.valg) || [0])[0] !== nn);
+      if ($(p('vent'))) $(p('vent')).hidden = !G || G.vunnet || !(JSON.stringify(G.valg) !== JSON.stringify(valg) || nn && (info(G.seed, G.valg) || [0])[0] !== nn);
     }
     function side() { const s = $('pg-' + p('regler')); if (!s) return; s.querySelectorAll('input[data-v]').forEach(i => { const v = valg[i.dataset.v]; i.checked = i.type === 'radio' ? String(v) === i.value : !!v; }); }
     if ($('pg-' + p('regler'))) $('pg-' + p('regler')).addEventListener('change', e => {
       const i = e.target; if (!i.dataset.v) return;
       valg[i.dataset.v] = i.type === 'radio' ? (typeof cfg.valg[i.dataset.v] === 'number' ? +i.value : i.value) : i.checked;
-      if (G && !U.length && !G.trekk && !G.vunnet) { G.valg = { ...valg }; G.s = R.start(S.kortstokk(G.seed), G.valg); tegn(); }
+      if (G && !G.trekk && !G.vunnet) {
+        const l = lister(valg), sjekket = l.length && (nivNaa() || !cfg.tilfeldig(valg));
+        G.valg = { ...valg }; if (sjekket && !info(G.seed, valg)) G.seed = trekkSeed();
+        G.s = R.start(S.kortstokk(G.seed), G.valg); U = []; valgt = null; drag = null; tegn();
+      }
       side(); tegnNiv(); lagre();
     });
     document.addEventListener('change', e => { const i = e.target; if (i.name && i.name.indexOf(p('niv')) === 0) { lvl = +i.value; tegnNiv(); lagre(); } });
@@ -134,7 +138,7 @@
       $(p('tall')).innerHTML = '<div><b>' + G.trekk + '</b><small>Trekk</small></div><div><b>' + fmt(t) + '</b><small>Tid</small></div>'; $(p('rekord')).textContent = r.join(' ');
       setTimeout(() => { if (G.vunnet && S.aktiv === id) S.show(p('seier')); }, anim() ? 1300 : 50);
     }
-    function angre() { if (busy || !U.length || G.vunnet) return; G.s = JSON.parse(U.pop()); G.trekk++; valgt = null; snd('flip'); tegn(); lagre(); }
+    function angre() { if (busy || !U.length || G.vunnet) return; drag = null; G.s = JSON.parse(U.pop()); G.trekk++; valgt = null; snd('flip'); tegn(); lagre(); }
 
     /* ---------- tegne ---------- */
     function bygg() { for (let i = 0; i < 52; i++) { const d = document.createElement('div'); d.className = 'c down'; d.dataset.id = i; bord.appendChild(d); els.push(d); } S.paint(els); }
@@ -202,7 +206,9 @@
     const ferdig = (e, avbryt) => {
       const d = drag; if (!d || e.pointerId !== d.pid) return; drag = null;
       if (!d.on) { if (!avbryt && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 14) trykk(d.ref, d.i); return; }
-      const t = !avbryt && treff(d); if (t) gjor(s => R.flytt(s, d.ids, t.til), t.lyd); else tegn();
+      let t = !avbryt && !busy && G && !G.vunnet && treff(d);
+      if (t) { const ids = R.dra(G.s, d.i); t = ids && ids.join() === d.ids.join() && R.maal(G.s, ids).find(m => m.til === t.til); }   // stillingen kan ha endret seg mens kortet ble holdt
+      if (t) gjor(s => R.flytt(s, d.ids, t.til), t.lyd); else tegn();
     };
     S.peker(bord, ned, flyttes, ferdig);
 
@@ -242,7 +248,9 @@
       id, navn: cfg.navn, om: cfg.om, kort: cfg.kort, type: 'solo', rot: p('flate'), topp: p('topp'), regelobjekt: R,
       enter() {
         if (!startet) { startet = true; bygg(); if (window.ResizeObserver) { ro = new ResizeObserver(() => { if (G && S.aktiv === id) still(tegn); }); ro.observe(bord); } }
-        if (G && G.s) { busy = false; still(tegn); if (!G.vunnet) etter(); } else ny();
+        let ok = false;
+        if (G && G.s) { try { busy = false; still(tegn); if (!G.vunnet) etter(); ok = true; } catch (_) { G = null; U = []; bord.classList.remove('nt'); } }
+        if (!ok) ny();
       },
       leave() { clearTimeout(autoT); busy = false; valgt = null; drag = null; ['nydlg', 'nulldlg', 'seier'].forEach(x => S.hide(p(x))); lagre(); },
       repaint() { if (!startet) return; S.paint(els); tegn(); },

@@ -45,15 +45,22 @@ For to. Bank med 10 eller mindre i løse kort, gin 20 poeng ekstra, kontra 10, s
 `spill/olsen.js`. 2–4 spillere, mennesker og maskiner, samme spillerliste som Idiot. Legg samme farge eller tall; 8-er kan alltid legges og velger farge. Standard: 7 kort, trekk opptil 3, flere like samtidig, og «Si Olsen!» med ett kort igjen (3 straffekort). Valgfritt: 5–8 kort, trekk 1, trekk selv om du kan legge, ingen 8-ere i første runde, 2-er gir to kort til neste, stopp når første er ferdig. Kilder: Klikk.no «Hvem blir Olsen?», lex.dk «Olsen».
 
 ## Enheter
-Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPad Pro 13", stående og liggende. I liggende format ligger knapper og poeng i en kolonne til høyre, så kortene får hele høyden. Koden holder seg til JavaScript fra 2018 og har reserveløsninger for eldre Safari, så den skal kjøre fra iOS 12.
+Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPad Pro 13", stående og liggende. I liggende format ligger knapper og poeng i en kolonne til høyre, så kortene får hele høyden. Koden holder seg til JavaScript fra 2018. Den er kontrollert mot det Safari på iOS 16.7 støtter. Det nyeste den bruker av CSS er `:has()`, `accent-color` og `:focus-visible` (iOS 15.4, bare pynt) og mellomrom i flex (`gap`, iOS 14.5). På eldre iOS enn det er appen ikke kontrollert.
 
 ## Installere (med nett, én gang)
 1. Åpne adressen i Safari og vent et par sekunder.
 2. Del-knappen → «Legg til på Hjem-skjerm» → Legg til.
-3. Åpne Kabal fra hjemskjermen én gang. Etter det virker ikonet uten internett.
+3. Åpne Anettes Ess fra hjemskjermen én gang. Etter det virker ikonet uten internett.
+
+Bruk appen fra Hjem-skjermen, ikke i en vanlig Safari-fane. I Safari kan iOS slette lagrede spill, statistikk og den nettfrie kopien når siden ikke har vært brukt på sju dager med Safari-bruk. Apper på Hjem-skjermen har sin egen teller og rammes ikke.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v33`). Enheten henter den nye utgaven neste gang appen åpnes med nett, og bruker den fra gangen etter.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v34`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
+
+Enheten henter den nye utgaven neste gang appen åpnes med nett. Når den er hentet, lastes appen på nytt av seg selv, og spillet som er i gang, fortsetter. Tre ting sørger for at gammelt og nytt aldri blandes:
+- Filene hentes rett fra nettet ved oppdatering (`cache: 'reload'`). Før v34 kunne nettleserens eget mellomlager gi gamle filer de første ti minuttene, og da ble en gammel `index.html` liggende i det nye lageret.
+- Åpne sider lastes på nytt når en ny utgave tar over (`sw.js` og `felles/skall.js`). En gammel side som blir stående, ber om filer som ikke finnes lenger, og viser da ikoner for bilder som ikke kunne lastes.
+- Står det «Utgave 34 (lagret på enheten: 33)» i Appinnstillinger, er oppdateringen ikke kommet helt inn. Lukk appen helt og åpne den igjen med nett.
 
 ## Statistikk
 `node tools/stats.js <antall> <1|3> <nodegrense> [frø]` kjører løseren og tre simulerte spillere på samme utdelinger.
