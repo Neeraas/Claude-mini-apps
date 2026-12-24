@@ -8,7 +8,7 @@ Reklamefrie kortspill for iPad og iPhone, på norsk og uten nett etter første b
 - **Spillmeny:** åpne menyen (tre streker) og velg «Bytt spill» for å bytte til **Idiot** (2–4 spillere, mennesker og maskiner på samme skjerm, hver på sin kant). Plass 1 er nederst, 2 øverst, 3 til venstre og 4 til høyre, og turen går med klokka. Hånden ligger midtstilt nederst som en vifte, med bordkortene i en mindre rad over (store i byttefasen og når de skal spilles). Maskinenes kort vises alltid rett vei for deg. Hjelp-knappen slår hint og aktivitet (hva hver spiller gjorde sist) av og på. Sjansekort kan trekkes når som helst på din tur så lenge kortstokken har kort (valgfritt også fra den utstikkede bunken). Valgfrie regler (i den rekkefølgen de kommer inn i spillet): Første runde: Bytt om kort, Fritt opp til 5, Serie (f.eks. 3-4-5 på én gang), Legg på nytt etter en 2-er, Sjansekort og Sjansekort når kortstokken er tom. Når bunken stikkes ut (10-er eller fire like), løftes kortene og kastes på en rotete bunke til høyre.
 - **Bare spill som kan vinnes:** hvert kabalspill sjekkes av en løser (`spill/kabal-loser.js`) i bakgrunnen før det deles ut.
 - **Historikk:** hvert kabalspill har en ID (f.eks. `9151-A537`), kan startes på nytt og spilles igjen, med poengtavle per spill.
-- **Hva spiller du om?** Sju mål i kabal: Klassisk, På tid (−2 poeng hvert 10. sekund, stor tidsbonus), Vegas (−52 kr, +5 kr per kort, begrenset antall runder i bunken, valgfri samlet konto), Færrest trekk, Fargepar (kløver på ruter og hjerter på spar gir bonus), Åpen kabal (alle kort synlige) og Avslappet (uten poeng og klokke).
+- **Hva spiller du om?** Sju mål i kabal: Klassisk, På tid (−2 poeng hvert 10. sekund, stor tidsbonus), Vegas (−52 kr, +5 kr per kort, begrenset antall runder i bunken, valgfri samlet konto), Færrest trekk, Fargepar (kløver på hjerter og spar på ruter gir bonus), Åpen kabal (alle kort synlige) og Avslappet (uten poeng og klokke).
 - **Egne bilder:** velg bilder fra enheten til baksiden og til hvert bildekort (ess, knekt, dame, konge i hver farge). Bildene lagres bare på enheten.
 - **Felles verktøylinje** øverst i begge spill, alltid på én rad. Ikoner og tall skalerer med skjermen.
 - Poeng, tid og antall trekk kan slås av og på.
@@ -55,7 +55,7 @@ Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPa
 Bruk appen fra Hjem-skjermen, ikke i en vanlig Safari-fane. I Safari kan iOS slette lagrede spill, statistikk og den nettfrie kopien når siden ikke har vært brukt på sju dager med Safari-bruk. Apper på Hjem-skjermen har sin egen teller og rammes ikke.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v36`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v37`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
 
 Enheten henter den nye utgaven neste gang appen åpnes med nett. Når den er hentet, lastes appen på nytt av seg selv, og spillet som er i gang, fortsetter. Tre ting sørger for at gammelt og nytt aldri blandes:
 - Filene hentes rett fra nettet ved oppdatering (`cache: 'reload'`). Før v34 kunne nettleserens eget mellomlager gi gamle filer de første ti minuttene, og da ble en gammel `index.html` liggende i det nye lageret.

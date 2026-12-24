@@ -101,7 +101,17 @@
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 36;                                                        // samme tall som VERSJON i sw.js
+  const UTGAVE = 37;                                                        // samme tall som VERSJON i sw.js
+  // Dobbelttrykk skal ikke zoome. Et raskt trykk nummer to med én finger stoppes før Safari zoomer, og trykket på knappen utføres likevel. Knip med to fingre zoomer som før.
+  let sisteTrykk = 0, sisteX = 0, sisteY = 0;
+  document.addEventListener('touchend', e => {
+    if (e.touches.length || e.changedTouches.length !== 1) { sisteTrykk = 0; return; }
+    const t = e.changedTouches[0], n = Date.now(), raskt = n - sisteTrykk < 400 && Math.abs(t.clientX - sisteX) < 60 && Math.abs(t.clientY - sisteY) < 60;
+    sisteTrykk = n; sisteX = t.clientX; sisteY = t.clientY;
+    const m = e.target; if (!raskt || !e.cancelable || !m || !m.closest || m.closest('input[type=text],textarea,select')) return;
+    e.preventDefault();                                                     // da kommer det heller ikke noe klikk av seg selv, så det sendes her
+    m.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+  }, { passive: false });
   S.start = () => {
     fliser();
     // Utgaven står nederst i Appinnstillinger. Avviker det som er lagret på enheten, vises det også, så det er lett å se om en oppdatering er kommet helt inn.

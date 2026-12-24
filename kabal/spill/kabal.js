@@ -115,12 +115,12 @@ const MODES={
   timed:{n:'På tid',d:'Som klassisk, men klokka teller: du mister 2 poeng hvert 10. sekund. Vinner du raskt, får du en stor tidsbonus (700 000 delt på antall sekunder).',m:'score'},
   vegas:{n:'Vegas',d:'Du «betaler» 52 kr for kortstokken og får 5 kr for hvert kort du legger opp. Du kan bare gå gjennom bunken én gang (tre ganger med 3 kort). Klarer du mer enn 11 kort, går du i pluss.',m:'score'},
   moves:{n:'Færrest trekk',d:'Ingen poeng. Målet er å vinne på så få trekk som mulig. Poengtavlen viser de beste forsøkene med færrest trekk.',m:'moves'},
-  pair:{n:'Fargepar',d:'Som klassisk, men du får bonuspoeng når du legger kløver på ruter (eller ruter på kløver), eller hjerter på spar (eller spar på hjerter). Flere fargepar på rad gir mer bonus.',m:'score'},
+  pair:{n:'Fargepar',d:'Som klassisk, men du får bonuspoeng når du legger kløver på hjerter (eller hjerter på kløver), eller spar på ruter (eller ruter på spar). Flere fargepar på rad gir mer bonus.',m:'score'},
   open:{n:'Åpen kabal',d:'Alle kortene på bordet ligger med forsiden opp fra start, så du kan planlegge hele veien. Vanlige poeng, men ingen poeng for å snu kort.',m:'score'},
   relax:{n:'Avslappet',d:'Ingen poeng og ingen klokke. Bare legg kabalen i ditt eget tempo.',m:'none'}
 };
 const MKEYS=Object.keys(MODES);
-const PART=[1,0,3,2];                       // fargepar: spar–hjerter og ruter–kløver
+const PART=[2,3,0,1];                       // fargepar: spar–ruter og hjerter–kløver
 const DEF={vegasCum:false,autoSolve:true,solvable:true,lvl:0,mode:'classic',draw:1,showScore:true,showTime:true,showMoves:true,tap:true,autoPlay:false,autoFinish:true,stokkV:false};
 const blankStat=()=>({played:0,won:0,best:null,fast:0,streak:0,bestStreak:0,least:0,bank:0});
 const allStats=()=>{const o={};MKEYS.forEach(m=>o[m]=blankStat());return o};
