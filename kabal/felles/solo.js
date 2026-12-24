@@ -143,9 +143,8 @@
     function angre() { if (busy || !U.length || G.vunnet) return; drag = null; G.s = JSON.parse(U.pop()); G.trekk++; valgt = null; snd('flip'); tegn(); lagre(); }
 
     /* ---------- tegne ---------- */
-    // Kortene flyttes med «translate» der nettleseren kan det (jevnere på eldre iPad), ellers med left/top.
-    const SKYV = !!(window.CSS && CSS.supports && CSS.supports('translate', '1px 2px'));
-    const sett = SKYV ? (e, x, y) => { e.style.translate = x + 'px ' + y + 'px'; } : (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; };
+    // Kortene flyttes med den felles Spill.skyv (se felles/kort.js)
+    const sett = S.skyv;
     function bygg() { for (let i = 0; i < 52; i++) { const d = document.createElement('div'); d.className = 'c down'; d.dataset.id = i; bord.appendChild(d); els.push(d); } S.paint(els); }
     const lagLegg = () => R.legg(G.s, bord.clientWidth, bord.clientHeight, S.fiOf);
     function tegn() {

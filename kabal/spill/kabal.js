@@ -322,10 +322,8 @@ function geo(){
   return o;
 }
 let quiet=false;
-// Kortene flyttes med «translate» i stedet for left/top. Da kan skjermkortet skyve kortet uten at siden må regnes ut på nytt for hvert bilde,
-// og det er det som gir jevn bevegelse på en eldre iPad. Nettlesere uten «translate» (før iOS 14.5) bruker left/top som før.
-const SKYV=!!(window.CSS&&CSS.supports&&CSS.supports('translate','1px 2px'));
-const sett=SKYV?(e,x,y)=>{e.style.translate=x+'px '+y+'px';e._px=x;e._py=y}:(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px';e._px=x;e._py=y};
+// Kortene flyttes med den felles Spill.skyv (se felles/kort.js)
+const sett=(e,x,y)=>{Spill.skyv(e,x,y);e._px=x;e._py=y};
 function pos(id,x,y,z,up){
   const e=els[id];
   x=Math.round(x);y=Math.round(y);

@@ -714,7 +714,7 @@
       e._cw = cw; e._fi = fi;
       e.style.cssText += ';width:' + cw + 'px;height:' + ch + 'px;--cw:' + cw + 'px;--ch:' + ch + 'px;--fi:' + fi + 'px;--r:' + Math.round(cw * .09) + 'px;--band:' + band + 'px';
     }
-    e.style.left = Math.round(x - cw / 2) + 'px'; e.style.top = Math.round(y - ch / 2) + 'px';
+    K.skyv(e, Math.round(x - cw / 2), Math.round(y - ch / 2));
     e._r0 = e._rot == null ? 0 : e._rot; e._rot = rot;
     e.style.transform = 'rotate(' + rot + 'deg)'; e.style.zIndex = z; e.style.opacity = '';
     if (airQ.includes(id)) { e._upT = up; e._zT = z; } else if (!e._fly) e.classList.toggle('down', !up);
@@ -986,7 +986,7 @@
     if (!K.anim()) { render(); return; }
     const W = stage.clientWidth, H = stage.clientHeight;
     stage.classList.add('nt');
-    els.forEach(e => { e.style.left = (W / 2 - 30) + 'px'; e.style.top = (H / 2 - 42) + 'px'; e.style.transform = 'rotate(0deg)'; e.classList.add('down'); });
+    els.forEach(e => { K.skyv(e, Math.round(W / 2 - 30), Math.round(H / 2 - 42)); e.style.transform = 'rotate(0deg)'; e.classList.add('down'); });
     void stage.offsetWidth; stage.classList.remove('nt');
     els.forEach((e, id) => e.style.transitionDelay = (id % 27) * 18 + 'ms');
     render();

@@ -226,5 +226,9 @@ function paint(els){
   if((DK()===3||st()==='num')&&!window.ART3)needArt().then(()=>Spill.repaint());
   els.forEach((e,id)=>e.innerHTML=faceHTML(id));
 }
-return {$,suit,rank,red,faceHTML,paint,svgS,deckURI,fiOf,DK,anim,snd,audio,toast,cardCanvas,warmDeck,sw,syncU,bigNum:()=>st()==='num'};
+// Flytter et kort til (x, y). Alle spillene bruker denne. Der nettleseren kan «translate», skyves kortet uten at siden regnes ut på nytt
+// for hvert bilde (jevnere på eldre iPad). Ellers brukes left/top.
+const SKYV=!!(window.CSS&&CSS.supports&&CSS.supports('translate','1px 2px'));
+const skyv=SKYV?(e,x,y)=>{e.style.translate=x+'px '+y+'px'}:(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px'};
+return {$,skyv,suit,rank,red,faceHTML,paint,svgS,deckURI,fiOf,DK,anim,snd,audio,toast,cardCanvas,warmDeck,sw,syncU,bigNum:()=>st()==='num'};
 })();

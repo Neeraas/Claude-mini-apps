@@ -51,7 +51,7 @@
     function legg(i, x, y, rot, cw, z, up, cls) {
       const e = els[i], ch = Math.round(cw * 1.4), fi = S.fiOf(cw);
       if (e._cw !== cw || e._fi !== fi) { e._cw = cw; e._fi = fi; e.style.cssText += ';width:' + cw + 'px;height:' + ch + 'px;--cw:' + cw + 'px;--ch:' + ch + 'px;--fi:' + fi + 'px;--r:' + Math.round(cw * .09) + 'px'; }
-      e._x = x; e._y = y; e.style.left = Math.round(x - cw / 2) + 'px'; e.style.top = Math.round(y - ch / 2) + 'px';
+      e._x = x; e._y = y; S.skyv(e, Math.round(x - cw / 2), Math.round(y - ch / 2));
       e._r0 = e._rot == null ? 0 : e._rot; e._rot = rot; e.style.transform = 'rotate(' + rot + 'deg)'; e.style.zIndex = z; e.style.opacity = '';
       if (luft.includes(i)) { e._upT = up; e._zT = z; } else if (!e._fly) e.classList.toggle('down', !up);
       e.className = e.className.replace(/\b(can|dim|selc|fresh|hd|held|mulig|merket)\b/g, '').replace(/\s+/g, ' ') + (cls ? ' ' + cls : '');
@@ -130,7 +130,7 @@
     const still = f => { stage.classList.add('nt'); f(); void stage.offsetWidth; requestAnimationFrame(() => stage.classList.remove('nt')); };
     function utdeling() {
       bygg(); if (!S.anim()) { tegn(); return; }
-      const W = stage.clientWidth, H = stage.clientHeight; stage.classList.add('nt'); els.forEach(e => { e.style.left = (W / 2 - 30) + 'px'; e.style.top = (H / 2 - 42) + 'px'; e.style.transform = 'rotate(0deg)'; e.classList.add('down'); }); void stage.offsetWidth; stage.classList.remove('nt');
+      const W = stage.clientWidth, H = stage.clientHeight; stage.classList.add('nt'); els.forEach(e => { S.skyv(e, Math.round(W / 2 - 30), Math.round(H / 2 - 42)); e.style.transform = 'rotate(0deg)'; e.classList.add('down'); }); void stage.offsetWidth; stage.classList.remove('nt');
       els.forEach((e, i) => { e.style.transitionDelay = (i % 27) * 18 + 'ms'; }); tegn(); setTimeout(() => els.forEach(e => { e.style.transitionDelay = ''; }), 1200);
     }
     const nei = i => { if (!S.anim()) return; const e = els[i]; e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); setTimeout(() => e.classList.remove('nope'), 400); S.snd('nope'); };
