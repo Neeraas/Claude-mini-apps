@@ -49,8 +49,8 @@
     S.aktiv = id; document.body.dataset.game = id; try { localStorage.setItem('kort-spill', id); } catch (_) { }
     document.querySelectorAll('.spill').forEach(e => e.classList.toggle('paa', e.id === finn(id).rot));
     document.querySelectorAll('[data-spill]').forEach(e => { e.hidden = e.dataset.spill !== id; });
-    const g = finn(id); if (gammel[id]) { gammel[id] = false; g.repaint(); }
-    g.enter(); S.fitBar(g.topp);
+    const g = finn(id); try { if (gammel[id]) { gammel[id] = false; g.repaint(); } g.enter(); } catch (e) { meld('start av ' + id, e); }
+    S.fitBar(g.topp);
   };
   // Kortene har fått nytt utseende: tegn spillet på skjermen nå, og de andre når de åpnes
   S.repaint = () => { liste.forEach(g => { gammel[g.id] = true; }); const g = naa(); if (g) { gammel[g.id] = false; g.repaint(); } };
@@ -84,7 +84,8 @@
     const s = sider.find(x => x.id === pg); if (s && s.aapne) s.aapne();
     $('setm').querySelector('.box').scrollTop = 0;
   }
-  S.meny = pg => { const g = naa(); if (g.innstillinger) g.innstillinger(); S.syncU(); S.show('setm'); gaa(typeof pg === 'string' ? pg : 'root'); };
+  const meld = (hva, e) => { if (window.visFeil) window.visFeil(hva + ': ' + (e && (e.stack || e.message) || e)); };
+  S.meny = pg => { const g = naa(); try { if (g && g.innstillinger) g.innstillinger(); } catch (e) { meld('innstillinger', e); } S.syncU(); S.show('setm'); gaa(typeof pg === 'string' ? pg : 'root'); };
   $('setBack').onclick = () => gaa('root');
   $('setClose').onclick = () => S.hide('setm');
   $('setm').addEventListener('click', e => {
@@ -100,7 +101,7 @@
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 34;                                                        // samme tall som VERSJON i sw.js
+  const UTGAVE = 35;                                                        // samme tall som VERSJON i sw.js
   S.start = () => {
     fliser();
     // Utgaven står nederst i Appinnstillinger. Avviker det som er lagret på enheten, vises det også, så det er lett å se om en oppdatering er kommet helt inn.

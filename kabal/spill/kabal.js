@@ -494,7 +494,7 @@ function undo(){
   render();save();
 }
 function hint(){
-  if(busy||S.won)return;clearSel();
+  if(busy||!S||S.won)return;clearSel();
   const h=findHint();
   if(h==='stock'){flash([S.stock.length?els[top(S.stock)]:slots.s]);toast(S.stock.length?'Trekk et kort fra bunken.':'Snu bunken og trekk på nytt.');return}
   if(!h){toast(hist.length?'Jeg ser ingen flere nyttige trekk. Prøv å angre noen trekk, eller start et nytt spill.':'Jeg ser ingen nyttige trekk. Start et nytt spill.');return}
@@ -544,6 +544,7 @@ function newGame(){
   if(set.lvl){const sd=lvPick(set.draw,set.lvl);if(sd!=null){startDeal(sd,true);return}}
   if(!set.solvable){startDeal(null);return}
   if(nextDeal&&nextDeal.draw===set.draw){const d=nextDeal.seed;nextDeal=null;startDeal(d,true);prefetch();return}
+  {const d=lvData(set.draw);if(d){const q=new Uint32Array(1);crypto.getRandomValues(q);const sd=lvPick(set.draw,1+q[0]%d.g.length);if(sd!=null){startDeal(sd,true);prefetch();return}}}
   $('finding').hidden=false;busy=true;
   const done=()=>{if(!busy)return;busy=false;$('finding').hidden=true;clearTimeout(waitT);
     if(nextDeal&&nextDeal.draw===set.draw){const d=nextDeal.seed;nextDeal=null;startDeal(d,true)}
@@ -767,7 +768,7 @@ $('resetStats').onclick=()=>show('reset');
 $('resYes').onclick=()=>{stats=allStats();save();hide('reset');syncSet()};
 $('resNo').onclick=()=>hide('reset');
 $('bUndo').onclick=undo;$('bHint').onclick=hint;$('auto').onclick=autoFinish;
-$('bNew').onclick=()=>{if(busy)return;$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(S.mode==='vegas'?'':lvLine(S.seed,S.draw)?' · '+lvLine(S.seed,S.draw):S.solv?' · kan vinnes':'');paintLv();show('newm')};
+$('bNew').onclick=()=>{if(busy)return;if(!S){newGame();return}$('newWarn').hidden=!(S.moves>0&&!S.won);$('nRestart').hidden=!!S.legacy;$('newId').textContent=S.legacy?'':'Dette spillet: '+gid(S.seed)+' · '+(S.draw===3?'3 kort':'1 kort')+(S.mode==='vegas'?'':lvLine(S.seed,S.draw)?' · '+lvLine(S.seed,S.draw):S.solv?' · kan vinnes':'');paintLv();show('newm')};
 $('nNew').onclick=()=>{hide('newm');newGame()};
 $('nRestart').onclick=()=>{if(S.counted&&!S.won)st().streak=0;startDeal(S.seed,S.solv,S.draw);prefetch()};
 $('nHist').onclick=()=>{hide('newm');Spill.meny('hist')};$('nClose').onclick=()=>hide('newm');
@@ -810,6 +811,9 @@ function load(d){
   return d;
 }
 function start(d){
+  try{start0(d)}catch(e){if(window.visFeil)window.visFeil('kabal start: '+(e&&(e.stack||e.message)||e));S=null;hist=[];busy=false;quiet=false;board.classList.remove('nt');try{startDeal(null)}catch(e2){if(window.visFeil)window.visFeil('kabal nytt spill: '+(e2&&(e2.stack||e2.message)||e2))}}
+}
+function start0(d){
   d=load(d);
   if(d&&d.set)for(const k in DEF)if(k in d.set)set[k]=d.set[k];
   if(d&&d.st){stats=allStats();for(const m in d.st)if(stats[m])stats[m]={...blankStat(),...d.st[m]}}

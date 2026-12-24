@@ -55,12 +55,17 @@ Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPa
 Bruk appen fra Hjem-skjermen, ikke i en vanlig Safari-fane. I Safari kan iOS slette lagrede spill, statistikk og den nettfrie kopien når siden ikke har vært brukt på sju dager med Safari-bruk. Apper på Hjem-skjermen har sin egen teller og rammes ikke.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v34`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v35`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
 
 Enheten henter den nye utgaven neste gang appen åpnes med nett. Når den er hentet, lastes appen på nytt av seg selv, og spillet som er i gang, fortsetter. Tre ting sørger for at gammelt og nytt aldri blandes:
 - Filene hentes rett fra nettet ved oppdatering (`cache: 'reload'`). Før v34 kunne nettleserens eget mellomlager gi gamle filer de første ti minuttene, og da ble en gammel `index.html` liggende i det nye lageret.
 - Åpne sider lastes på nytt når en ny utgave tar over (`sw.js` og `felles/skall.js`). En gammel side som blir stående, ber om filer som ikke finnes lenger, og viser da ikoner for bilder som ikke kunne lastes.
-- Står det «Utgave 34 (lagret på enheten: 33)» i Appinnstillinger, er oppdateringen ikke kommet helt inn. Lukk appen helt og åpne den igjen med nett.
+- Står det «Utgave 35 (lagret på enheten: 34)» i Appinnstillinger, er oppdateringen ikke kommet helt inn. Lukk appen helt og åpne den igjen med nett.
+
+## Feilsøking på en enhet
+- Tallet nederst i høyre hjørne er utgaven siden kjører. Står det ikke noe tall der, er siden eldre enn utgave 35.
+- Feil vises i en hvit rute med rød kant nederst på skjermen: hvilken fil som ikke kunne hentes, eller feilmeldingen med fil og linje. Trykk på ruten for å lukke den.
+- En enhet som sitter fast på en gammel side: slett appen fra Hjem-skjermen, slett nettstedsdata for github.io (Innstillinger → Safari → Avansert → Nettstedsdata), åpne adressen i Safari og legg den til på nytt.
 
 ## Statistikk
 `node tools/stats.js <antall> <1|3> <nodegrense> [frø]` kjører løseren og tre simulerte spillere på samme utdelinger.
