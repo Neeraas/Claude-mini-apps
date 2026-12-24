@@ -27,9 +27,11 @@
   // Gir en funksjon s → { trekk, n } eller null. Hele veien huskes, så neste tips på samme vei kommer med en gang.
   S.veiviser = o => {
     let plan = new Map();
+    let frist = 0;
     const let1 = (start, bredde) => {
       let lag = [{ s: start, k: o.nokkel(start) }]; const sett = new Set([lag[0].k]);
       for (let d = 0; d < o.dybde && lag.length; d++) {
+        if (Date.now() > frist) return null;
         const ny = [];
         for (const q of lag) for (const [m, s] of o.barn(q.s)) {
           const k = o.nokkel(s); if (sett.has(k)) continue; sett.add(k); const x = { s, k, m, far: q, v: 0 };
@@ -40,7 +42,7 @@
       }
       return null;
     };
-    return s => { const k = o.nokkel(s); if (plan.has(k)) return plan.get(k); for (const b of o.bredder) { const p = let1(s, b); if (p) { plan = p; return p.get(k); } } return null; };
+    return s => { const k = o.nokkel(s); if (plan.has(k)) return plan.get(k); frist = Date.now() + 3000; for (const b of o.bredder) { const p = let1(s, b); if (p) { plan = p; return p.get(k); } } return null; };
   };
   const gid = seed => { let n = seed >>> 0, t = ''; for (let i = 0; i < 7; i++) { t = ALF[n % 34] + t; n = Math.floor(n / 34); } return t.slice(0, 3) + '-' + t.slice(3); };
   const NIV = ['Blandet', 'Lett', 'Ganske lett', 'Middels', 'Vanskelig', 'Svært vanskelig'];
@@ -114,7 +116,7 @@
       if (G && G.trekk && !G.vunnet) slutt(false);
       ['nydlg', 'seier'].forEach(x => S.hide(p(x))); S.hide('setm'); clearTimeout(autoT); busy = false; valgt = null; drag = null;
       G = { seed: seed == null ? trekkSeed() : seed, valg: { ...(v || valg) }, trekk: 0, tid: 0, vunnet: false }; G.s = R.start(S.kortstokk(G.seed), G.valg); U = [];
-      bord.classList.add('nt'); els.forEach(e => { e.style.left = '50%'; e.style.top = '-40%'; e.style.opacity = ''; }); void bord.offsetWidth; bord.classList.remove('nt');
+      bord.classList.add('nt'); els.forEach(e => { sett(e, Math.round(bord.clientWidth / 2), -Math.round(bord.clientHeight * .4)); e.style.opacity = ''; }); void bord.offsetWidth; bord.classList.remove('nt');
       if (anim()) { const l = lagLegg(); l.kort.slice().sort((a, b) => a.z - b.z).forEach((k, i) => { els[k.id].style.transitionDelay = i * 14 + 'ms'; }); setTimeout(() => els.forEach(e => { e.style.transitionDelay = ''; }), 1300); }
       tegn(); lagre(); if (anim()) setTimeout(() => snd('flip'), 250);
     }
@@ -141,24 +143,27 @@
     function angre() { if (busy || !U.length || G.vunnet) return; drag = null; G.s = JSON.parse(U.pop()); G.trekk++; valgt = null; snd('flip'); tegn(); lagre(); }
 
     /* ---------- tegne ---------- */
+    // Kortene flyttes med «translate» der nettleseren kan det (jevnere på eldre iPad), ellers med left/top.
+    const SKYV = !!(window.CSS && CSS.supports && CSS.supports('translate', '1px 2px'));
+    const sett = SKYV ? (e, x, y) => { e.style.translate = x + 'px ' + y + 'px'; } : (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; };
     function bygg() { for (let i = 0; i < 52; i++) { const d = document.createElement('div'); d.className = 'c down'; d.dataset.id = i; bord.appendChild(d); els.push(d); } S.paint(els); }
     const lagLegg = () => R.legg(G.s, bord.clientWidth, bord.clientHeight, S.fiOf);
     function tegn() {
       if (!G || S.aktiv !== id || !bord.clientWidth) return;
       L = lagLegg(); const r = L.r, fi = S.fiOf(r.cw);
-      bord.style.cssText = '--cw:' + r.cw + 'px;--ch:' + r.ch + 'px;--fi:' + fi + 'px;--r:' + Math.round(r.cw * .07) + 'px';
+      const maal = '--cw:' + r.cw + 'px;--ch:' + r.ch + 'px;--fi:' + fi + 'px;--r:' + Math.round(r.cw * .07) + 'px'; if (bord._maal !== maal) { bord._maal = maal; bord.style.cssText = maal; }
       const brukt = {};
       for (const q of L.ruter) {
         brukt[q.id] = 1; let e = ruter[q.id]; if (!e) { e = ruter[q.id] = document.createElement('div'); e.dataset.r = q.id; bord.insertBefore(e, bord.firstChild); }
         e.className = 'slot ' + (q.cls || ''); e.innerHTML = q.html || ''; e.style.left = q.x + 'px'; e.style.top = q.y + 'px'; e.setAttribute('aria-label', q.navn || '');
       }
       for (const k in ruter) if (!brukt[k]) { ruter[k].remove(); delete ruter[k]; }
-      const sett = {}, mm = valgt ? R.maal(G.s, valgt).map(m => m.til) : [];
+      const sett_ = {}, mm = valgt ? R.maal(G.s, valgt).map(m => m.til) : [];
       for (const k of L.kort) {
-        sett[k.id] = 1; const e = els[k.id]; e.style.left = k.x + 'px'; e.style.top = k.y + 'px'; e.style.zIndex = k.z; e.style.opacity = k.borte ? '0' : ''; e.style.pointerEvents = k.borte ? 'none' : ''; e._x = k.x; e._y = k.y; e._z = k.z;
+        sett_[k.id] = 1; const e = els[k.id]; sett(e, k.x, k.y); e.style.zIndex = k.z; e.style.opacity = k.borte ? '0' : ''; e.style.pointerEvents = k.borte ? 'none' : ''; e._x = k.x; e._y = k.y; e._z = k.z;
         e.className = 'c' + (k.opp ? '' : ' down') + (k.dekket ? ' cov' : '') + (k.laast ? ' laast' : '') + (valgt && valgt.includes(k.id) ? ' sel' : '') + (mm.includes('k' + k.id) ? ' maal' : '') + (drag && drag.on && drag.ids.includes(k.id) ? ' drag' : '');
       }
-      els.forEach((e, i) => { if (!sett[i]) { e.style.opacity = '0'; e.style.pointerEvents = 'none'; } });
+      els.forEach((e, i) => { if (!sett_[i]) { e.style.opacity = '0'; e.style.pointerEvents = 'none'; } });
       for (const k in ruter) ruter[k].classList.toggle('glow', mm.includes('x' + k));
       $(p('trekk')).textContent = G.trekk; $(p('tid')).textContent = fmt(G.tid); $(p('angre')).disabled = !U.length || G.vunnet;
       const m = cfg.merke && cfg.merke(G.s, G.valg), mk = $(p('merke')); mk.hidden = !m; if (m) { mk.innerHTML = '<span class="lang">' + m[0] + '</span><span class="kort">' + m[1] + '</span>'; mk.setAttribute('aria-label', m[0]); }
@@ -192,7 +197,7 @@
       const a = els[d.ids[0]], r = L.r, x = a._x + d.dx, y = a._y + d.dy; let best = null, bs = r.cw * r.ch * .08;
       for (const m of d.maal) {
         const k = m.til[0] === 'k' ? els[+m.til.slice(1)] : ruter[m.til.slice(1)]; if (!k) continue;
-        const kx = parseFloat(k.style.left), ky = parseFloat(k.style.top), w = Math.min(x, kx) + r.cw - Math.max(x, kx), h = Math.min(y, ky) + r.ch * 1.35 - Math.max(y, ky);
+        const kort = m.til[0] === 'k', kx = kort ? k._x : parseFloat(k.style.left), ky = kort ? k._y : parseFloat(k.style.top), w = Math.min(x, kx) + r.cw - Math.max(x, kx), h = Math.min(y, ky) + r.ch * 1.35 - Math.max(y, ky);
         if (w > 0 && h > 0 && w * h > bs) { bs = w * h; best = m; }
       }
       return best;
@@ -200,7 +205,7 @@
     const flyttes = e => {
       const d = drag; if (!d || e.pointerId !== d.pid || !d.ids) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y;
       if (!d.on) { if (d.dx * d.dx + d.dy * d.dy < 64) return; d.on = true; valgt = null; d.maal = R.maal(G.s, d.ids); tegn(); }
-      d.ids.forEach((i, k) => { const q = els[i]; q.classList.add('drag'); q.style.zIndex = 3000 + k; q.style.left = q._x + d.dx + 'px'; q.style.top = q._y + d.dy + 'px'; });
+      d.ids.forEach((i, k) => { const q = els[i]; q.classList.add('drag'); q.style.zIndex = 3000 + k; sett(q, q._x + d.dx, q._y + d.dy); });
       const t = treff(d); els.forEach((q, i) => q.classList.toggle('maal', !!t && t.til === 'k' + i)); for (const k in ruter) ruter[k].classList.toggle('glow', !!t && t.til === 'x' + k);
     };
     const ferdig = (e, avbryt) => {

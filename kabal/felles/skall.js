@@ -37,6 +37,7 @@
   // Skriften i topplinjen krymper litt hvis den ikke får plass
   S.fitBar = id => {
     const b = $(id); if (!b || !b.offsetParent) return; const t = b.querySelector('.ttl'), g = b.querySelector('.cgrp') || t;
+    const n = t.textContent.length + ',' + t.querySelectorAll('[hidden]').length + ',' + innerWidth + ',' + innerHeight; if (b._maalt === n) return; b._maalt = n;
     let f = 1; g.style.fontSize = '';
     while (t.scrollWidth > t.clientWidth + 1 && f > .72) { f -= .04; g.style.fontSize = f + 'em'; }
   };
@@ -101,7 +102,7 @@
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 37;                                                        // samme tall som VERSJON i sw.js
+  const UTGAVE = 38;                                                        // samme tall som VERSJON i sw.js
   // Dobbelttrykk skal ikke zoome. Et raskt trykk nummer to med én finger stoppes før Safari zoomer, og trykket på knappen utføres likevel. Knip med to fingre zoomer som før.
   let sisteTrykk = 0, sisteX = 0, sisteY = 0;
   document.addEventListener('touchend', e => {

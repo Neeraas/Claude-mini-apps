@@ -322,11 +322,15 @@ function geo(){
   return o;
 }
 let quiet=false;
+// Kortene flyttes med «translate» i stedet for left/top. Da kan skjermkortet skyve kortet uten at siden må regnes ut på nytt for hvert bilde,
+// og det er det som gir jevn bevegelse på en eldre iPad. Nettlesere uten «translate» (før iOS 14.5) bruker left/top som før.
+const SKYV=!!(window.CSS&&CSS.supports&&CSS.supports('translate','1px 2px'));
+const sett=SKYV?(e,x,y)=>{e.style.translate=x+'px '+y+'px';e._px=x;e._py=y}:(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px';e._px=x;e._py=y};
 function pos(id,x,y,z,up){
   const e=els[id];
   x=Math.round(x);y=Math.round(y);
   if(e._x!==x||e._y!==y){
-    e.style.left=x+'px';e.style.top=y+'px';
+    sett(e,x,y);
     if(e._x!=null&&!quiet){e.style.zIndex=1000+z;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.zIndex=e._z;e._t=0},320)}else e.style.zIndex=z;
     e._x=x;e._y=y;
   }else if(!e._t)e.style.zIndex=z;
@@ -344,7 +348,8 @@ const place=(el,x,y,h)=>{el.style.left=Math.round(x)+'px';el.style.top=Math.roun
 function render(){
   L=geo();
   const{g,cw,ch,ty,W,H}=L;
-  board.style.setProperty('--cw',cw+'px');board.style.setProperty('--ch',ch+'px');board.style.setProperty('--fi',L.fi+'px');board.style.setProperty('--r',L.r+'px');
+  const maal=cw+','+ch+','+L.fi+','+L.r;
+  if(board._maal!==maal){board._maal=maal;board.style.setProperty('--cw',cw+'px');board.style.setProperty('--ch',ch+'px');board.style.setProperty('--fi',L.fi+'px');board.style.setProperty('--r',L.r+'px')}
   place(slots.s,...L.stock);
   for(let k=0;k<4;k++){place(slots['f'+k],...L.found(k));slots['f'+k].style.zIndex=k}
   for(let k=0;k<7;k++)place(slots['t'+k],L.tx(k),ty);
@@ -357,7 +362,7 @@ function render(){
   (DK()?S.t:S.t.concat([S.waste])).forEach(a=>a.slice(0,-1).forEach(id=>els[id].classList.add('cov')));
   const avail=H-ty-g;let maxY=ty+ch;
   const dD0=Math.max(ch*.1,cw*.1),dUall=Math.round(Math.min(ch*.5,Math.max(L.minUp*1.2,ch*.3,(avail-ch-6*dD0*1.3)/12)));
-  board.style.setProperty('--band',dUall+'px');L.band=dUall;
+  if(board._band!==dUall){board._band=dUall;board.style.setProperty('--band',dUall+'px')}L.band=dUall;
   S.t.forEach((a,k)=>{
     const nD=a.filter(id=>!S.up[id]).length,nU=a.length-nD;
     let dD=dD0*1.3,dU=dUall;
@@ -404,7 +409,7 @@ const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(
 /* ---------- input ---------- */
 function rectsOverlap(a,b){return Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]))}
 function dropTarget(d){
-  const e=els[d.ids[0]],r=[parseFloat(e.style.left),parseFloat(e.style.top),L.cw,L.ch],c=[];
+  const e=els[d.ids[0]],r=[e._px,e._py,L.cw,L.ch],c=[];
   for(let k=0;k<4;k++){const[x,y]=L.found(k);c.push({p:'f',i:k,r:[x,y,L.cw,L.fH(k)]})}
   for(let k=0;k<7;k++){const a=S.t[k],last=a.length?els[a[a.length-1]]._y:L.ty;c.push({p:'t',i:k,r:[L.tx(k),L.ty,L.cw,last-L.ty+L.ch]})}
   return c.map(o=>({...o,o:rectsOverlap(r,o.r)})).filter(o=>o.o>0).sort((a,b)=>b.o-a.o).find(o=>canMove(d.ids,o))||null;
@@ -433,7 +438,7 @@ const onMove=e=>{
   if(!drag||!drag.ids||annen(e))return;
   const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
   if(!drag.on){if(Math.hypot(dx,dy)<9)return;drag.on=true;clearSel();drag.ids.forEach((id,i)=>{els[id].classList.add('drag');els[id].style.zIndex=3000+i})}
-  drag.ids.forEach((id,i)=>{els[id].style.left=drag.o[i][0]+dx+'px';els[id].style.top=drag.o[i][1]+dy+'px'});
+  drag.ids.forEach((id,i)=>sett(els[id],drag.o[i][0]+dx,drag.o[i][1]+dy));
   if(set.tap===false||true){const t=dropTarget(drag);for(const k in slots)slots[k].classList.remove('glow');if(t){const p=pile(t.p,t.i);if(!p.length)slots[t.p+t.i].classList.add('glow')}}
 };
 // Ligger kortene fortsatt der de lå da fingeren ble satt ned? (Spillet kan ha endret seg i mellomtiden, f.eks. med Angre.)
@@ -560,7 +565,7 @@ function startDeal(seed,solv,draw){
   deal(seed,draw);S.solv=!!solv;
   L=geo();
   board.classList.add('nt');
-  els.forEach(e=>{e.style.left=L.stock[0]+'px';e.style.top=L.stock[1]+'px';e._x=L.stock[0];e._y=L.stock[1];e._up=false;e.classList.add('down')});
+  els.forEach(e=>{sett(e,L.stock[0],L.stock[1]);e._x=L.stock[0];e._y=L.stock[1];e._up=false;e.classList.add('down')});
   void board.offsetWidth;board.classList.remove('nt');
   const tops=[];
   if(anim()){let k=0;for(let r=0;r<7;r++)for(let c=r;c<7;c++){const e=els[S.t[c][r]];e.style.transitionDelay=(k++)*32+'ms';if(r===c){e._air=1;e.style.transitionDuration='.55s';tops.push([e,(k-1)*32])}}}
