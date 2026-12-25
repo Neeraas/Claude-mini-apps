@@ -104,7 +104,7 @@
       const leser = g.players[g.turn] && g.players[g.turn].human ? g.players[g.turn] : g.players.find(p => p.human) || g.players[0], felt = cfg.midt(L, legg, ROT[leser.seat]);
       skriv(B.hint && g.phase !== 'over' && !opptatt ? cfg.hint(leser) : '', felt, ROT[leser.seat]);
       stage.classList.toggle('many', menn() > 1); const ap = g.players[g.turn], t = $(p$('tur')); t.hidden = false;
-      t.textContent = g.phase === 'over' ? 'Runden er ferdig' : ap.human ? 'Din tur' + (erDu(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
+      t.textContent = g.phase === 'over' ? 'Ferdig' : ap.human ? 'Din tur' + (erDu(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
       const m = cfg.merke ? cfg.merke() : ''; $(p$('merke')).hidden = !m; $(p$('merke')).textContent = m;
       document.body.classList.toggle('noanim', !S.anim()); const q = luft; luft = []; q.forEach((i, k) => fly(els[i], k * 140)); planlegg(); S.fitBar(p$('topp'));
     }

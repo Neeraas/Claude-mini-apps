@@ -896,7 +896,7 @@
     // tellere i topplinjen
     $('iTurn').hidden = !ap && G.phase !== 'over';
     stage.classList.toggle('many', humans() > 1);          // flere drar samtidig: to fingre på kort er da ikke knip
-    $('iTurn').textContent = G.phase === 'over' ? 'Runden er ferdig' : G.phase === 'swap' ? 'Bytt kort' : G.phase === 'vote' ? 'Hvem begynner?' : ap ? turnText(ap) : '';
+    $('iTurn').textContent = G.phase === 'over' ? 'Ferdig' : G.phase === 'swap' ? 'Bytt kort' : G.phase === 'vote' ? 'Hvem begynner?' : ap ? turnText(ap) : '';
     $('iDeckC').hidden = false;
     $('iDeckV').textContent = G.deck.length;
     $('iDeckC').setAttribute('aria-label', 'Kortstokk ' + G.deck.length + (G.burned.length ? ', brent ' + G.burned.length : ''));

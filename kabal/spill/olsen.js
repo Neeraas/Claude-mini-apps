@@ -459,7 +459,7 @@
     // topplinjen
     $('oTurn').hidden = false; stage.classList.toggle('many', humans() > 1);
     const ap = G.players[G.turn];
-    $('oTurn').textContent = G.phase === 'over' ? 'Runden er ferdig' : ap.human ? 'Din tur' + (isYou(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
+    $('oTurn').textContent = G.phase === 'over' ? 'Ferdig' : ap.human ? 'Din tur' + (isYou(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
     const nowS = suitNow(), c = $('oSuitC'); c.hidden = false; c.innerHTML = '<span class="lb">Farge</span><span class="oS ' + (nowS === 1 || nowS === 2 ? 'r' : 'k') + '">' + K.svgS(nowS) + '</span>'; c.setAttribute('aria-label', 'Fargen er ' + SUITS[nowS]);
     document.body.classList.toggle('noanim', !K.anim());
     const q = airQ; airQ = []; q.forEach((id, k) => fly(els[id], k * 140));
