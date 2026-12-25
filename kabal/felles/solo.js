@@ -245,7 +245,8 @@
     $(p('tidl')).onclick = () => { S.hide(p('nydlg')); S.meny(p('hist')); }; if ($(p('bruk'))) $(p('bruk')).onclick = () => ny();
     $(p('null')).onclick = () => S.show(p('nulldlg')); $(p('nullnei')).onclick = () => S.hide(p('nulldlg')); $(p('nullja')).onclick = () => { st = blank(); lagre(); S.hide(p('nulldlg')); tegnStat(); };
     $(p('lukk')).onclick = () => S.hide(p('seier')); $(p('nytt2')).onclick = () => ny(); $(p('igjen2')).onclick = () => ny(G.seed, G.valg);
-    setInterval(() => { if (S.aktiv !== id || !G || G.vunnet || !G.trekk || document.hidden || document.querySelector('.modal:not([hidden])')) return; G.tid++; $(p('tid')).textContent = fmt(G.tid); if (G.tid % 10 === 0) lagre(); }, 1000);
+    setInterval(() => { if (S.aktiv !== id || !G || G.vunnet || !G.trekk || document.hidden || document.querySelector('.modal:not([hidden])')) return; G.tid++; $(p('tid')).textContent = fmt(G.tid); if (G.tid % 20 === 0) lagre(); }, 1000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden && G && S.aktiv === id) lagre(); });   // appen legges i bakgrunnen: lagre med en gang
     let ro = null;
     const still = f => { bord.classList.add('nt'); f(); void bord.offsetWidth; bord.classList.remove('nt'); };
     const def = S.reg({

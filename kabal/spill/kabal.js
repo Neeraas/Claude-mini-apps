@@ -803,9 +803,10 @@ setInterval(()=>{
   if(Spill.aktiv!=='kabal'||!S||S.won||!S.counted||document.hidden||document.querySelector('.modal:not([hidden])'))return;
   S.time++;$('vTime').textContent=fmt(S.time);if(S.time%60===0||S.time<2)fitBar('top');
   if(S.mode==='timed'&&S.time%10===0){S.score=Math.max(0,S.score-2);$('vScore').textContent=S.score}
-  if(S.time%5===0)save();
+  if(S.time%20===0)save();
 },1000);
 
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});   // appen legges i bakgrunnen: lagre med en gang
 /* ---------- saving ---------- */
 const data=()=>({g:S,h:hist.slice(-60),st:stats,set});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data()))}catch(_){}}

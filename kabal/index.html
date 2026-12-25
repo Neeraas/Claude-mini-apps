@@ -11,7 +11,7 @@
 <title>Anettes Ess</title>
 <script>
 // Feil vises i en rute nederst på skjermen, så de kan leses og fotograferes uten utviklerverktøy. Trykk på ruten for å lukke den.
-(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 39). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
+(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 40). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
 var kort=function(u){return String(u||'').split('?')[0].split('/').slice(-2).join('/')};
 window.addEventListener('error',function(e){var el=e.target&&e.target!==window?e.target:null;if(el&&(el.src||el.href)){vis('Kunne ikke hente '+kort(el.src||el.href));return}vis((e.message||'Ukjent feil')+(e.filename?'  ['+kort(e.filename)+':'+e.lineno+':'+e.colno+']':''))},true);
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;vis('Løfte avvist: '+(r&&(r.stack||r.message)||r))});
@@ -136,6 +136,7 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 <style>.spin{width:44px;height:44px;margin:4px auto;border-radius:50%;border:5px solid #e3dccb;border-top-color:#1d6b39;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
 <style>
 .spill{display:none!important}.spill.paa{display:flex!important}
+@media (display-mode:standalone){html,body{height:100vh}#app,.solo,.bordspill{bottom:auto;height:100vh;box-sizing:border-box}}
 .bordspill{position:fixed;top:0;right:0;bottom:0;left:0;flex-direction:column;overflow:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .gStage.many .ic{touch-action:none}
 .gStage{touch-action:none;touch-action:pinch-zoom;position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
@@ -150,8 +151,8 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 .gDeck[hidden]{display:none}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(255,214,102,.85)}50%{box-shadow:0 0 0 7px rgba(255,214,102,.35)}}
 .gDeck.ready{box-shadow:0 0 0 2px rgba(255,214,102,.5)}
-.gDeck.ready.urge{animation:pulse 1.6s ease-in-out infinite}
-.gPile.take{box-shadow:0 0 0 3px rgba(255,214,102,.85);animation:pulse 1.6s ease-in-out infinite}
+.gDeck.ready.urge{animation:pulse 1.6s ease-in-out 3}
+.gPile.take{box-shadow:0 0 0 3px rgba(255,214,102,.85);animation:pulse 1.6s ease-in-out 3}
 .ic.slow{transition:translate .64s cubic-bezier(.3,.7,.3,1),left .64s cubic-bezier(.3,.7,.3,1),top .64s cubic-bezier(.3,.7,.3,1),opacity .4s!important}
 .ic.can{box-shadow:0 0 0 3px rgba(255,205,60,.95),0 3px 8px rgba(0,0,0,.35)}
 .ic.dim{filter:brightness(.62) saturate(.6)}
@@ -163,7 +164,7 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 .seat{position:absolute;display:flex;align-items:center;gap:8px;white-space:nowrap;z-index:300;transform-origin:center}
 .seat .nm{font-weight:700;font-size:17px;padding:7px 14px;border-radius:99px;background:rgba(0,0,0,.32)}
 .seat.cpu .nm{font-size:14px;padding:4px 10px}
-.seat.on .nm{background:var(--gold);color:#3b2b00;animation:turn 1.6s ease-in-out infinite}
+.seat.on .nm{background:var(--gold);color:#3b2b00;animation:turn 1.6s ease-in-out 3}
 @keyframes turn{50%{box-shadow:0 0 0 6px rgba(255,205,60,.3),0 0 24px rgba(255,205,60,.7)}}
 .live{background:#fff4cf;color:#3b2b00;border-radius:12px;padding:10px 14px;font-size:16px;margin:10px 0}.live[hidden]{display:none}
 .seat.hum .nm{padding:9px 16px;background:#123d27;box-shadow:0 0 0 2px rgba(255,255,255,.25)}.seat.hum.on .nm{background:var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.35)}.seat.hum button{min-height:44px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
@@ -173,7 +174,7 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 .seat button.go{background:var(--gold);color:#3b2b00}
 .gPile{position:absolute;border-radius:14px;z-index:350;cursor:pointer;border:2px dashed transparent;transition:border-color .2s,background .2s}
 .gPile[data-empty="1"]{border-color:rgba(255,255,255,.4)}
-.gPile.ready{border-color:var(--gold);background:rgba(255,205,60,.12);z-index:600;animation:turn 1.4s infinite;cursor:pointer}
+.gPile.ready{border-color:var(--gold);background:rgba(255,205,60,.12);z-index:600;animation:turn 1.4s 3;cursor:pointer}
 .gMsg[hidden]{display:none!important}
 .gMsg{position:absolute;z-index:550;width:max-content;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;pointer-events:none;max-width:min(80vw,520px)}
 .gMsg .l1{font-size:17px;line-height:1.3;background:rgba(0,0,0,.45);color:var(--on-felt);padding:8px 14px;border-radius:14px}
@@ -377,7 +378,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     </div>
   </div>
 </div>
-<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">39</div>
+<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">40</div>
 <script src="decks.js"></script>
 <script src="felles/kort.js"></script>
 <script src="felles/skall.js"></script>

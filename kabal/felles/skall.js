@@ -102,7 +102,7 @@
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 39;                                                        // samme tall som VERSJON i sw.js
+  const UTGAVE = 40;                                                        // samme tall som VERSJON i sw.js
   // Dobbelttrykk skal ikke zoome. Et raskt trykk nummer to med én finger stoppes før Safari zoomer, og trykket på knappen utføres likevel. Knip med to fingre zoomer som før.
   let sisteTrykk = 0, sisteX = 0, sisteY = 0;
   document.addEventListener('touchend', e => {
