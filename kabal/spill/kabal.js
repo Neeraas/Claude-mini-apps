@@ -70,7 +70,7 @@ body #app{padding-bottom:0}#top{display:contents}#top h1,#top #cSolv,#top .ci{di
 #top .cgrp .lb{display:block}#top .cgrp b{display:block;box-sizing:border-box;width:23vw;max-width:170px;text-align:center;font-size:1.42em;letter-spacing:0;line-height:1;padding:.2em 0 .22em;border-radius:99px;background:rgba(0,0,0,.36);border:2px solid rgba(140,225,165,.28)}
 #cTime{order:0}#cMoves{order:1}#modeTag{order:2;font-size:.85em;margin-bottom:.4em}#cBank{order:3}#cScore{order:4}
 #stage{order:1}
-#bar{order:2;gap:0;justify-content:space-around;padding:9px 6px calc(env(safe-area-inset-bottom) + 7px);background:rgba(0,0,0,.42);box-shadow:0 -1px 0 rgba(255,255,255,.14)}
+#bar{order:2;gap:0;justify-content:space-around;padding:9px 6px max(7px,calc(env(safe-area-inset-bottom) - 14px));background:rgba(0,0,0,.42);box-shadow:0 -1px 0 rgba(255,255,255,.14)}
 #bar button,#bar button.gold{flex:1 1 0;flex-direction:column;gap:4px;min-height:0;padding:0;background:none;color:var(--on-felt);font-size:14px;font-weight:700}
 #bar .sm{display:inline}#bar .lg{display:none}
 #bar svg{box-sizing:border-box;width:46px;height:46px;padding:10px;border-radius:50%;background:rgba(255,255,255,.17)}#bar .gold svg{background:var(--gold);color:#3b2b00}
@@ -199,7 +199,7 @@ function doMove(w,to,auto){
 // Flytter de neste kortene fra bunken til haugen ved siden av. Kortene glir bort, ett om gangen, og snus på veien.
 function taFraBunken(){
   const n=Math.min(S.draw,S.stock.length),air=[];
-  for(let i=0;i<n;i++){const id=S.stock.pop();S.up[id]=true;S.waste.push(id);if(anim()){const e=els[id];e._air=1;e.style.transitionDuration='.4s';e.style.transitionDelay=i*90+'ms';air.push([e,i*90])}}
+  for(let i=0;i<n;i++){const id=S.stock.pop();S.up[id]=true;S.waste.push(id);if(anim()){const e=els[id];e._air=1;e.style.transitionDuration='.4s';e.style.transitionDelay=i*120+'ms';air.push([e,i*120])}}
   return air;
 }
 // Det første kortet fra bunken ligger framme når spillet starter. Det teller ikke som et trekk og kan ikke angres.
@@ -337,10 +337,12 @@ function geo(){
 let quiet=false;
 // Kortene flyttes med den felles Spill.skyv (se felles/kort.js)
 const sett=(e,x,y)=>{Spill.skyv(e,x,y);e._px=x;e._py=y};
+const SKYVER=!!(window.CSS&&CSS.supports&&CSS.supports('translate','1px 2px')&&CSS.supports('rotate','y 10deg'));
 function pos(id,x,y,z,up){
   const e=els[id];
   x=Math.round(x);y=Math.round(y);
   if(e._x!==x||e._y!==y){
+    if(e._air&&SKYVER){e._fra=[e._x,e._y];e.style.transition='none'}
     sett(e,x,y);
     if(e._x!=null&&!quiet){e.style.zIndex=1000+z;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.zIndex=e._z;e._t=0},320)}else e.style.zIndex=z;
     e._x=x;e._y=y;
@@ -588,19 +590,20 @@ function startDeal(seed,solv,draw){
 }
 /* ---------- card lifted, flipped in the air, landed ---------- */
 function airFlip(e,delay){
-  if(!anim()){e._air=0;e.classList.toggle('down',!e._up);e.style.transitionDuration='';e.style.transitionDelay='';return}
-  if(!e.animate){setTimeout(()=>{e._air=0;e.style.transitionDuration='';e.style.transitionDelay='';e.classList.toggle('down',!e._up)},delay+250);return}
-  setTimeout(()=>{
-    e.style.zIndex=4000;
-    const a=e.animate([
-      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)'},
-      {transform:'perspective(700px) translateY(-22%) scale(1.16) rotateY(90deg)',offset:.45},
-      {transform:'perspective(700px) translateY(-8%) scale(1.07) rotateY(0deg)',offset:.75},
-      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)'}],{duration:460,easing:'ease-in-out'});
-    setTimeout(()=>e.classList.toggle('down',!e._up),207);
-    const end=()=>{e._air=0;e.style.transitionDuration='';e.style.transitionDelay='';e.style.zIndex=e._z;e.classList.toggle('down',!e._up)};
-    a.onfinish=end;a.oncancel=end;
-  },delay);
+  const ferdig=()=>{e._air=0;e._fra=null;e.style.transition='';e.style.transitionDuration='';e.style.transitionDelay='';e.style.zIndex=e._z;e.classList.toggle('down',!e._up)};
+  if(!anim()){ferdig();return}
+  if(!e.animate||!e._fra){setTimeout(ferdig,delay+250);return}
+  // Hele flukten er én animasjon: kortet løftes fra der det lå, snus midtveis, svever i en liten bue og lander. Ingenting annet flytter kortet imens.
+  const [x0,y0]=e._fra,x1=e._px,y1=e._py,ch=L.ch,dx=x1-x0,dy=y1-y0,lang=Math.abs(dx)+Math.abs(dy)>L.cw*2,ms=lang?560:480;
+  const p=(t,loft)=>(x0+dx*t)+'px '+(y0+dy*t-ch*loft)+'px';
+  e.style.zIndex=4000+Math.round(delay/10);
+  const a=e.animate([
+    {translate:p(0,0),rotate:'y 0deg',scale:'1',offset:0},
+    {translate:p(.42,.2),rotate:'y 90deg',scale:'1.2',offset:.42},
+    {translate:p(.86,.1),rotate:'y 0deg',scale:'1.12',offset:.8},
+    {translate:p(1,0),rotate:'y 0deg',scale:'1',offset:1}],{duration:ms,delay:delay,easing:'cubic-bezier(.3,.1,.25,1)',fill:'backwards'});
+  setTimeout(()=>e.classList.toggle('down',!e._up),delay+ms*.42);
+  a.onfinish=ferdig;a.oncancel=ferdig;
 }
 /* ---------- history: every deal has an ID ---------- */
 const HKEY='kabal-hist';let H={g:{},o:[]};
