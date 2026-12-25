@@ -64,7 +64,7 @@ Spill.html(`<div id="app" class="spill">
 // Stående skjerm: tid og poeng øverst, kortene kant i kant, og knappene nederst
 Spill.css(`#board .slot{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.38)}
 @media (orientation:portrait){
-#app{padding-bottom:0}#top{display:contents}#top h1,#top #cSolv,#top .ci{display:none!important}
+body #app{padding-bottom:0}#top{display:contents}#top h1,#top #cSolv,#top .ci{display:none!important}
 #top .ttl{order:0;flex:none;justify-content:space-between;align-items:flex-end;gap:6px;overflow:visible;color:var(--on-felt);font-size:min(16px,3.7vw);padding:calc(env(safe-area-inset-top) + 12px) 9px 6px}
 #top .cgrp{display:contents;font-size:inherit!important}#top .cgrp .chip{flex-direction:column;gap:5px;background:none;padding:0;font-size:1em;font-weight:700;text-transform:uppercase;letter-spacing:.03em}#top .cgrp .chip[hidden]{display:none}
 #top .cgrp .lb{display:block}#top .cgrp b{display:block;box-sizing:border-box;width:23vw;max-width:170px;text-align:center;font-size:1.42em;letter-spacing:0;line-height:1;padding:.2em 0 .22em;border-radius:99px;background:rgba(0,0,0,.36);border:2px solid rgba(140,225,165,.28)}
@@ -84,7 +84,7 @@ Spill.side('kabal',{id:'var',regler:true,t:'Spillvarianter',ikon:`<path d="M5 6h
     <h3>Kort fra bunken</h3>
     <div class="seg"><label><input type="radio" name="draw" value="1"><span>1 kort (lettere)</span></label><label><input type="radio" name="draw" value="3"><span>3 kort (vanskeligere)</span></label></div>
     <h3>Vanskelighetsgrad</h3>
-    <p class="note" style="margin:0 0 8px">Tallene viser hvor få trekk spillene kan løses på. Jo flere trekk, jo vanskeligere er spillet som regel. I Vegas er det i tillegg en grense for hvor mange ganger du kan gå gjennom bunken.</p>
+    <p class="note" style="margin:0 0 8px">«Lett» er spill som tåler de fleste valg. For de andre viser tallene hvor få trekk spillene kan løses på. Jo flere trekk, jo vanskeligere er spillet som regel. I Vegas er det i tillegg en grense for hvor mange ganger du kan gå gjennom bunken.</p>
     <div class="lvls klv"></div>
     <div id="swDeal"></div>
     <div id="pending"><p class="note" style="margin:0 0 10px">Endringene gjelder fra neste spill.</p><button id="applyNew" type="button">Start nytt spill med disse valgene</button></div>
@@ -196,6 +196,20 @@ function doMove(w,to,auto){
   bump();
   if(!auto)schedAuto();
 }
+// Flytter de neste kortene fra bunken til haugen ved siden av. Kortene glir bort, ett om gangen, og snus på veien.
+function taFraBunken(){
+  const n=Math.min(S.draw,S.stock.length),air=[];
+  for(let i=0;i<n;i++){const id=S.stock.pop();S.up[id]=true;S.waste.push(id);if(anim()){const e=els[id];e._air=1;e.style.transitionDuration='.4s';e.style.transitionDelay=i*90+'ms';air.push([e,i*90])}}
+  return air;
+}
+// Det første kortet fra bunken ligger framme når spillet starter. Det teller ikke som et trekk og kan ikke angres.
+function forsteKort(stille){
+  if(!S||S.won||S.moves||S.waste.length||!S.stock.length)return;
+  const air=taFraBunken();
+  if(stille){air.forEach(([e])=>{e._air=0;e.style.transitionDuration='';e.style.transitionDelay=''})}
+  render();save();
+  if(!stille){air.forEach(([e,d])=>airFlip(e,d));if(anim())snd('flip')}
+}
 function drawStock(){
   clearSel();
   if(!S.stock.length){
@@ -207,8 +221,7 @@ function drawStock(){
     snd('flip');bump();return;
   }
   snap();
-  const n=Math.min(S.draw,S.stock.length),air=[];
-  for(let i=0;i<n;i++){const id=S.stock.pop();S.up[id]=true;S.waste.push(id);if(anim()){const e=els[id];e._air=1;e.style.transitionDuration='.55s';e.style.transitionDelay=i*110+'ms';air.push([e,i*110])}}
+  const air=taFraBunken();
   snd('flip');bump();air.forEach(([e,d])=>airFlip(e,d));schedAuto();
   if(!S.stock.length&&S.waste.length)toast(passesLeft()<=0?'Bunken er tom. I Vegas kan du ikke snu den igjen.':S.mode==='vegas'?'Bunken er tom. Du kan snu den '+(passesLeft()===1?'én gang':passesLeft()+' ganger')+' til.':'Bunken er tom. Trykk på pilen for å snu den.');
 }
@@ -521,7 +534,7 @@ function autoFinish(){
   step();
 }
 /* ---------- vanskelighetsgrad: ferdig løste spill gruppert etter antall trekk (levels.js) ---------- */
-const lvWin=()=>{const i=lvInfo(S.seed,S.draw);return !i?'':S.moves<i[1]?' Det er færre enn den korteste løsningen appen kjente ('+i[1]+')!':S.moves===i[1]?' Det er like få som den korteste løsningen appen kjenner!':' Det går an på '+i[1]+'. Nivå: '+LV[i[0]][0]+'.'};
+const lvWin=()=>{const i=lvInfo(S.seed,S.draw);return !i?'':i[0]===1?' Nivå: Lett.':S.moves<i[1]?' Det er færre enn den korteste løsningen appen kjente ('+i[1]+')!':S.moves===i[1]?' Det er like få som den korteste løsningen appen kjenner!':' Det går an på '+i[1]+'. Nivå: '+LV[i[0]][0]+'.'};
 const LV=[['Blandet','Tilfeldig spill'],['Lett','Tåler de fleste valg'],['Ganske lett','Få til middels trekk'],['Middels','Middels antall trekk'],['Vanskelig','Mange trekk'],['Svært vanskelig','Svært mange trekk']];
 const lvIdx={};
 function lvData(draw){
@@ -535,10 +548,10 @@ function lvPick(draw,l){
   const a=d.g[l-1].filter(x=>!S||x!==S.seed),nw=a.filter(x=>!H.g[gkey(x,draw)]),b=nw.length?nw:a,q=new Uint32Array(1);crypto.getRandomValues(q);
   return b[q[0]%b.length];
 }
-const lvLine=(seed,draw)=>{const i=lvInfo(seed,draw);return i?LV[i[0]][0]+', kan løses på '+i[1]+' trekk':''};
+const lvLine=(seed,draw)=>{const i=lvInfo(seed,draw);return !i?'':i[0]===1?'Lett, tåler de fleste valg':LV[i[0]][0]+', kan løses på '+i[1]+' trekk'};
 function paintLv(){
   const draw=set.draw;
-  document.querySelectorAll('.klv').forEach((e,n)=>{e.innerHTML=LV.map((l,i)=>'<label><input type="radio" name="lvl'+n+'" data-lv="'+i+'"'+(set.lvl===i?' checked':'')+'><span><b>'+l[0]+'</b><small>'+l[1]+(i&&window.KABAL_LEVELS?'<br>'+window.KABAL_LEVELS[draw][i-1].m.join('–')+' trekk':'')+'</small></span></label>').join('')});
+  document.querySelectorAll('.klv').forEach((e,n)=>{e.innerHTML=LV.map((l,i)=>'<label><input type="radio" name="lvl'+n+'" data-lv="'+i+'"'+(set.lvl===i?' checked':'')+'><span><b>'+l[0]+'</b><small>'+l[1]+(i>1&&window.KABAL_LEVELS?'<br>'+window.KABAL_LEVELS[draw][i-1].m.join('–')+' trekk':'')+'</small></span></label>').join('')});
   const sw=document.querySelector('#setm input[data-k=solvable]');if(sw){sw.disabled=set.lvl>0;sw.closest('.sw').style.opacity=set.lvl?.45:''}
 }
 document.addEventListener('change',e=>{const v=e.target.dataset&&e.target.dataset.lv;if(v==null)return;set.lvl=+v;save();syncSet();const f=document.querySelector('.modal:not([hidden]) .klv input:checked');f&&f.focus({preventScroll:true})});
@@ -571,6 +584,7 @@ function startDeal(seed,solv,draw){
   tops.forEach(([e,d])=>airFlip(e,d));
   setTimeout(()=>els.forEach(e=>{if(!e._air)e.style.transitionDelay=''}),1500);
   if(anim())setTimeout(()=>snd('flip'),300);
+  const sd=S.seed;setTimeout(()=>{if(S&&S.seed===sd&&!busy)forsteKort()},anim()?1250:0);
 }
 /* ---------- card lifted, flipped in the air, landed ---------- */
 function airFlip(e,delay){
@@ -579,11 +593,11 @@ function airFlip(e,delay){
   setTimeout(()=>{
     e.style.zIndex=4000;
     const a=e.animate([
-      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)',filter:'drop-shadow(0 0 0 rgba(0,0,0,0))'},
-      {transform:'perspective(700px) translateY(-38%) scale(1.24) rotateY(90deg)',filter:'drop-shadow(0 16px 12px rgba(0,0,0,.35))',offset:.45},
-      {transform:'perspective(700px) translateY(-14%) scale(1.1) rotateY(0deg)',filter:'drop-shadow(0 10px 8px rgba(0,0,0,.3))',offset:.75},
-      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)',filter:'drop-shadow(0 0 0 rgba(0,0,0,0))'}],{duration:620,easing:'ease-in-out'});
-    setTimeout(()=>e.classList.toggle('down',!e._up),280);
+      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)'},
+      {transform:'perspective(700px) translateY(-22%) scale(1.16) rotateY(90deg)',offset:.45},
+      {transform:'perspective(700px) translateY(-8%) scale(1.07) rotateY(0deg)',offset:.75},
+      {transform:'perspective(700px) translateY(0) scale(1) rotateY(0deg)'}],{duration:460,easing:'ease-in-out'});
+    setTimeout(()=>e.classList.toggle('down',!e._up),207);
     const end=()=>{e._air=0;e.style.transitionDuration='';e.style.transitionDelay='';e.style.zIndex=e._z;e.classList.toggle('down',!e._up)};
     a.onfinish=end;a.oncancel=end;
   },delay);
@@ -755,7 +769,7 @@ function omDel(){
   }
   clearSel();clearTimeout(autoT);
   deal(S.legacy?null:seed,set.draw);S.solv=!!solv;
-  board.classList.add('nt');quiet=true;render();quiet=false;void board.offsetWidth;board.classList.remove('nt');
+  board.classList.add('nt');quiet=true;forsteKort(true);render();quiet=false;void board.offsetWidth;board.classList.remove('nt');
 }
 const onSet=e=>{
   const i=e.target;if(i.dataset.lv!=null)return;
@@ -829,7 +843,7 @@ function start0(d){
       S={mode:'classic',score:0,time:0,streak:0,bonus:0,draw:1,...d.g};hist=Array.isArray(d.h)?d.h:[];if(S.seed==null)S.legacy=true;
       const alle=[].concat(S.stock,S.waste,...S.f,...S.t);
       if(alle.length!==52||new Set(alle).size!==52||alle.some(x=>!(x>=0&&x<52)))throw 0;      // alle 52 kort, hvert av dem én gang
-      board.classList.add('nt');quiet=true;render();quiet=false;void board.offsetWidth;board.classList.remove('nt');
+      board.classList.add('nt');quiet=true;forsteKort(true);render();quiet=false;void board.offsetWidth;board.classList.remove('nt');
       if(S.won)showWin();
       ok=true;
     }catch(_){S=null;hist=[];board.classList.remove('nt');quiet=false}
