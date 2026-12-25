@@ -522,7 +522,7 @@ function autoFinish(){
 }
 /* ---------- vanskelighetsgrad: ferdig løste spill gruppert etter antall trekk (levels.js) ---------- */
 const lvWin=()=>{const i=lvInfo(S.seed,S.draw);return !i?'':S.moves<i[1]?' Det er færre enn den korteste løsningen appen kjente ('+i[1]+')!':S.moves===i[1]?' Det er like få som den korteste løsningen appen kjenner!':' Det går an på '+i[1]+'. Nivå: '+LV[i[0]][0]+'.'};
-const LV=[['Blandet','Tilfeldig spill'],['Lett','Få trekk'],['Ganske lett','Få til middels trekk'],['Middels','Middels antall trekk'],['Vanskelig','Mange trekk'],['Svært vanskelig','Svært mange trekk']];
+const LV=[['Blandet','Tilfeldig spill'],['Lett','Tåler de fleste valg'],['Ganske lett','Få til middels trekk'],['Middels','Middels antall trekk'],['Vanskelig','Mange trekk'],['Svært vanskelig','Svært mange trekk']];
 const lvIdx={};
 function lvData(draw){
   if(!window.KABAL_LEVELS)return null;

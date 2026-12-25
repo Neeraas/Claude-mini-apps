@@ -11,7 +11,7 @@
 <title>Anettes Ess</title>
 <script>
 // Feil vises i en rute nederst på skjermen, så de kan leses og fotograferes uten utviklerverktøy. Trykk på ruten for å lukke den.
-(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 40). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
+(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 41). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
 var kort=function(u){return String(u||'').split('?')[0].split('/').slice(-2).join('/')};
 window.addEventListener('error',function(e){var el=e.target&&e.target!==window?e.target:null;if(el&&(el.src||el.href)){vis('Kunne ikke hente '+kort(el.src||el.href));return}vis((e.message||'Ukjent feil')+(e.filename?'  ['+kort(e.filename)+':'+e.lineno+':'+e.colno+']':''))},true);
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;vis('Løfte avvist: '+(r&&(r.stack||r.message)||r))});
@@ -378,7 +378,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     </div>
   </div>
 </div>
-<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">40</div>
+<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">41</div>
 <script src="decks.js"></script>
 <script src="felles/kort.js"></script>
 <script src="felles/skall.js"></script>
