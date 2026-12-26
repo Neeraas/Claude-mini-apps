@@ -63,6 +63,7 @@
   const NAMES = { 1: ['et ess', 'ess'], 11: ['en knekt', 'knekter'], 12: ['en dame', 'damer'], 13: ['en konge', 'konger'] };
   const cardName = id => { const r = rank(id), n = { 1: 'ess', 11: 'knekt', 12: 'dame', 13: 'konge' }[r] || r; return SUITS[suit(id)] + ' ' + n; };
   const words = ids => ids.length === 1 ? cardName(ids[0]) : ['', '', 'to', 'tre', 'fire'][ids.length] + ' ' + (NAMES[rank(ids[0])] ? NAMES[rank(ids[0])][1] : rank(ids[0]) + '-ere');
+  const plural = r => NAMES[r] ? NAMES[r][1] : r + '-ere';
   const nCards = n => n === 1 ? 'ett kort' : n + ' kort';
   const humans = () => G.players.filter(p => p.human).length;
   const isYou = p => p.human && humans() === 1;
@@ -72,6 +73,7 @@
   const suitNow = () => G.wish != null ? G.wish : suit(top(G.pile));
   // Kan akkurat dette kortet legges på bunken?
   function matches(id) {
+    if (G.more) return rank(id) === G.more.r;                              // har nettopp lagt, og kan legge flere av samme slag
     if (G.due) return rank(id) === 2;                                      // må svare med en 2-er, eller trekke
     if (rank(id) === 8) return !(rules.first8 && G.turns < G.players.length);
     return suit(id) === suitNow() || (G.wish == null && rank(id) === rank(top(G.pile)));
@@ -88,8 +90,8 @@
   }
   const hasLegal = p => p.hand.some(matches);
   const stockLeft = () => G.deck.length > 0 || G.pile.length > 1;
-  const canDraw = p => !G.due && !G.pick && G.drawn < rules.draws && stockLeft() && (rules.free || !hasLegal(p));
-  const canPass = p => !G.due && !G.pick && (G.drawn > 0 || !hasLegal(p)) && !(canDraw(p) && !hasLegal(p));
+  const canDraw = p => !G.more && !G.due && !G.pick && G.drawn < rules.draws && stockLeft() && (rules.free || !hasLegal(p));
+  const canPass = p => !G.more && !G.due && !G.pick && (G.drawn > 0 || !hasLegal(p)) && !(canDraw(p) && !hasLegal(p));
 
   /* ---------- ny runde ---------- */
   const rnd = n => { const r = new Uint32Array(1); crypto.getRandomValues(r); return r[0] % n; };
@@ -137,28 +139,33 @@
     const p = G.players[c.pi]; G.call = null; p.act = 'Sa «Olsen!»'; K.snd('pair'); render(); save();
   }
   function doPlay(pi, ids, to) {
-    const p = G.players[pi]; settleCall(pi);
+    const p = G.players[pi], mer = G.more && G.more.pi === pi ? G.more : null; if (!mer) settleCall(pi);
     ids = order(ids); sel = [];
     p.hand = p.hand.filter(id => !ids.includes(id));
-    G.pile.push(...ids); G.fresh = ids.slice(); G.wish = null; G.idle = 0;
+    G.pile.push(...ids); G.fresh = (mer ? mer.ids : []).concat(ids); G.wish = null; G.idle = 0;
     if (rules.two && rank(ids[0]) === 2) G.due += 2 * ids.length;
     if (!p.human && K.anim()) ids.forEach(id => { const e = els[id]; e.classList.add('slow'); setTimeout(() => e.classList.remove('slow'), 1000); });
-    p.act = (G.drawn ? 'Trakk ' + nCards(G.drawn) + ' og la ' : 'La ') + words(ids);
-    K.snd('place');
+    p.act = (G.drawn ? 'Trakk ' + nCards(G.drawn) + ' og la ' : 'La ') + words(G.fresh);
+    K.snd('place'); if (mer && G.call && G.call.pi === pi) G.call = null;
     if (p.hand.length === 1 && rules.say) { if (p.human) G.call = { pi, t: Date.now() }; else if (p.lvl === 1 && Math.random() < .35) G.call = { pi, t: 0 }; else p.act += ' og sa «Olsen!»'; }
     if (rank(ids[0]) === 8) {
       if (p.human) { G.pick = true; render(); save(); return; }
       wish(pi, to != null ? to : p.lvl === 1 ? rnd(4) : bestSuit(p.hand)); return;
     }
+    // Har spilleren flere kort av samme slag, går ikke turen videre med en gang: de kan legges på ett og ett.
+    if (p.human && rules.multi && p.hand.some(x => rank(x) === rank(ids[0]))) { G.more = { pi, r: rank(ids[0]), ids: G.fresh.slice() }; moreWait(); render(); save(); return; }
     endTurn(pi);
   }
+  const MORE_MS = 7000; let moreT = 0;
+  function moreWait() { clearTimeout(moreT); const g = G, m = G.more; moreT = setTimeout(() => { if (G === g && G.more === m && K.aktiv === 'olsen') doneMore(m.pi); }, MORE_MS); }
+  function doneMore(pi) { if (!G.more || G.more.pi !== pi) return; if (G.call && G.call.pi === pi) G.call.t = Date.now(); endTurn(pi); }
   function wish(pi, s) {
     const p = G.players[pi]; G.pick = false; G.wish = s; p.act += ' og vridde til ' + SUITS[s];
     if (G.call && p.human) G.call.t = Date.now();
     endTurn(pi);
   }
   function drawOne(pi) {
-    const p = G.players[pi]; settleCall(pi); sel = [];
+    const p = G.players[pi]; if (G.more) return; settleCall(pi); sel = [];
     if (G.due) { const n = drawTo(p, G.due); G.due = 0; G.idle = 0; p.act = 'Trakk ' + nCards(n) + ' og står over'; pause(() => endTurn(pi)); return; }
     if (!canDraw(p)) return;
     drawTo(p, 1); G.drawn++; G.idle = 0; p.act = 'Trakk ' + nCards(G.drawn);
@@ -173,7 +180,7 @@
     endTurn(pi);
   }
   function endTurn(pi) {
-    sel = []; G.drawn = 0; G.turns++;
+    sel = []; G.drawn = 0; G.turns++; G.more = null; clearTimeout(moreT);
     const p = G.players[pi];
     if (!p.hand.length && !p.place) { p.place = 1 + G.players.filter(q => q.place).length; p.act += ' – ferdig!'; }
     const left = G.players.filter(q => !q.place);
@@ -251,6 +258,7 @@
     if (oi < 0) { if (G.pile.includes(id)) onPile(); else if (G.deck.includes(id)) onDeck(); return; }
     if (oi !== hi) return;
     K.audio();
+    if (G.more) { if (rank(id) === G.more.r) doPlay(hi, [id]); else { nope(id); K.toast('Nå kan du bare legge flere ' + plural(G.more.r) + '. Trykk «Ferdig» når du ikke vil legge flere.'); } return; }
     if (sel.includes(id)) { sel = sel.filter(x => x !== id); if (!okSet(sel)) sel = []; render(); return; }
     const g = grow(G.players[hi], sel, id);
     if (!g) { nope(id); K.toast('Du må legge ' + need() + '.'); return; }
@@ -313,6 +321,7 @@
     const hi = activeHuman(); if (busy || hi < 0) return;
     if (a === 'suit') { if (G.pick) wish(hi, +b.dataset.s); }
     else if (G.pick) return;
+    else if (a === 'done') doneMore(hi);
     else if (a === 'play') playSel();
     else if (a === 'draw') drawOne(hi);
     else if (a === 'pass') { if (canPass(G.players[hi])) pass(hi); }
@@ -485,6 +494,7 @@
     if (!B.hint || G.phase !== 'play' || busy || G.pick) return '';
     if (G.call && G.players[G.call.pi].human) return (isYou(G.players[G.call.pi]) ? 'Du' : G.players[G.call.pi].name) + ' har ett kort igjen. Trykk «Si Olsen!»' + (G.players[G.turn].human ? ' før neste legger.' : ' før maskinen legger.');
     if (!G.players[G.turn].human) return '';
+    if (G.more) return 'Du har flere ' + plural(G.more.r) + '. Legg dem på bunken nå, eller trykk «Ferdig». Ellers går turen videre om litt.';
     if (sel.length > 1) return cardName(top(order(sel))).replace(/^./, c => c.toUpperCase()) + ' havner øverst. Kortet du velger sist, bestemmer fargen.';
     if (G.due) return 'Legg en 2-er, eller trekk ' + G.due + ' kort og stå over.';
     if (hasLegal(p)) return G.drawn ? 'Du kan legge ' + need() + ', eller stå over.' : 'Legg ' + need() + '.' + (canDraw(p) ? ' Eller trekk fra kortstokken.' : '');
@@ -499,6 +509,7 @@
     if (!on || busy) return say || act + nm;
     if (G.pick) return say || '<span class="nm">Velg farge</span>';
     const turn = '<span class="nm">Din tur' + (humans() > 1 && p.name !== 'Du' ? ', ' + esc(p.name) : '') + '</span>';
+    if (G.more && G.more.pi === pi) return say + '<span class="nm">Flere ' + plural(G.more.r) + '?</span>' + btn('done', 'Ferdig', true);
     if (sel.length) {
       const all = rules.multi ? p.hand.filter(id => rank(id) === rank(sel[0])).length : 1;
       return (all > sel.length ? btn('all', 'Velg alle ' + all) : '') + btn('play', 'Legg ut' + (sel.length > 1 ? ' ' + sel.length + ' kort' : ''), true);
@@ -564,7 +575,7 @@
     <p>Alle får like mange kort (vanligvis 7). Ett kort snus og blir starten på bunken. Resten er kortstokken. Den som begynner, går på rundgang.</p>
     <p><b>Slik legger du kort:</b> legg et kort med samme farge (spar, hjerter, ruter eller kløver) eller samme tall som det øverste i bunken. Trykk på kortet og så på bunken eller «Legg ut», eller dra det dit.</p>
     <p><b>8-er:</b> kan legges på alt. Den som legger den, velger hvilken farge neste må legge. Fargen vises stort på bunken.</p>
-    <p><b>Flere like</b> (hvis regelen er på): har du flere kort med samme tall, kan du legge dem samtidig så lenge ett av dem passer. Kortet du velger sist, havner øverst og bestemmer fargen.</p>
+    <p><b>Flere like</b> (hvis regelen er på): har du flere kort med samme tall, kan du legge dem samtidig så lenge ett av dem passer. Kortet du velger sist, havner øverst og bestemmer fargen. Du trenger ikke velge alle først: legg ett kort, så venter spillet noen sekunder mens du legger de andre oppå, ett og ett. Trykk «Ferdig» hvis du vil beholde resten.</p>
     <p><b>Ingen kort passer?</b> Trekk fra kortstokken, opptil tre kort. Får du et som passer, kan du legge det med en gang. Hvis ikke, står du over. Når kortstokken er tom, stokkes bunken på nytt, men det øverste kortet blir liggende.</p>
     <p><b>Si «Olsen!»</b> (hvis regelen er på): når du har ett kort igjen, må du trykke «Si Olsen!» før neste spiller gjør noe. Glemmer du det, trekker du tre kort.</p>
     <p><b>2-er</b> (hvis regelen er på): neste må trekke to kort og stå over, eller legge en 2-er selv. Da må spilleren etter trekke fire, og så videre.</p>
