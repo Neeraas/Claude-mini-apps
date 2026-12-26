@@ -41,15 +41,24 @@ window.CasinoRegler = (function () {
     return q;
   }
   /* ---------- bygging ----------
-     Et kort fra hånden legges oppå et kort på bordet, eller på et bygg en annen eier. Alle kort teller bordverdien
-     (ess 1, spar 2 er 2, ruter 10 er 10), og summen må være noe et kort kan ta fra hånden: høyst 16. */
+     Et kort fra hånden legges oppå ett eller flere kort på bordet, eller på et bygg. Alle kort teller bordverdien
+     (ess 1, spar 2 er 2, ruter 10 er 10). Spilleren sier hva bygget er verdt:
+     – summen av kortene (5 på 5 blir 10), eller
+     – en lavere verdi som kortene går opp i, gruppe for gruppe (5 på 5 blir 5; 10 på 1, 2 og 7 blir 10). Da er bygget «likt» (fler).
+     Verdien må være noe et kort kan ta fra hånden: høyst 16. Et likt bygg kan ikke økes, bare få flere kort med samme verdi. */
   const harKort = (hand, id, v, r) => hand.some(x => x !== id && haand(x, r).includes(v));
   // samlet: kort på bordet som spilleren har lagt sammen selv, og som det kan bygges på under ett.
-  function byggValg(hand, id, b, bygg, pi, r, samlet) {                             // → [{ paa: [kort], v }]
-    if (!r.bygg) return []; const ut = [], prov = (paa, sum) => { const v = sum + bord(id); if (v <= 16 && (!r.byggHa || harKort(hand, id, v, r))) ut.push({ paa, v }); };
-    const s = samlet || []; for (const x of b) if (!s.some(q => q.includes(x))) prov([x], bord(x)); for (const q of s) prov(q, q.reduce((a, x) => a + bord(x), 0)); for (const y of bygg || []) if (y.av !== pi) prov(y.ids, y.v); return ut;
+  function byggValg(hand, id, b, bygg, pi, r, samlet) {                             // → [{ paa: [kort], v }], summen først
+    if (!r.bygg) return []; const ut = [], k = bord(id), prov = (paa, v) => { if (v <= 16 && (!r.byggHa || harKort(hand, id, v, r))) ut.push({ paa, v }); };
+    const los = paa => { const alle = paa.concat(id), sum = alle.reduce((a, x) => a + bord(x), 0); prov(paa, sum); for (let v = Math.min(16, sum - 1); v >= k; v--) if (gyldig(alle, v)) prov(paa, v); };
+    const s = samlet || []; for (const x of b) if (!s.some(q => q.includes(x))) los([x]); for (const q of s) los(q);
+    for (const y of bygg || []) { if (y.av !== pi && !y.fler) prov(y.ids, y.v + k); if (k === y.v) prov(y.ids, y.v); }
+    return ut;
   }
-  function leggBygg(b, bygg, id, paa, v, pi) { return { bord: b.filter(x => !paa.includes(x)), bygg: bygg.filter(y => !y.ids.includes(paa[0])).concat({ v, ids: paa.concat(id), av: pi }) }; }
+  function leggBygg(b, bygg, id, paa, v, pi) {
+    const gml = bygg.find(y => y.ids.includes(paa[0])), sum = (gml ? gml.v : paa.reduce((a, x) => a + bord(x), 0)) + bord(id), ny = { v, ids: paa.concat(id), av: pi }; if (v !== sum || gml && gml.fler) ny.fler = true;
+    return { bord: b.filter(x => !paa.includes(x)), bygg: bygg.filter(y => y !== gml).concat(ny) };
+  }
   const kanTa = (ids, id, r) => haand(id, r).some(v => gyldig(ids, v));
   // Poeng etter en runde. tatt: [[kort]], tabber: [antall], sist: nummeret på den som tok sist
   function poeng(tatt, tabber, sist, r) {

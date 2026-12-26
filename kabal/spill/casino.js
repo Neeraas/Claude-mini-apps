@@ -68,9 +68,11 @@
   const helt = id => { const q = bunke(id); return q && passer(valgt, q) ? q : [id]; };        // en bunke som går opp, tas samlet
   const taMed = id => tak(valgt, helt(id), x => C.vekt(regler)(x) + (tar.includes(x) ? 5 : 0));   // behold mest mulig av det som er valgt
   const byggMed = id => mulige().find(m => m.paa.includes(id)) || null;
+  const byggAlle = m => m ? mulige().filter(x => x.paa.includes(m.paa[0])) : [], byggTekst = m => byggAlle(m).map(x => x.v).join(' eller ');   // alt kortet kan bygges til på samme sted
   function hvorforIkke(id) {
     const y = G.bygg.find(q => q.ids.includes(id)), v = (y ? y.v : C.bord(id)) + C.bord(valgt), stor = t => t.replace(/^./, c => c.toUpperCase());
-    if (regler.bygg && y && y.av === G.turn) return 'Bygget kan bare tas med et kort som er verdt ' + y.v + '. Du kan ikke øke ditt eget bygg.';
+    if (regler.bygg && y && y.fler) return 'Bygget er lagt sammen av like verdier og er verdt ' + y.v + '. Det kan ikke økes, bare få et kort til som teller ' + y.v + '.';
+    if (regler.bygg && y && y.av === G.turn) return 'Bygget kan bare tas med et kort som er verdt ' + y.v + '. Du kan ikke øke ditt eget bygg, bare legge på et kort som teller ' + y.v + '.';
     if (regler.bygg && v <= 16) return 'For å bygge ' + v + ' må du ha et annet kort på hånden som er verdt ' + v + '.';
     return stor(y ? 'bygget' : navnPaa(id)) + ' kan ikke tas med ' + navnPaa(valgt) + ' (verdi ' + C.haand(valgt, regler).join(' eller ') + ').';
   }
@@ -136,12 +138,12 @@
         const v = [...new Set([].concat(...p.hand.map(id => C.haand(id, regler))))].sort((a, b) => a - b); return t + (v.length > 1 ? 'Kortene dine er verdt ' + v.slice(0, -1).join(', ') + ' og ' + v[v.length - 1] : 'Kortet ditt er verdt ' + v[0]) + '.';
       }
       if (valgt == null) return p.hand.some(id => tak(id)) ? 'Kortene med gul kant kan ' + (p.hand.some(id => !tak(id) && kanNoe(p, id)) ? 'ta noe eller bygge' : 'ta noe fra bordet') + '. Velg et kort.' : p.hand.some(id => kanNoe(p, id)) ? 'Du kan ikke ta noe, men kortene med gul kant kan bygge.' : 'Ingen av kortene dine kan ta noe. Velg et kort å legge ut.';
-      const m = mulige(), b = mot ? 'bygge ' + mot.v + ': kortet teller ' + C.bord(valgt) + ' på bordet.' : 'bygge på kortene med lilla kant.';
+      const m = mulige(), b = mot ? 'bygge ' + byggTekst(mot) + ': kortet teller ' + C.bord(valgt) + ' på bordet.' : 'bygge på kortene med lilla kant.';
       if (m.length) return tar.length ? 'Du kan ta ' + antall(tar.length) + ', eller ' + b : 'Du kan ' + b;
       const v = C.haand(valgt, regler).join(' eller '); return tar.length ? navnPaa(valgt).replace(/^./, c => c.toUpperCase()) + ' er verdt ' + v + '. Trykk på kort på bordet for å velge andre.' : 'Kortet er verdt ' + v + '. Ingenting på bordet blir det.';
     },
-    knapper: () => valgt == null ? (samlet.length ? '<button type="button" data-a="los">Løs opp</button>' : '') : '<button type="button" data-a="ut"' + (tar.length || mot ? '' : ' class="go"') + '>Legg ut</button>' + (mot ? '<button type="button" data-a="bygg"' + (tar.length ? '' : ' class="go"') + '>Bygg ' + mot.v + '</button>' : '') + (tar.length ? '<button type="button" data-a="ta" class="go">Ta ' + antall(tar.length) + '</button>' : ''),
-    knapp: a => { if (a === 'los') { samlet = []; naa = null; M.tegn(); return; } if (valgt == null) return; if (a === 'bygg') { if (mot) bygg(aktiv(), valgt, mot.paa, mot.v); } else utfor(aktiv(), valgt, a === 'ta' ? tar : null); },
+    knapper: () => valgt == null ? (samlet.length ? '<button type="button" data-a="los">Løs opp</button>' : '') : '<button type="button" data-a="ut"' + (tar.length || mot ? '' : ' class="go"') + '>Legg ut</button>' + byggAlle(mot).map(x => '<button type="button" data-a="bygg' + x.v + '"' + (tar.length ? '' : ' class="go"') + '>Bygg ' + x.v + '</button>').join('') + (tar.length ? '<button type="button" data-a="ta" class="go">Ta ' + antall(tar.length) + '</button>' : ''),
+    knapp: a => { if (a === 'los') { samlet = []; naa = null; M.tegn(); return; } if (valgt == null) return; if (a.slice(0, 4) === 'bygg') { const m = byggAlle(mot).find(x => x.v === +a.slice(4)); if (m) bygg(aktiv(), valgt, m.paa, m.v); } else utfor(aktiv(), valgt, a === 'ta' ? tar : null); },
     trykk, dra: id => G.players[aktiv()].hand.includes(id) || G.bord.includes(id) ? [id] : null,
     draStart: ids => { flytter = G.bord.includes(ids[0]) ? ids[0] : null; if (flytter != null) { slippValg(); M.els.forEach(e => e.classList.remove('selc', 'mulig', 'merket')); return; } if (valgt !== ids[0]) velgKort(ids[0]); M.els.forEach((e, i) => { e.classList.toggle('selc', tar.includes(i)); e.classList.toggle('mulig', B.hint && mulige().some(m => m.paa.includes(i))); }); },
     over(k) {
@@ -151,7 +153,7 @@
       dekk.classList.remove('over'); if (flytter != null) { const id = flytter, u = under(k, id); flytter = null; if (u != null && G.bord.includes(u)) { samle(id, u); Spill.snd('place'); } else fjern(id); return false; }
       if (!inni(k) || !G.players[aktiv()].hand.includes(ids[0])) { slippValg(); return false; }
       // sluppet oppå et kort: bygg eller ta akkurat det. Går begge deler, velger spilleren med knappene.
-      const u = under(k); if (u != null) { const m = byggMed(u), t = taMed(u); if (m && t) { mot = m; tar = t.ids; Spill.toast('Vil du ta eller bygge?'); return false; } if (m) { bygg(aktiv(), ids[0], m.paa, m.v); return true; } if (t) tar = t.ids; }
+      const u = under(k); if (u != null) { const m = byggMed(u), t = taMed(u); const fl = byggAlle(m).length > 1; if (m && (t || fl)) { mot = m; tar = t ? t.ids : []; Spill.toast(t ? 'Vil du ta eller bygge?' : 'Hva bygger du til? Velg ' + byggTekst(m) + '.'); return false; } if (m) { bygg(aktiv(), ids[0], m.paa, m.v); return true; } if (t) tar = t.ids; }
       utfor(aktiv(), ids[0], tar); return true;
     },
     maskin(pi) { const c = window.CasinoAI.velg(G, pi, regler); if (c.paa) bygg(pi, c.id, c.paa, c.v); else utfor(pi, c.id, c.ta); },
@@ -161,8 +163,10 @@
       + '<p><b>På din tur</b> spiller du ett kort. Enten tar du kort fra bordet, eller så legger du kortet ut.</p>'
       + '<p><b>Å ta kort:</b> du kan ta et kort med samme verdi, eller flere kort som til sammen blir verdien. Med en 9-er kan du for eksempel ta 9, 4 og 5, og 6 og 3, alt på én gang.</p>'
       + '<p><b>Verdier:</b> knekt er 11, dame 12 og konge 13. Tre kort er verdt mer på hånden enn på bordet: <b>ess</b> er 1 på bordet, men 14 fra hånden. <b>Spar 2</b> er 2 på bordet, men 15 fra hånden. <b>Ruter 10</b> er 10 på bordet, men 16 fra hånden.</p>'
-      + '<p><b>Å bygge:</b> du kan legge et kort fra hånden oppå et kort på bordet, slik at de to til sammen blir det et annet kort på hånden din er verdt. Da er de ett bygg, og det kan bare tas samlet, av et kort med akkurat den verdien. Har du ruter 10, kan du legge en 6-er på en 10-er. Bygget er verdt 16, og bare ruter 10 kan ta det.</p>'
-      + '<p>Kort du legger på bordet, teller alltid bordverdien: ruter 10 teller 10, ess 1 og spar 2 teller 2. Andre kan ta bygget ditt hvis de har riktig kort. De kan også legge på et kort til og øke verdien, men du kan ikke øke ditt eget bygg.</p>'
+      + '<p><b>Å bygge:</b> du kan legge et kort fra hånden oppå kort på bordet og si hva bygget er verdt. Da ligger kortene sammen, og de kan bare tas samlet, av et kort med akkurat den verdien. Du må selv ha et slikt kort på hånden. Det er to måter å bygge på:</p>'
+      + '<p><b>Legge sammen:</b> en 5-er på en 5-er kan bli 10, og en 3-er på 1, 2 og 7 blir 13, som en konge tar. Har du ruter 10, kan du legge en 6-er på en 10-er. Da er bygget verdt 16, og bare ruter 10 kan ta det.</p>'
+      + '<p><b>Like verdier:</b> en 5-er på en 5-er kan også være et bygg på 5, som tas med én 5-er. En 10-er på 1, 2 og 7 er et bygg på 10. Et slikt bygg kan ikke økes, men alle kan legge på enda et kort med samme verdi.</p>'
+      + '<p>Går flere verdier an, får du en knapp for hver, for eksempel «Bygg 5» og «Bygg 10». Kort du legger på bordet, teller alltid bordverdien: ruter 10 teller 10, ess 1 og spar 2 teller 2. Andre kan ta bygget ditt hvis de har riktig kort. De kan også legge på et kort og øke et bygg som er lagt sammen, men du kan ikke øke ditt eget. Du trenger ikke ta bygget med en gang: du kan bygge noe nytt først og ta byggene i senere turer.</p>'
       + '<p><b>Å prøve seg fram:</b> i din tur kan du legge kortene på bordet sammen for å se hva de blir. Trykk på dem etter tur, eller dra det ene oppå det andre. Summen står på et skilt, og kort på hånden som er verdt det samme, får gul kant. Trykk på et kort for å ta det ut igjen, eller på et tomt sted på bordet for å starte en ny bunke. Dette er ikke et trekk. Etterpå velger du et kort fra hånden for å ta bunken, eller for å bygge på den.</p>'
       + '<p><b>Tabbe:</b> tar du alle kortene på bordet, får du et ekstra poeng.</p>'
       + '<p><b>Slik gjør du det:</b> trykk på et kort på hånden. Appen velger de beste kortene du kan ta, og du kan trykke på kortene på bordet for å velge andre. Trykk så «Ta», «Bygg» eller «Legg ut», eller dra kortet inn på bordet. Drar du det oppå et kort med lilla kant, bygger du.</p>'
@@ -183,7 +187,7 @@
   const seg = (k, l) => '<div class="seg nw">' + l.map(v => '<label><input type="radio" name="casino-' + k + '" data-ca="' + k + '" value="' + v[0] + '"><span>' + v[1] + '</span></label>').join('') + '</div>', sw = (k, t, s) => '<label class="sw"><span>' + t + '<small>' + s + '</small></span><input type="checkbox" data-ca="' + k + '"></label>';
   Spill.side('casino', { id: 'casino-regler', regler: true, t: 'Regler', ikon: Spill.IKON.regler, sub: () => 'Til ' + regler.maal + ' poeng, ' + (regler.bygg ? 'med' : 'uten') + ' bygging', aapne: tegnRegler,
     html: '<p class="note" id="casinoNote"></p><h3>Hvor mange poeng spiller dere til?</h3>' + seg('maal', [[11, '11'], [16, '16'], [21, '21'], [50, '50']])
-      + '<h3>Bygging</h3>' + sw('bygg', 'Bygging', 'Legg et kort oppå et annet på bordet, så de til sammen blir verdien av ett kort') + sw('byggHa', 'Du må ha kortet som kan ta bygget', 'Av: du kan bygge alt opp til 16, også uten å ha kortet selv')
+      + '<h3>Bygging</h3>' + sw('bygg', 'Bygging', 'Legg et kort oppå kort på bordet og si hva bygget er verdt: summen, eller samme verdi flere ganger') + sw('byggHa', 'Du må ha kortet som kan ta bygget', 'Av: du kan bygge alt opp til 16, også uten å ha kortet selv')
       + '<h3>Verdier</h3>' + sw('ess1', 'Ess fra hånden kan også være 1', 'Av: ess er alltid 14 fra hånden og 1 på bordet') + '<h3>Poeng for flest spar</h3>' + seg('spar', [[1, '1 poeng'], [2, '2 poeng']])
       + '<h3>Andre poeng</h3>' + sw('kort', 'Flest kort', '1 poeng til den som har tatt flest kort') + sw('siste', 'Siste stikk', '1 poeng til den som tar sist') + sw('tabbe', 'Tabbe', '1 poeng hver gang noen tar alle kortene på bordet') });
   const side = document.getElementById('pg-casino-regler');
