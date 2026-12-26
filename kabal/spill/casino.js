@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.CasinoRegler, B = Spill.bord, KEY = 'casino-v1', { rank, suit } = C, FARGE = ['spar', 'hjerter', 'ruter', 'kløver'];
-  let G = null, regler = { ...C.STD }, stand = {}, gir = '', valgt = null, tar = [], mot = null, merker = [], samlet = [], naa = null, M = null, dekk = null, tall = null, vis = null, flytter = null;
+  let G = null, regler = { ...C.STD }, stand = {}, gir = '', valgt = null, tar = [], auto = false, merker = [], samlet = [], naa = null, M = null, dekk = null, tall = null, vis = null, flytter = null;
   (function () { const d = Spill.hent(KEY); if (!d) return; for (const k in regler) if (d.regler && k in d.regler) regler[k] = d.regler[k]; stand = d.stand || {}; gir = d.gir || ''; G = d.G || null; if (G && !G.bygg) G.bygg = []; })();
   const lagre = () => Spill.lagre(KEY, { regler, stand, gir, G });
   const navnPaa = id => FARGE[suit(id)] + ' ' + ({ 1: 'ess', 11: 'knekt', 12: 'dame', 13: 'konge' }[rank(id)] || rank(id));
@@ -16,7 +16,18 @@
     gir = ps[giver].seat; stand.runde++; G = { players: ps, bord: [], bygg: [], deck: d, turn: (giver + 1) % ps.length, phase: 'spill', sist: -1, siste: [] };
     for (const p of ps) p.hand = d.splice(-4); G.bord = d.splice(-4); G.players[G.turn].act = 'Begynner'; slippValg(); samlet = []; naa = null; M.utdeling(); lagre();
   }
-  const slippValg = () => { valgt = null; tar = []; mot = null; };
+  const slippValg = () => { valgt = null; tar = []; auto = false; };
+  /* Spilleren velger et kort på hånden og peker ut kort og bygg på bordet (tar). Knappene viser alt som går an med akkurat det utvalget.
+     auto: utvalget er appens forslag til beste tak, ikke noe spilleren har pekt ut selv. */
+  const byggAv = id => G.bygg.find(y => y.ids.includes(id)) || null;
+  const utv = () => { const by = G.bygg.filter(y => tar.includes(y.ids[0])); return { los: tar.filter(x => G.bord.includes(x)), by }; };
+  const taNaa = () => { if (valgt == null) return 0; const u = utv(); return C.taUtvalg(valgt, u.los, u.by, regler); };
+  const byggNaa = uten => { if (valgt == null) return []; const u = utv(); return C.byggUtvalg(G.players[G.turn].hand, valgt, u.los, u.by, regler, uten); };
+  const kanByggePaa = id => { const y = byggAv(id); return valgt != null && C.byggUtvalg(G.players[G.turn].hand, valgt, y ? [] : [id], y ? [y] : [], regler).length > 0; };
+  function byggUt(pi, id, v) { // bygg av kortet og utvalget
+    const u = utv(), p = G.players[pi]; slippValg(); samlet = []; naa = null; p.hand = p.hand.filter(x => x !== id); const q = C.leggUtvalg(G.bord, G.bygg, id, u.los, u.by, v, pi); G.bord = q.bord; G.bygg = q.bygg;
+    G.siste = [id]; p.act = 'Bygde ' + v + ' med ' + navnPaa(id); Spill.snd('place'); neste(pi);
+  }
   const mulige = () => valgt == null || !G ? [] : C.byggValg(G.players[G.turn].hand, valgt, G.bord, G.bygg, G.turn, regler, samlet);
   const alleBygg = () => [].concat(...G.bygg.map(y => y.ids)), tak = (id, maa, w) => C.besteTak(G.bord, id, regler, maa, G.bygg, w);
   function bygg(pi, id, paa, v) { // legg kortet oppå et kort, eller på et bygg
@@ -24,7 +35,7 @@
     G.siste = [id]; p.act = 'Bygde ' + v + ' med ' + navnPaa(id); Spill.snd('place'); neste(pi);
   }
   function utfor(pi, id, ta) {
-    const p = G.players[pi]; valgt = null; mot = null; samlet = []; naa = null; p.hand = p.hand.filter(x => x !== id); G.siste = [];
+    const p = G.players[pi]; valgt = null; auto = false; samlet = []; naa = null; p.hand = p.hand.filter(x => x !== id); G.siste = [];
     if (!ta || !ta.length) { G.bord.push(id); G.siste = [id]; p.act = 'La ut ' + navnPaa(id); tar = []; Spill.snd('place'); neste(pi); return; }
     // vis kortet ved siden av det som tas, før alt flyttes til haugen
     vis = { id, ta }; tar = ta; p.act = 'Tok ' + (ta.length === 1 ? navnPaa(ta[0]) : antall(ta.length)) + ' med ' + navnPaa(id); Spill.snd('place');
@@ -62,19 +73,14 @@
     q.push(id); naa = q; samlet = samlet.filter(s => s.length > 1 || s === naa);
   }
   function velgKort(id) {
-    valgt = id; const mine = samlet.filter(q => passer(id, q)), v = mine.length ? sum(mine[0]) : 0, t = tak(id, [].concat(...mine.filter(q => sum(q) === v))), m = mulige();
-    tar = t ? t.ids : []; mot = (naa && m.find(x => x.paa.includes(naa[0]))) || (m.length === 1 ? m[0] : null);
+    const bytte = valgt != null && !auto && tar.length; valgt = id; if (bytte) return;                       // det spilleren har pekt ut, står når hun bytter kort
+    if (samlet.length) { tar = [].concat(...samlet); auto = false; return; }                                   // bunker hun har lagt sammen, er utvalget
+    const t = tak(id); tar = t ? t.ids : []; auto = !!t;
   }
-  const helt = id => { const q = bunke(id); return q && passer(valgt, q) ? q : [id]; };        // en bunke som går opp, tas samlet
-  const taMed = id => tak(valgt, helt(id), x => C.vekt(regler)(x) + (tar.includes(x) ? 5 : 0));   // behold mest mulig av det som er valgt
-  const byggMed = id => mulige().find(m => m.paa.includes(id)) || null;
-  const byggAlle = m => m ? mulige().filter(x => x.paa.includes(m.paa[0])) : [], byggTekst = m => byggAlle(m).map(x => x.v).join(' eller ');   // alt kortet kan bygges til på samme sted
-  function hvorforIkke(id) {
-    const y = G.bygg.find(q => q.ids.includes(id)), v = (y ? y.v : C.bord(id)) + C.bord(valgt), stor = t => t.replace(/^./, c => c.toUpperCase());
-    if (regler.bygg && y && y.fler) return 'Bygget er lagt sammen av like verdier og er verdt ' + y.v + '. Det kan ikke økes, bare få et kort til som teller ' + y.v + '.';
-    if (regler.bygg && y && y.av === G.turn) return 'Bygget kan bare tas med et kort som er verdt ' + y.v + '. Du kan ikke øke ditt eget bygg, bare legge på et kort som teller ' + y.v + '.';
-    if (regler.bygg && v <= 16) return 'For å bygge ' + v + ' må du ha et annet kort på hånden som er verdt ' + v + '.';
-    return stor(y ? 'bygget' : navnPaa(id)) + ' kan ikke tas med ' + navnPaa(valgt) + ' (verdi ' + C.haand(valgt, regler).join(' eller ') + ').';
+  function hvorfor() {
+    const u = utv(), vv = C.haand(valgt, regler).join(' eller '), uten = byggNaa(true);
+    if (uten.length) return 'For å bygge ' + uten.join(' eller ') + ' må du ha et annet kort på hånden med den verdien.';
+    return 'Det du har valgt' + (u.by.length || u.los.length < 2 ? '' : ' (' + u.los.map(C.bord).join(' + ') + ' = ' + sum(u.los) + ')') + ' kan ikke tas med ' + navnPaa(valgt) + ', som er verdt ' + vv + (regler.bygg ? ', og kortet kan ikke bygge på det.' : '.');
   }
   function trykk(hva, id) {
     const pi = aktiv(), p = G.players[pi]; if (hva === 'deck') return;
@@ -85,17 +91,11 @@
         if (y) { Spill.toast('Bygget er verdt ' + y.v + ' og tas samlet.'); return; }
         if (bunke(id)) fjern(id); else samle(id, naa ? naa[0] : null); Spill.snd('place'); M.tegn(); return;
       }
-      const m = byggMed(id);
-      if (tar.includes(id)) { // fjern kortet eller bygget, og behold det som fortsatt går opp
-        const ut = y ? y.ids : helt(id), t = C.besteTak(G.bord.filter(x => tar.includes(x) && !ut.includes(x)), valgt, regler, null, G.bygg.filter(q => q !== y && tar.includes(q.ids[0]))); tar = t ? t.ids : []; mot = m;
-      } else {
-        const egne = taMed(id);
-        if (!egne && !m) { M.nei(id); Spill.toast(hvorforIkke(id)); return; }
-        tar = egne ? egne.ids : []; mot = m;
-      }
-      M.tegn(); return;
+      const ids = y ? y.ids : [id], inne = tar.includes(id);
+      if (auto) tar = ids; else if (inne) { tar = tar.filter(x => !ids.includes(x)); if (bunke(id)) fjern(id); } else tar = tar.concat(ids);   // første egne trykk erstatter forslaget: det du trykker på, er det som er valgt
+      auto = false; Spill.snd('place'); M.tegn(); return;
     }
-    if (hva === 'bord' && valgt != null) utfor(pi, valgt, tar);
+    if (hva === 'bord' && valgt != null) { if (!tar.length) utfor(pi, valgt, null); else if (taNaa()) utfor(pi, valgt, tar); else Spill.toast(byggNaa().length ? 'Velg med knappene.' : hvorfor()); }
     else if (hva === 'bord' && naa) { samlet = samlet.filter(q => q.length > 1); naa = null; M.tegn(); }   // neste trykk starter en ny bunke
   }
   const inni = k => { const R = M.L.reg; return k.x > R.l - 10 && k.x < R.r + 10 && k.y > R.t - 10 && k.y < R.b + 10; };
@@ -138,23 +138,30 @@
         const v = [...new Set([].concat(...p.hand.map(id => C.haand(id, regler))))].sort((a, b) => a - b); return t + (v.length > 1 ? 'Kortene dine er verdt ' + v.slice(0, -1).join(', ') + ' og ' + v[v.length - 1] : 'Kortet ditt er verdt ' + v[0]) + '.';
       }
       if (valgt == null) return p.hand.some(id => tak(id)) ? 'Kortene med gul kant kan ' + (p.hand.some(id => !tak(id) && kanNoe(p, id)) ? 'ta noe eller bygge' : 'ta noe fra bordet') + '. Velg et kort.' : p.hand.some(id => kanNoe(p, id)) ? 'Du kan ikke ta noe, men kortene med gul kant kan bygge.' : 'Ingen av kortene dine kan ta noe. Velg et kort å legge ut.';
-      const m = mulige(), b = mot ? 'bygge ' + byggTekst(mot) + ': kortet teller ' + C.bord(valgt) + ' på bordet.' : 'bygge på kortene med lilla kant.';
-      if (m.length) return tar.length ? 'Du kan ta ' + antall(tar.length) + ', eller ' + b : 'Du kan ' + b;
-      const v = C.haand(valgt, regler).join(' eller '); return tar.length ? navnPaa(valgt).replace(/^./, c => c.toUpperCase()) + ' er verdt ' + v + '. Trykk på kort på bordet for å velge andre.' : 'Kortet er verdt ' + v + '. Ingenting på bordet blir det.';
+      const t = taNaa(), bs = byggNaa(), vv = C.haand(valgt, regler).join(' eller ');
+      if (!tar.length) return 'Kortet er verdt ' + vv + (C.bord(valgt) + '' === vv ? '' : ' fra hånden og ' + C.bord(valgt) + ' på bordet') + '. Trykk på kortene på bordet du vil ta eller bygge på, eller legg kortet ut.';
+      if (t || bs.length) return 'Du kan ' + [t ? 'ta ' + antall(tar.length) : '', bs.length ? 'bygge ' + bs.join(' eller ') : ''].filter(Boolean).join(', eller ') + '.' + (auto ? ' Dette er et forslag. Trykk på kortene på bordet for å velge selv.' : '');
+      return hvorfor();
     },
-    knapper: () => valgt == null ? (samlet.length ? '<button type="button" data-a="los">Løs opp</button>' : '') : '<button type="button" data-a="ut"' + (tar.length || mot ? '' : ' class="go"') + '>Legg ut</button>' + byggAlle(mot).map(x => '<button type="button" data-a="bygg' + x.v + '"' + (tar.length ? '' : ' class="go"') + '>Bygg ' + x.v + '</button>').join('') + (tar.length ? '<button type="button" data-a="ta" class="go">Ta ' + antall(tar.length) + '</button>' : ''),
-    knapp: a => { if (a === 'los') { samlet = []; naa = null; M.tegn(); return; } if (valgt == null) return; if (a.slice(0, 4) === 'bygg') { const m = byggAlle(mot).find(x => x.v === +a.slice(4)); if (m) bygg(aktiv(), valgt, m.paa, m.v); } else utfor(aktiv(), valgt, a === 'ta' ? tar : null); },
+    knapper: () => { if (valgt == null) return samlet.length ? '<button type="button" data-a="los">Løs opp</button>' : ''; const t = taNaa(), bs = byggNaa();
+      return '<button type="button" data-a="ut"' + (t || bs.length ? '' : ' class="go"') + '>Legg ut</button>' + bs.map(v => '<button type="button" data-a="bygg' + v + '"' + (t ? '' : ' class="go"') + '>Bygg ' + v + '</button>').join('') + (t ? '<button type="button" data-a="ta" class="go">Ta ' + antall(tar.length) + '</button>' : ''); },
+    knapp: a => { if (a === 'los') { samlet = []; naa = null; M.tegn(); return; } if (valgt == null) return; if (a.slice(0, 4) === 'bygg') { const v = +a.slice(4); if (byggNaa().includes(v)) byggUt(aktiv(), valgt, v); } else if (a === 'ta') { if (taNaa()) utfor(aktiv(), valgt, tar); } else utfor(aktiv(), valgt, null); },
     trykk, dra: id => G.players[aktiv()].hand.includes(id) || G.bord.includes(id) ? [id] : null,
-    draStart: ids => { flytter = G.bord.includes(ids[0]) ? ids[0] : null; if (flytter != null) { slippValg(); M.els.forEach(e => e.classList.remove('selc', 'mulig', 'merket')); return; } if (valgt !== ids[0]) velgKort(ids[0]); M.els.forEach((e, i) => { e.classList.toggle('selc', tar.includes(i)); e.classList.toggle('mulig', B.hint && mulige().some(m => m.paa.includes(i))); }); },
+    draStart: ids => { flytter = G.bord.includes(ids[0]) ? ids[0] : null; if (flytter != null) { slippValg(); M.els.forEach(e => e.classList.remove('selc', 'mulig', 'merket')); return; } if (valgt !== ids[0]) velgKort(ids[0]); M.els.forEach((e, i) => { e.classList.toggle('selc', tar.includes(i)); e.classList.toggle('mulig', B.hint && !tar.includes(i) && (G.bord.includes(i) || !!byggAv(i)) && kanByggePaa(i)); }); },
     over(k) {
       if (flytter != null) { const u = under(k, flytter), q = u == null || !G.bord.includes(u) ? [] : bunke(u) || [u]; M.els.forEach((e, i) => e.classList.toggle('merket', q.includes(i))); return; }
-      dekk.classList.toggle('over', inni(k)); const u = under(k), m = u == null ? null : byggMed(u); M.els.forEach((e, i) => e.classList.toggle('merket', !!m && m.paa.includes(i))); },
+      dekk.classList.toggle('over', inni(k)); const u = under(k), y = u == null ? null : byggAv(u), q = u == null ? [] : y ? y.ids : bunke(u) || [u]; M.els.forEach((e, i) => e.classList.toggle('merket', q.includes(i))); },
     slipp(ids, k) {
       dekk.classList.remove('over'); if (flytter != null) { const id = flytter, u = under(k, id); flytter = null; if (u != null && G.bord.includes(u)) { samle(id, u); Spill.snd('place'); } else fjern(id); return false; }
       if (!inni(k) || !G.players[aktiv()].hand.includes(ids[0])) { slippValg(); return false; }
-      // sluppet oppå et kort: bygg eller ta akkurat det. Går begge deler, velger spilleren med knappene.
-      const u = under(k); if (u != null) { const m = byggMed(u), t = taMed(u); const fl = byggAlle(m).length > 1; if (m && (t || fl)) { mot = m; tar = t ? t.ids : []; Spill.toast(t ? 'Vil du ta eller bygge?' : 'Hva bygger du til? Velg ' + byggTekst(m) + '.'); return false; } if (m) { bygg(aktiv(), ids[0], m.paa, m.v); return true; } if (t) tar = t.ids; }
-      utfor(aktiv(), ids[0], tar); return true;
+      // Sluppet oppå et kort eller bygg: det er utvalget, om ikke spilleren alt har pekt ut flere. Går bare én ting an, gjøres den. Ellers velger hun med knappene.
+      const id = ids[0], u = under(k), y = u == null ? null : byggAv(u), maal = u == null ? null : y ? y.ids : bunke(u) || [u];
+      if (!maal && (auto || !tar.length)) { utfor(aktiv(), id, tar); return true; }                             // på et tomt sted: ta forslaget, ellers legg ut
+      const forslag = auto; if (maal && (auto || !tar.includes(u))) { tar = maal; auto = false; }
+      const t = taNaa(), bs = byggNaa();
+      if (t && !bs.length) { const b = forslag && tak(id, maal.filter(x => G.bord.includes(x))); utfor(aktiv(), id, b && maal.every(x => b.ids.includes(x)) ? b.ids : tar); return true; }   // bare ta: ta også det andre kortet rekker
+      if (!t && bs.length === 1) { byggUt(aktiv(), id, bs[0]); return true; }
+      Spill.toast(t || bs.length ? 'Velg med knappene hva du vil gjøre.' : hvorfor()); return false;
     },
     maskin(pi) { const c = window.CasinoAI.velg(G, pi, regler); if (c.paa) bygg(pi, c.id, c.paa, c.v); else utfor(pi, c.id, c.ta); },
     nyRunde, tom() { if (G && G.phase === 'over') G = null; }, rydd() { if (dekk) { dekk.style.cssText = 'width:0;height:0'; tall.hidden = true; } merker.forEach(e => e.remove()); merker = []; },
@@ -166,15 +173,16 @@
       + '<p><b>Å bygge:</b> du kan legge et kort fra hånden oppå kort på bordet og si hva bygget er verdt. Da ligger kortene sammen, og de kan bare tas samlet, av et kort med akkurat den verdien. Du må selv ha et slikt kort på hånden. Det er to måter å bygge på:</p>'
       + '<p><b>Legge sammen:</b> en 5-er på en 5-er kan bli 10, og en 3-er på 1, 2 og 7 blir 13, som en konge tar. Har du ruter 10, kan du legge en 6-er på en 10-er. Da er bygget verdt 16, og bare ruter 10 kan ta det.</p>'
       + '<p><b>Like verdier:</b> en 5-er på en 5-er kan også være et bygg på 5, som tas med én 5-er. En 10-er på 1, 2 og 7 er et bygg på 10. Et slikt bygg kan ikke økes, men alle kan legge på enda et kort med samme verdi.</p>'
-      + '<p>Går flere verdier an, får du en knapp for hver, for eksempel «Bygg 5» og «Bygg 10». Kort du legger på bordet, teller alltid bordverdien: ruter 10 teller 10, ess 1 og spar 2 teller 2. Andre kan ta bygget ditt hvis de har riktig kort. De kan også legge på et kort og øke et bygg som er lagt sammen, men du kan ikke øke ditt eget. Du trenger ikke ta bygget med en gang: du kan bygge noe nytt først og ta byggene i senere turer.</p>'
+      + '<p><b>Du bestemmer selv:</b> velg et kort på hånden og trykk på alt på bordet du vil ha med, både løse kort og bygg. Appen regner ut hva som går an, og du får en knapp for hver mulighet, for eksempel «Bygg 5», «Bygg 10» og «Ta 2 kort». Du kan legge flere kort og bygg sammen i samme trekk: ligger det et bygg på 10 og en 4-er på bordet, kan du legge på en 6-er, og alt blir ett bygg på 10.</p>'
+      + '<p>Kort du legger på bordet, teller alltid bordverdien: ruter 10 teller 10, ess 1 og spar 2 teller 2. Alle kan ta et bygg hvis de har riktig kort, og alle kan øke et bygg som er lagt sammen, også den som bygde det. Du trenger ikke ta bygget med en gang: du kan bygge noe nytt først og ta byggene i senere turer.</p>'
       + '<p><b>Å prøve seg fram:</b> i din tur kan du legge kortene på bordet sammen for å se hva de blir. Trykk på dem etter tur, eller dra det ene oppå det andre. Summen står på et skilt, og kort på hånden som er verdt det samme, får gul kant. Trykk på et kort for å ta det ut igjen, eller på et tomt sted på bordet for å starte en ny bunke. Dette er ikke et trekk. Etterpå velger du et kort fra hånden for å ta bunken, eller for å bygge på den.</p>'
       + '<p><b>Tabbe:</b> tar du alle kortene på bordet, får du et ekstra poeng.</p>'
-      + '<p><b>Slik gjør du det:</b> trykk på et kort på hånden. Appen velger de beste kortene du kan ta, og du kan trykke på kortene på bordet for å velge andre. Trykk så «Ta», «Bygg» eller «Legg ut», eller dra kortet inn på bordet. Drar du det oppå et kort med lilla kant, bygger du.</p>'
+      + '<p><b>Slik gjør du det:</b> trykk på et kort på hånden. Appen foreslår de beste kortene du kan ta. Trykk på kortene på bordet for å velge selv: det første du trykker på, erstatter forslaget, og hvert trykk etterpå legger til eller tar bort. Trykk så «Ta», «Bygg» eller «Legg ut». Du kan også dra kortet inn på bordet eller oppå et kort.</p>'
       + '<p><b>Poeng:</b> ruter 10 gir 2, spar 2 gir 1 og hvert ess gir 1. Den som har flest spar, flest kort og tok siste stikk, får poeng for det. Er det likt, får ingen poenget. Kortene som ligger igjen til slutt, går til den som tok sist.</p><p>Dere spiller runder til noen når målet.</p>'
   });
   const kanNoe = (p, id) => tak(id) || C.byggValg(p.hand, id, G.bord, G.bygg, G.turn, regler).length > 0;
-  function merke(id) { // kantfarge på kort på bordet: lyseblå = blir tatt, lilla = kan bygges på
-    const m = B.hint && valgt != null && aktiv() >= 0 && byggMed(id); return (tar.includes(id) ? 'selc' : G.siste.includes(id) ? 'fresh' : '') + (mot && mot.paa.includes(id) || naa && valgt == null && naa.includes(id) ? ' merket' : m ? ' mulig' : '');
+  function merke(id) { // kantfarge på kort på bordet: lyseblå = valgt, lilla = kan bygges på
+    const inne = tar.includes(id); return (inne ? 'selc' : G.siste.includes(id) ? 'fresh' : '') + (naa && valgt == null && naa.includes(id) ? ' merket' : !inne && B.hint && valgt != null && aktiv() >= 0 && kanByggePaa(id) ? ' mulig' : '');
   }
   // Største kort som får plass i midten, med rom for minst åtte kort på bordet
   function rutenett(o) {
@@ -194,5 +202,5 @@
   function tegnRegler() { side.querySelectorAll('input[data-ca]').forEach(i => { const v = regler[i.dataset.ca]; i.checked = i.type === 'radio' ? +i.value === v : !!v; if (i.dataset.ca === 'byggHa') { i.disabled = !regler.bygg; i.parentNode.style.opacity = regler.bygg ? '' : .45; } }); document.getElementById('casinoNote').textContent = 'Reglene varierer. Velg slik dere pleier å spille.' + (G && G.phase !== 'over' ? ' Endringer gjelder med en gang.' : ''); }
   side.addEventListener('change', e => { const i = e.target, k = i.dataset.ca; if (!k) return; regler[k] = i.type === 'radio' ? +i.value : i.checked; if (!vis) slippValg(); M.def.render(); tegnRegler(); lagre(); });
   Spill.css('.motor .ic.mulig{box-shadow:0 0 0 3px #c79bff}.motor .ic.merket{box-shadow:0 0 0 5px #a45cff}.motor .ic.selc.merket{box-shadow:0 0 0 4px #7cd4ff,0 0 0 8px #a45cff}.cbygg.csum{background:#22303a}.cbygg.ja{background:#1c7a3e}.cbygg{position:absolute;transform:translate(-50%,-50%);z-index:680;background:#5b21a6;color:#fff;font-weight:700;line-height:1;padding:.4em .7em;border-radius:99px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4)}.cbord{position:absolute;border-radius:26px;z-index:0;transition:background .2s}.cbord.over{background:rgba(255,205,60,.14);box-shadow:inset 0 0 0 3px rgba(255,205,60,.7)}.ctab td small{display:block;color:var(--on-paper-2);line-height:1.3}');
-  M.def.test = { get G() { return G; }, set G(x) { G = x; }, get regler() { return regler; }, get valgt() { return valgt; }, get tar() { return tar; }, get mot() { return mot; }, get samlet() { return samlet; }, get opptatt() { return M.opptatt; } };
+  M.def.test = { get G() { return G; }, set G(x) { G = x; }, get regler() { return regler; }, get valgt() { return valgt; }, get tar() { return tar; }, get auto() { return auto; }, get samlet() { return samlet; }, get opptatt() { return M.opptatt; } };
 })();

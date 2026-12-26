@@ -59,6 +59,31 @@ window.CasinoRegler = (function () {
     const gml = bygg.find(y => y.ids.includes(paa[0])), sum = (gml ? gml.v : paa.reduce((a, x) => a + bord(x), 0)) + bord(id), ny = { v, ids: paa.concat(id), av: pi }; if (v !== sum || gml && gml.fler) ny.fler = true;
     return { bord: b.filter(x => !paa.includes(x)), bygg: bygg.filter(y => y !== gml).concat(ny) };
   }
+  /* ---------- fritt utvalg ----------
+     Spilleren peker selv ut hva kortet skal brukes på: løse kort (los) og hele bygg (by). Reglene svarer på hva som går an med akkurat det. */
+  // Kan tallene deles i grupper som hver blir v?
+  function delbar(w, v) {
+    const n = w.length; if (!n) return true; if (w.reduce((a, x) => a + x, 0) % v || w.some(x => x > v)) return false; const g = [], alle = (1 << n) - 1;
+    (function f(i, s, m) { if (s === v) { g.push(m); return; } for (let j = i; j < n; j++) if (s + w[j] <= v) f(j + 1, s + w[j], m | 1 << j); })(0, 0, 0);
+    return (function f(m) { if (m === alle) return true; const lav = ~m & (m + 1); for (const x of g) if (x & lav && !(x & m) && f(m | x)) return true; return false; })(0);
+  }
+  // Verdien kortet tar utvalget med, eller 0. Bygg tas bare av nøyaktig sin verdi, løse kort i grupper som hver blir verdien.
+  function taUtvalg(id, los, by, r) { if (!los.length && !by.length) return 0; for (const v of haand(id, r)) if (by.every(y => y.v === v) && delbar(los.map(bord), v)) return v; return 0; }
+  // Alle verdier kortet kan bygge utvalget til. Kortet og de løse kortene teller bordverdien. Et bygg på samme verdi blir liggende som det er.
+  // Et bygg med en annen verdi teller som ett tall og kan legges sammen med andre, så sant det ikke er et likt bygg (fler).
+  // uten: se bort fra kravet om å ha kortet som tar bygget (brukes til å forklare hvorfor noe ikke går)
+  function byggUtvalg(hand, id, los, by, r, uten) {
+    if (!r.bygg || !los.length && !by.length) return []; const ut = [], k = bord(id);
+    for (let v = 1; v <= 16; v++) {
+      if (r.byggHa && !uten && !harKort(hand, id, v, r)) continue; const rest = by.filter(y => y.v !== v); if (rest.some(y => y.fler)) continue;
+      if (delbar(los.map(bord).concat(k, rest.map(y => y.v)), v)) ut.push(v);
+    }
+    return ut;
+  }
+  function leggUtvalg(b, bygg, id, los, by, v, pi) {
+    const sum = los.reduce((a, x) => a + bord(x), 0) + bord(id) + by.reduce((a, y) => a + y.v, 0), ny = { v, ids: [].concat(...by.map(y => y.ids), los, id), av: pi }; if (sum !== v || by.some(y => y.fler)) ny.fler = true;
+    return { bord: b.filter(x => !los.includes(x)), bygg: bygg.filter(y => !by.includes(y)).concat(ny) };
+  }
   const kanTa = (ids, id, r) => haand(id, r).some(v => gyldig(ids, v));
   // Poeng etter en runde. tatt: [[kort]], tabber: [antall], sist: nummeret på den som tok sist
   function poeng(tatt, tabber, sist, r) {
@@ -70,5 +95,5 @@ window.CasinoRegler = (function () {
     return { deler: ut, sum: ut.map(l => l.reduce((s, x) => s + x[1], 0)), spar: ant(x => suit(x) === 0), kort: ant(() => true) };
   }
   const STD = { ess1: false, spar: 1, kort: true, siste: true, tabbe: true, maal: 16, bygg: true, byggHa: true };
-  return { suit, rank, bord, haand, grupper, gyldig, best, besteTak, harKort, byggValg, leggBygg, kanTa, vekt, poeng, STD, SPAR2, RUTER10 };
+  return { suit, rank, bord, haand, grupper, gyldig, best, besteTak, harKort, byggValg, taUtvalg, byggUtvalg, leggUtvalg, leggBygg, kanTa, vekt, poeng, STD, SPAR2, RUTER10 };
 })();
