@@ -102,7 +102,7 @@
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 49;                                                        // samme tall som VERSJON i sw.js
+  const UTGAVE = 50;                                                        // samme tall som VERSJON i sw.js
   // Dobbelttrykk skal ikke zoome. Et raskt trykk nummer to med én finger stoppes før Safari zoomer, og trykket på knappen utføres likevel. Knip med to fingre zoomer som før.
   let sisteTrykk = 0, sisteX = 0, sisteY = 0;
   document.addEventListener('touchend', e => {
@@ -126,7 +126,12 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude/.test(location.hostname)) {
       // Når en ny utgave tar over mens appen står åpen, lastes siden på nytt, så gammelt og nytt aldri blandes. Spillet er lagret og fortsetter der det var.
       if (navigator.serviceWorker.controller) { let lastet = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (lastet) return; lastet = true; setTimeout(() => location.reload(), 1200); }); }
-      addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+      // Ser etter ny utgave når appen åpnes, når den hentes fram igjen, når nettet kommer tilbake, og hver halvtime mens den står åpen.
+      // Uten nett skjer ingenting, og utgaven som ligger på enheten brukes. Der enheten oppgir at den er på mobilnett, sjekkes det heller ikke.
+      addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+        let sist = Date.now(); const k = navigator.connection || {}, se = () => { if (navigator.onLine === false || k.type === 'cellular' || k.saveData || document.hidden || Date.now() - sist < 60000) return; sist = Date.now(); try { reg.update().catch(() => { }); } catch (_) { } };
+        document.addEventListener('visibilitychange', se); addEventListener('online', se); addEventListener('pageshow', se); setInterval(se, 30 * 60000);
+      }).catch(() => { }));
     }
   };
 })();
