@@ -1,7 +1,7 @@
 // Lagrer selve slektstreet på enheten, så det åpner uten nett. Bildene lagres av knappen «Lagre på enheten» i siden.
 // Filene ligger i IndexedDB, ikke i caches: Anettes Ess ligger på samme adresse og sletter alle andre caches når den oppdateres.
 // VERSJON regnes ut av innholdet og endres når noe er endret.
-const VERSJON='3b5040fa50';
+const VERSJON='67eeb1711b';
 const FILER=["./", "index.html", "slekt.bin", "filer.json", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "fonts/alegreya-600.woff2", "fonts/alegreya-700.woff2", "fonts/alegreya-sans-400.woff2", "fonts/alegreya-sans-500.woff2", "fonts/alegreya-sans-700.woff2", "fonts/alegreya-sans-800.woff2"];
 const apne=()=>new Promise((ok,no)=>{const r=indexedDB.open('slekt-skall',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(m,f)=>apne().then(d=>new Promise((ok,no)=>{const t=d.transaction('f',m),r=f(t.objectStore('f'));t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}));
