@@ -1,12 +1,15 @@
 // Lagrer hele kabalen på enheten, slik at den virker uten internett.
 // Øk VERSJON når filene endres, så henter iPaden/iPhonen den nye utgaven neste gang den er på nett.
-const VERSJON = 'kabal-v51';
+const VERSJON = 'kabal-v52';
 const FILER = [
   './',
   'index.html',
   'decks-art.js',
   'decks.js',
   'felles/bordmotor.js',
+  'felles/kontrakt-ai.js',
+  'felles/kontrakt-regler.js',
+  'felles/kontrakt.js',
   'felles/kort.js',
   'felles/proving.js',
   'felles/skall.js',
@@ -40,7 +43,9 @@ const FILER = [
   'spill/olsen-ai.js',
   'spill/olsen.js',
   'spill/pyramide-nivaa.js',
-  'spill/pyramide.js'
+  'spill/pyramide.js',
+  'spill/takeit.js',
+  'spill/tressflush.js'
 ];
 
 self.addEventListener('install', e => {

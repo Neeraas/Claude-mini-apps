@@ -7,6 +7,8 @@
 //   haug(p) → [kort]          kort spilleren har tatt inn (bare hvis cfg.harHaug)
 //   midt(L, legg)             tegner midten av bordet og gir tilbake ledige felter til hint
 //   knapper(p, pi, on), hint(p), trykk(ref), knapp(a, data), dra(id), slipp(ids, x, y)
+//   turTekst()                egen tekst i «hvem har tur»-merket øverst (tom tekst = den vanlige), bare hvis spillet trenger det
+//   antKort                   antall kort på bordet hvis det ikke er 52 (to kortstokker og jokere: nr 52–103 er kortene en gang til, 104+ er jokere)
 (function () {
   'use strict';
   const S = window.Spill, $ = S.$, ORDER = ['bottom', 'left', 'top', 'right'], ROT = { bottom: 0, left: 90, top: 180, right: -90 }, ROW = .52;
@@ -23,7 +25,7 @@
     let L = null, luft = [], T = 0, opptatt = false, ro = null;
     const G = () => cfg.G(), menn = () => G().players.filter(p => p.human).length, erDu = p => p.human && menn() === 1;
     const viser = p => p.human && (!B.skjul || menn() === 1 || G().phase === 'over' || G().players.indexOf(p) === cfg.aktiv());
-    function bygg() { if (els.length) return; for (let i = 0; i < 52; i++) { const d = document.createElement('div'); d.className = 'c ic down'; d.dataset.id = i; stage.appendChild(d); els.push(d); } S.paint(els); }
+    function bygg() { if (els.length) return; for (let i = 0; i < (cfg.antKort || 52); i++) { const d = document.createElement('div'); d.className = 'c ic down'; d.dataset.id = i; stage.appendChild(d); els.push(d); } S.paint(els); }
 
     /* ---------- størrelser ---------- */
     const rader = (cw, n, span) => { const steg = S.bigNum() ? cw * .52 : S.fiOf(cw) * 1.1 + cw * .05; return Math.ceil(n / Math.max(1, Math.floor((span - 16 - cw) / steg) + 1)); };
@@ -104,7 +106,7 @@
       const leser = g.players[g.turn] && g.players[g.turn].human ? g.players[g.turn] : g.players.find(p => p.human) || g.players[0], felt = cfg.midt(L, legg, ROT[leser.seat]);
       skriv(B.hint && g.phase !== 'over' && !opptatt ? cfg.hint(leser) : '', felt, ROT[leser.seat]);
       stage.classList.toggle('many', menn() > 1); const ap = g.players[g.turn], t = $(p$('tur')); t.hidden = false;
-      t.textContent = g.phase === 'over' ? 'Ferdig' : ap.human ? 'Din tur' + (erDu(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
+      const egen = g.phase !== 'over' && cfg.turTekst ? cfg.turTekst() : ''; t.textContent = egen ? egen : g.phase === 'over' ? 'Ferdig' : ap.human ? 'Din tur' + (erDu(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
       const m = cfg.merke ? cfg.merke() : ''; $(p$('merke')).hidden = !m; $(p$('merke')).textContent = m;
       document.body.classList.toggle('noanim', !S.anim()); const q = luft; luft = []; q.forEach((i, k) => fly(els[i], k * 140)); planlegg(); S.fitBar(p$('topp'));
     }
@@ -143,7 +145,7 @@
     /* ---------- trykk og dra ---------- */
     let drag = null, spis = 0; const kan = () => G() && !opptatt && cfg.aktiv() >= 0;
     const ned = e => { if (!kan() || drag || (e.button != null && e.button > 0)) return; const c = e.target.closest('.ic'); if (!c) return; const ids = cfg.dra(+c.dataset.id); if (ids) drag = { pid: e.pointerId, ids, x: e.clientX, y: e.clientY, on: false, tur: G().turn, fase: G().phase }; };
-    const kort = d => { const e = els[d.ids[0]]; return { x: e._x + d.dx, y: e._y + d.dy, w: e._cw }; };
+    const kort = d => { const e = els[d.ids[0]], r = stage.getBoundingClientRect(); return { x: e._x + d.dx, y: e._y + d.dy, w: e._cw, fx: d.x + d.dx - r.left, fy: d.y + d.dy - r.top }; };   // fx, fy: der fingeren er
     const flyttes = e => {
       const d = drag; if (!d || e.pointerId !== d.pid) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y; if (!d.on) { if (d.dx * d.dx + d.dy * d.dy < 100) return; d.on = true; if (cfg.draStart) cfg.draStart(d.ids); }
       d.ids.forEach((i, k) => { const q = els[i]; q.classList.add('held'); q.style.zIndex = 1500 + k; q.style.transform = 'translate(' + d.dx + 'px,' + d.dy + 'px) rotate(' + (q._rot || 0) + 'deg) scale(1.06)'; });

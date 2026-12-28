@@ -11,13 +11,13 @@
 <title>Anettes Ess</title>
 <script>
 // Feil vises i en rute nederst på skjermen, så de kan leses og fotograferes uten utviklerverktøy. Trykk på ruten for å lukke den.
-(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 51). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
+(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 52). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
 var kort=function(u){return String(u||'').split('?')[0].split('/').slice(-2).join('/')};
 window.addEventListener('error',function(e){var el=e.target&&e.target!==window?e.target:null;if(el&&(el.src||el.href)){vis('Kunne ikke hente '+kort(el.src||el.href));return}vis((e.message||'Ukjent feil')+(e.filename?'  ['+kort(e.filename)+':'+e.lineno+':'+e.colno+']':''))},true);
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;vis('Løfte avvist: '+(r&&(r.stack||r.message)||r))});
 window.visFeil=vis})();
 </script>
-<meta name="claude:search" content="Anettes Ess: en reklamefri kortspill-app for iPad og iPhone med store, lettleste kort. Sju spill: Kabal (7-kabal, Klondike), Pyramide, Frikabal (FreeCell), Idiot, Olsen (vri åtter), Casino og Gin rummy. Kabalene har angre, tips, vanskelighetsgrad, historikk og statistikk. Bordspillene spilles mot maskiner eller flere mennesker på samme skjerm. Virker uten nett.">
+<meta name="claude:search" content="Anettes Ess: en reklamefri kortspill-app for iPad og iPhone med store, lettleste kort. Ni spill: Kabal (7-kabal, Klondike), Pyramide, Frikabal (FreeCell), Idiot, Olsen (vri åtter), Casino og Gin rummy, Take it og Tress og flush (kontraktrummy med to kortstokker og jokere). Kabalene har angre, tips, vanskelighetsgrad, historikk og statistikk. Bordspillene spilles mot maskiner eller flere mennesker på samme skjerm. Virker uten nett.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -93,7 +93,8 @@ button:active:not(:disabled){transform:scale(.96)}
 @keyframes nope{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @keyframes hint{0%,100%{box-shadow:0 0 0 0 rgba(255,205,60,0)}50%{box-shadow:0 0 0 6px var(--gold),0 0 22px rgba(255,205,60,.8)}}
 .f{position:absolute;top:0;right:0;bottom:0;left:0;font-weight:700;overflow:hidden;border-radius:inherit}
-.f.r{color:var(--red)}.f.k{color:var(--black)}
+.f.r{color:var(--red)}
+.f.jok{color:#6b2d8f}.f.jok .jk{position:absolute;left:0;right:0;top:50%;transform:translateY(-46%);text-align:center;font-size:calc(var(--cw)*.62);line-height:1}.f.jok .jn{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:calc(var(--cw)*.17);letter-spacing:.06em}.f.k{color:var(--black)}
 .cr{position:absolute;left:6%;right:6%;top:2.5%;display:flex;justify-content:space-between;align-items:center;font-size:var(--fi);line-height:1.05;letter-spacing:-.02em}
 .cr span{font-size:.92em}
 .big{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:calc(var(--cw)*.6);line-height:1}
@@ -305,6 +306,28 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .seierboks{text-align:center}.seierboks .suits{font-size:44px;letter-spacing:.2em}.seierboks .suits .k{color:#15171c}.seierboks .suits .r{color:#c41e2a}
 .seierboks .row{justify-content:center}.seierboks .rekord{color:#1d6b39;font-weight:700}
 </style>
+<style>
+/* Kontraktspillene (to kortstokker og jokere): grupper på bordet, navneskilt, tekst over knappene, resultatlisten */
+.ktm{position:absolute;z-index:15;border-radius:10px;border:2px solid transparent;cursor:pointer;transition:border-color .2s,background .2s}
+.ktm[hidden],.ktlab[hidden]{display:none}
+.ktm.kan{border-color:var(--gold);background:rgba(255,205,60,.2);box-shadow:0 0 0 2px rgba(255,205,60,.5)}
+.ktm.valgt,.ktm.over{border-color:#6fd3ff;background:rgba(111,211,255,.22);box-shadow:0 0 0 2px rgba(111,211,255,.5)}
+.ktlab{position:absolute;z-index:16;font-size:12px;line-height:15px;height:15px;font-weight:700;color:var(--on-felt);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ktlab.inne{font-size:11px;text-align:right}
+.ktkrav{position:absolute;z-index:16;font-size:13px;line-height:16px;font-weight:700;color:var(--on-felt);width:max-content;text-align:center;pointer-events:none;background:rgba(0,0,0,.28);padding:1px 9px;border-radius:9px}.ktkrav[hidden]{display:none}
+.gDeck.kttom{border:2px dashed rgba(255,255,255,.4)}
+.gPile.ktkan{box-shadow:0 0 0 2px rgba(255,214,102,.5)}
+.seat .ktsp{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:5px;width:max-content;max-width:min(92vw,560px);white-space:normal;text-align:center;font-size:15px;line-height:1.25;font-weight:700;padding:4px 12px;border-radius:12px;background:rgba(9,38,23,.94);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:none}
+.ktbar{display:block;height:6px;margin:4px 0 2px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+.ktbar i{display:block;height:100%;border-radius:3px;background:var(--gold);transform-origin:left center;animation:ktned linear forwards}
+@keyframes ktned{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.kthand{padding:6px 0 8px;border-bottom:1px solid #efe9db}.kthand small{color:var(--on-paper-2)}
+.ktmini{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.ktmini img,.ktjok{width:34px;height:48px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ktjok{display:inline-grid;place-items:center;background:#fffdf6;color:#6b2d8f;font-size:22px;font-weight:700}
+.ktrull{overflow-x:auto;margin-top:12px}.kttab th,.kttab td{padding:7px 5px}
+.ktrt td:last-child,.ktrt th:last-child{text-align:left;padding-left:16px}.ktrt td:first-child,.ktrt th:first-child{white-space:nowrap}
+.ktrunder{padding-left:1.5em;margin:6px 0}.ktrunder li{padding:2px 0}
+</style>
 <div id="spillflate"></div>
 <div id="msg" role="status" aria-live="polite"></div>
 <canvas id="fx" hidden></canvas>
@@ -378,7 +401,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     </div>
   </div>
 </div>
-<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">51</div>
+<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">52</div>
 <script src="decks.js"></script>
 <script src="felles/kort.js"></script>
 <script src="felles/skall.js"></script>
@@ -386,6 +409,9 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <script src="felles/solo.js"></script>
 <script src="felles/bordmotor.js"></script>
 <script src="felles/proving.js"></script>
+<script src="felles/kontrakt-regler.js"></script>
+<script src="felles/kontrakt-ai.js"></script>
+<script src="felles/kontrakt.js"></script>
 <script src="spill/kabal-loser.js"></script>
 <script src="spill/kabal-nivaa.js"></script>
 <script src="spill/kabal.js"></script>
@@ -403,6 +429,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <script src="spill/gin-regler.js"></script>
 <script src="spill/gin-ai.js"></script>
 <script src="spill/gin.js"></script>
+<script src="spill/takeit.js"></script>
+<script src="spill/tressflush.js"></script>
 <script>Spill.start()</script>
 </body>
 </html>

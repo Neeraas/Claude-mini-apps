@@ -1,6 +1,6 @@
 # Anettes Ess
 
-Reklamefrie kortspill for iPad og iPhone, på norsk og uten nett etter første besøk. For én: Kabal, Pyramide og Frikabal. For flere eller mot maskinen: Idiot, Olsen, Casino og Gin rummy.
+Reklamefrie kortspill for iPad og iPhone, på norsk og uten nett etter første besøk. For én: Kabal, Pyramide og Frikabal. For flere eller mot maskinen: Idiot, Olsen, Casino, Gin rummy, Take it og Tress og flush.
 
 **Adresse:** https://neeraas.github.io/Claude-mini-apps/kabal/
 
@@ -41,6 +41,12 @@ Vanlig FreeCell med fire ledige plasser. Å flytte en hel rekke er ett trekk. Ni
 ## Gin rummy
 For to. Bank med 10 eller mindre i løse kort, gin 20 poeng ekstra, kontra 10, spill til 100. Valgfritt: 25/25, Oklahoma, 50 eller 150 poeng. Kilde: pagat.com «Gin Rummy».
 
+## Take it og Tress og flush
+Kontraktrummy for 2–4 med to kortstokker og jokere. Felles kode i `felles/kontrakt-regler.js` (regler), `felles/kontrakt-ai.js` (maskinen) og `felles/kontrakt.js` (bordet); hvert spill er et oppsett i `spill/`.
+Take it: sju runder (7–13 kort), tress og serier, rop «Take it» utenom tur mot ett straffekort. Poeng 5/10/20/50. Kilde: kortregler.no/take-it.
+Tress og flush: fem runder med ti kort, tress og flush, ta opptil tre fra kastebunken mot ekstra kort fra stokken. Poeng: tallverdi, 10 for ess og bildekort, 20 for joker. Kilde: kortregler.no/innlegg/733.
+Egne valg der kildene tier: minst to vanlige kort i hver kombinasjon, bytte av joker kan slås av, 4 eller 6 jokere. Test: `node tools/kontrakt-test.js`.
+
 ## Olsen (vri åtter)
 `spill/olsen.js`. 2–4 spillere, mennesker og maskiner, samme spillerliste som Idiot. Legg samme farge eller tall; 8-er kan alltid legges og velger farge. Standard: 7 kort, trekk opptil 3, flere like samtidig, og «Si Olsen!» med ett kort igjen (3 straffekort). Valgfritt: 5–8 kort, trekk 1, trekk selv om du kan legge, ingen 8-ere i første runde, 2-er gir to kort til neste, stopp når første er ferdig. Kilder: Klikk.no «Hvem blir Olsen?», lex.dk «Olsen».
 
@@ -55,7 +61,7 @@ Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPa
 Bruk appen fra Hjem-skjermen, ikke i en vanlig Safari-fane. I Safari kan iOS slette lagrede spill, statistikk og den nettfrie kopien når siden ikke har vært brukt på sju dager med Safari-bruk. Apper på Hjem-skjermen har sin egen teller og rammes ikke.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v51`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v52`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
 
 Enheten henter den nye utgaven neste gang appen åpnes med nett. Når den er hentet, lastes appen på nytt av seg selv, og spillet som er i gang, fortsetter. Tre ting sørger for at gammelt og nytt aldri blandes:
 - Filene hentes rett fra nettet ved oppdatering (`cache: 'reload'`). Før v34 kunne nettleserens eget mellomlager gi gamle filer de første ti minuttene, og da ble en gammel `index.html` liggende i det nye lageret.
