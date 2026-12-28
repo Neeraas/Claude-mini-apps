@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slekta til Knut og Anette</title>
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Slekta"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">
+<style>@font-face{font-family:'Alegreya';font-weight:600;font-display:swap;src:url(fonts/alegreya-600.woff2) format('woff2')}@font-face{font-family:'Alegreya';font-weight:700;font-display:swap;src:url(fonts/alegreya-700.woff2) format('woff2')}@font-face{font-family:'Alegreya Sans';font-weight:400;font-display:swap;src:url(fonts/alegreya-sans-400.woff2) format('woff2')}@font-face{font-family:'Alegreya Sans';font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-500.woff2) format('woff2')}@font-face{font-family:'Alegreya Sans';font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-700.woff2) format('woff2')}@font-face{font-family:'Alegreya Sans';font-weight:800;font-display:swap;src:url(fonts/alegreya-sans-800.woff2) format('woff2')}</style>
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#14252f;--soft:#2e414b;--line:#8297a1;--sea:#d5e9f0;--land:#f3e4b4;--hit:#a01857;--on:#ffffff;--panel:#ffffff;--c8:#d3e5f2;--c9:#f8e6b4;--c10:#d2eadb;--c11:#ecd9ea;--c12:#c9e9e8;--c13:#f9dcc8;--c14:#dedbf5;--c15:#e4e8bd;--c1:#e6ebed;--kyst:#b9a56a}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1a22;--ink:#e8eef0;--soft:#cbd8dd;--line:#5f7883;--sea:#12303d;--land:#3b3a26;--hit:#ff86b6;--on:#1b0510;--panel:#13232c;--c8:#1d3d53;--c9:#4b3d16;--c10:#1c4334;--c11:#472a45;--c12:#17474b;--c13:#54331f;--c14:#34305c;--c15:#40451f;--c1:#273943;--kyst:#6b6a45}}
+@supports(color:light-dark(#fff,#000)){:root{--bg:light-dark(#ffffff,#0d1a22);--ink:light-dark(#14252f,#e8eef0);--soft:light-dark(#2e414b,#cbd8dd);--line:light-dark(#8297a1,#5f7883);--sea:light-dark(#d5e9f0,#12303d);--land:light-dark(#f3e4b4,#3b3a26);--hit:light-dark(#a01857,#ff86b6);--on:light-dark(#ffffff,#1b0510);--panel:light-dark(#ffffff,#13232c);--c8:light-dark(#d3e5f2,#1d3d53);--c9:light-dark(#f8e6b4,#4b3d16);--c10:light-dark(#d2eadb,#1c4334);--c11:light-dark(#ecd9ea,#472a45);--c12:light-dark(#c9e9e8,#17474b);--c13:light-dark(#f9dcc8,#54331f);--c14:light-dark(#dedbf5,#34305c);--c15:light-dark(#e4e8bd,#40451f);--c1:light-dark(#e6ebed,#273943);--kyst:light-dark(#b9a56a,#6b6a45)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:19px/1.45 'Alegreya Sans','Segoe UI',sans-serif;font-variant-numeric:lining-nums;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--hit)}button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}input::placeholder{color:var(--soft);opacity:1}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+.skjult{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);padding:12px max(16px,2vw) 0;display:grid;grid-template-columns:1fr minmax(180px,320px);gap:4px 20px;align-items:end;flex:none}
+h1{font-size:clamp(25px,3.6vw,38px)}
+.under{color:var(--ink);font-size:18px;margin:2px 0 0}
+.sok{position:relative;align-self:center}
+.sok input{width:100%;height:52px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:18px}
+.treff{position:absolute;z-index:30;inset-inline:0;top:56px;background:var(--panel);border:1px solid var(--line);border-radius:8px;max-height:60vh;overflow:auto;box-shadow:0 8px 24px #0003}
+.treff button{display:block;width:100%;min-height:52px;text-align:start;padding:7px 14px;border:0;background:none}
+.treff button:hover,.treff button:focus{background:var(--sea)}.treff small{color:var(--soft);display:block;line-height:1.2}
+nav{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;min-height:52px;padding:0 16px;border:0;background:none;border-radius:8px 8px 0 0;font-weight:700}
+nav button[aria-selected=true]{background:var(--bg)}
+#sokknapp{display:none}#full{align-items:center;gap:8px;min-height:44px;margin-bottom:6px;padding:0 16px;border:0;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:700}#full:not([hidden]){display:flex}@media(max-width:1400px){#full{order:2}}@media(min-width:1401px){#full{display:none!important}}@media(max-width:999px){#full{padding:0 11px}#full span{display:none}}@media(min-width:601px) and (max-width:999px){header{gap:0 10px!important}nav button{padding:0 10px!important}}@media(max-width:600px){#full{display:none!important}}@media(pointer:coarse){:root.fs header{padding-left:84px}}
+@media(max-width:600px){header{grid-template-columns:1fr auto;padding-top:8px;align-items:center}#sokknapp{display:block;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--bg);font-weight:700}.sok{display:none;grid-column:1/-1}.soker .sok{display:block;margin:4px 0}nav button{padding:0 12px;min-height:46px}.bred,.under{display:none}.sok input{height:48px}.treff{top:52px}}
+@media(min-width:601px) and (max-width:1400px){header{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:7px 16px 0}h1{font-size:27px;white-space:nowrap;padding-bottom:5px}.bred,.under{display:none}nav{order:1;flex:1 1 0;align-self:flex-end}nav button{min-height:50px;padding:0 14px}#sokknapp{display:block;order:2;min-height:44px;margin-bottom:6px;padding:0 20px;border:0;border-radius:22px;background:var(--bg);font-weight:700}.sok{display:none;order:3;flex:1 1 100%}.soker .sok{display:block;margin:2px 0 8px}}
+@media(max-height:520px) and (min-width:601px) and (max-width:1400px){h1{display:none}header{padding-top:3px}nav button{min-height:46px}#sokknapp{margin-bottom:3px;min-height:40px}}
+</style>
+<header>
+<div><h1>Slekta til Knut og Anette</h1><p class="under" id="under">Henter slekta …</p></div>
+<button id="sokknapp" aria-expanded="false" aria-controls="sok">Søk</button>
+<button id="full" hidden aria-label="Fullskjerm"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Fullskjerm</span></button>
+<div class="sok"><label class="skjult" for="sok">Søk etter navn, sted eller yrke</label><input id="sok" type="search" placeholder="Søk etter navn, sted, yrke" autocomplete="off"><div class="treff" id="treff" hidden></div></div>
+<nav role="tablist" aria-label="Visning" id="faner">
+<button role="tab" data-v="tre" aria-selected="true">Tre</button><button role="tab" data-v="ledd" aria-selected="false">Generasjoner</button><button role="tab" data-v="kart" aria-selected="false">Kart</button><button role="tab" data-v="hull" aria-selected="false">Usikkert<span class="bred"> og ukjent</span></button>
+</nav>
+</header>
+<style>
+main{flex:1;display:flex;min-height:0}
+.vis{flex:1;overflow:auto;position:relative;overscroll-behavior:contain}
+#tre{cursor:grab}#tre.drar{cursor:grabbing;user-select:none}
+#flate{position:relative;transform-origin:0 0}
+#flate svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.n{position:absolute;width:244px;height:80px}
+.kort{position:absolute;width:244px;height:80px;display:flex;align-items:center;gap:10px;padding:6px 10px 6px 7px;border:1.5px solid var(--line);border-radius:10px;text-align:start;line-height:1.15;background:var(--f)}
+.kort b{font-size:19px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.kort small{font-size:17.5px;font-weight:500}
+.kort img,.kort i{flex:none;width:58px;height:58px;border-radius:8px;object-fit:cover;background:var(--bg);display:grid;place-items:center;font:700 25px Alegreya,serif;color:var(--soft)}
+.kort.tynn{border-style:dashed}.kort b:has(+small:empty){-webkit-line-clamp:3}
+#flate .kort i{display:none}#flate .kort:not(:has(img)){padding-left:14px}.smaa .kort:not(:has(img)) :is(b,small){font-size:21.5px;line-height:1.1}
+.kort.valgt,.sk.valgt,.bk.valgt{outline:4px solid var(--hit);outline-offset:1px}
+.tegn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 25px/1 'Alegreya Sans',sans-serif}
+.tegn::before{content:'+';margin-top:-3px}[aria-expanded=true]>.tegn::before,[data-gs]>.tegn::before{content:'−'}
+.tilbarn{display:none}@media(max-width:600px){.tilbarn{display:block}}
+.mer{position:absolute;width:54px;height:54px;border-radius:50%;border:3px solid var(--bg);background:var(--ink);color:var(--bg);font-weight:800;font-size:33px;line-height:1;padding:0 0 4px}
+.sb{position:absolute;height:50px;width:244px;border:0;border-radius:10px;background:none;font-size:19px;font-weight:700;text-align:start;padding:0 10px 0 8px;display:flex;align-items:center;gap:9px}
+@media(hover:hover){.sb:hover{background:var(--sea)}}
+.sk,.bk{position:absolute;padding:3px 11px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);text-align:start;line-height:1.15;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk{width:228px;height:56px}.bk{width:216px;height:52px;border-style:dashed}.bb{width:216px}
+.sk small,.bk small{display:block;font-size:16.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+#tre{touch-action:pan-x pan-y}
+.ramme{flex:1;position:relative;display:flex;flex-direction:column}
+#ghode{flex:none;overflow:hidden;background:var(--sea);border-bottom:1.5px solid var(--line)}
+#ghinn{position:relative;height:72px}
+#ghinn>*{position:absolute;top:7px;height:58px;display:flex;align-items:center;gap:9px;line-height:1.1;text-align:start;font-size:18.5px;font-weight:700}
+#ghinn small{display:block;font-size:17px;font-weight:500}
+#ghinn button{padding:0 10px 0 8px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);overflow:hidden}
+#tomt{position:absolute;z-index:6;left:50%;top:45%;transform:translate(-50%,-50%);min-height:60px;padding:0 24px;border:0;border-radius:30px;background:var(--ink);color:var(--bg);font-weight:700;font-size:20px;white-space:nowrap}
+.bunn{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;background:var(--sea);border-top:1.5px solid var(--line)}
+.bunn button,.knapper button{min-height:54px;padding:4px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);font-weight:700;font-size:19px;line-height:1.1}
+.bunn .gen{display:flex;align-items:center;gap:10px;text-align:start}.bunn .gen.vis1{background:var(--ink);color:var(--bg)}.vis1 .tegn{background:var(--bg);color:var(--ink)}
+.bunn button:disabled{opacity:.45;cursor:default}
+#lagst{display:flex;align-items:center;gap:14px;padding:7px 14px;font-size:18px;font-weight:500;background:var(--sea);border-top:1px solid var(--line)}#lagst[hidden]{display:none}#lagst progress{flex:1 1 60px;max-width:260px;height:12px;accent-color:var(--hit)}#lagst progress[hidden]{display:none}
+.tf{font-size:17.5px;font-weight:500}.gen em{font-style:normal}@media(min-width:601px){#merknapp{display:none}}
+.knapper{position:absolute;left:12px;bottom:14px;z-index:5;display:flex;gap:8px}.knapper button{min-width:56px;font-size:28px;background:var(--panel)}
+@media(min-width:601px) and (max-width:900px){.bunn{gap:7px;padding:9px 10px}.bunn button{padding:4px 10px;font-size:18px}.bunn .gen{gap:7px}}
+@media(max-width:1400px){#ghode{background:var(--bg);border:0}#ghinn{height:36px}#ghinn>*{top:5px;height:28px;font-size:18px;white-space:nowrap}#ghinn button{border:0;padding:0;background:none;color:inherit;pointer-events:none}#ghinn .tegn,#ghinn small,#ghinn [data-gv]{display:none}}
+@media(min-width:601px) and (max-width:1400px){.bunn{padding:7px 12px}.bunn button{min-height:52px}}@media(min-width:861px) and (max-width:1400px) and (max-height:900px){.bunn{padding:5px 12px}.bunn button{min-height:48px;padding:3px 13px}}
+@media(min-width:861px) and (max-width:1400px){main:has(#side:not([hidden])) .bunn>:is(#zut,#zinn,#alt,.tf){display:none}}
+@media(max-width:600px){
+.bunn{gap:8px;padding:8px 12px}.bunn button{flex:1 1 auto;padding:3px 8px;min-height:48px;font-size:18px;white-space:nowrap;border-width:1.5px}.bunn .gen{flex:1 1 calc(50% - 40px);width:calc(50% - 40px);padding:5px 10px;white-space:normal;min-height:56px}.gen .tegn{display:none}.gen em{display:block}.gen em::before{content:'− '}.vis1 em::before{content:'+ '}#knapper #merknapp{flex:0 0 62px;padding:3px 0;min-height:56px;border-color:transparent;background:none}.bunn:not(.mer1)>:is(#lagreb,#zut,#zinn,#alt,#nullst,.tf){display:none}.tf{flex:1 1 100%;text-align:center}}
+@media(max-height:520px){#ghode{display:none}.bunn{padding:5px 10px;flex-wrap:nowrap;overflow-x:auto}.bunn button,.bunn .gen{flex:none;width:auto;min-height:46px;white-space:nowrap}.tf{display:none}}
+</style>
+<main>
+<div class="ramme" id="ramme">
+<div id="ghode"><div id="ghinn"></div></div>
+<section class="vis" id="tre" aria-label="Slektstre"><div id="flate"></div></section>
+<button id="tomt" hidden>Gå til nærmeste person</button>
+<div id="lagst" role="status" hidden><span></span><progress max="1" value="0" aria-label="Lagret så langt"></progress></div>
+<div class="bunn" id="knapper"><button class="gen" id="gskjul"></button><button class="gen vis1" id="gvis"></button><button id="merknapp" aria-expanded="false">Mer</button><button id="zut">Mindre</button><button id="zinn">Større</button><button id="alt">Vis alle</button><button id="nullst">Start på nytt</button><button id="lagreb" hidden>Lagre på enheten</button><span class="tf" id="tf">Stiplet strek: leddet er ikke bevist</span></div>
+<style>
+.inn{max-width:1240px;margin:0 auto;padding:24px max(16px,2vw) 60px}
+.inn h2{font-size:29px;margin:34px 0 4px}.inn h2:first-child{margin-top:0}.inn h2+p{margin:0 0 14px;color:var(--soft);max-width:68ch}
+.gt{font:700 18px 'Alegreya Sans',sans-serif;color:var(--soft);margin:10px 0 4px}.gt:first-child{margin-top:0}
+.gd{margin:0 0 12px}.gd>summary{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;min-height:68px;padding:8px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);cursor:pointer;list-style:none;touch-action:manipulation}.gd>summary::-webkit-details-marker{display:none}
+.gd[open]>summary{background:var(--sea)}.gd h2{font-size:25px;margin:0}.gd summary p{margin:2px 0 0;font-size:18px;line-height:1.2}.gd summary>b{margin-left:auto;font-size:19px}.gd summary>b::before{content:'Vis'}.gd[open] summary>b::before{content:'Skjul'}.gd[open] .tegn::before{content:'−'}
+.par{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 18px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.par .kort{position:static;width:100%;height:auto;min-height:68px}
+.flokk{display:flex;flex-wrap:wrap;gap:6px}.flokk button{min-height:52px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:start;line-height:1.15;font-size:18px}.flokk small{display:block;color:var(--soft);font-size:16.5px}
+@media(max-width:620px){.par{grid-template-columns:1fr}}
+.hl{list-style:none;padding:0;margin:0}.hl li{display:grid;grid-template-columns:minmax(0,250px) minmax(0,65ch);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}.hl a,.hl li{font-size:17px}.hl a{font-weight:700}@media(max-width:620px){.hl li{grid-template-columns:1fr}}
+</style>
+<section class="vis" id="ledd" aria-label="Generasjoner" hidden><div class="inn" id="leddinn"></div></section>
+<style>
+#kart{background:var(--sea);overflow:hidden}
+#kart svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.land{fill:var(--land);stroke:var(--kyst);stroke-width:.5;vector-effect:non-scaling-stroke}
+.pkt{fill:var(--hit);fill-opacity:.82;stroke:var(--bg);cursor:pointer}
+.kt{position:absolute;left:12px;top:12px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 90px);overflow:auto;background:var(--panel);border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+.kt label{font-weight:700}.kt select{width:100%;height:52px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:18px;margin:4px 0 6px}
+.kt h3{font-size:21px;margin:8px 0 4px}.kt .flokk button{width:100%}
+</style>
+<section class="vis" id="kart" aria-label="Kart" hidden></section>
+<section class="vis" id="hull" aria-label="Usikkert og ukjent" hidden><div class="inn hull" id="hullinn"></div></section>
+</div>
+<style>
+#side{width:min(500px,44vw);flex:none;overflow:auto;border-left:1px solid var(--line);background:var(--panel);overscroll-behavior:contain}
+#side .in{padding:10px 20px 60px}
+#side h2{font-size:31px}#side h3{font-size:21px;margin:26px 0 6px}
+.slekt{color:var(--soft);margin:3px 0 10px}
+.lukk{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;background:var(--panel);padding:9px 12px 9px 20px;border-bottom:1px solid var(--line)}.lukk>div{flex:1;min-width:0}#side .lukk h2{font-size:26px;line-height:1.1;margin:0;text-wrap:balance}#side .lukk p{margin:2px 0 0;font-size:18px;line-height:1.2}
+.lukk button{flex:none;min-height:50px;padding:0 13px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);font-weight:700}#itre{border-color:transparent;background:var(--sea)}@media(max-width:600px){.lukk{flex-wrap:wrap;padding-left:16px}.lukk>div{flex:1 1 100%}#itre{margin-right:auto}}
+.bhode{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:0}#side .bhode button{border:0;background:var(--sea);min-height:46px}.bhode h3{margin:0!important}
+.bhode button,.visrad button{min-height:52px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);font-weight:700}
+.gal{--h:210px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:8px -20px 4px;padding:0 20px 10px}
+.gal figure{flex:none;margin:0;scroll-snap-align:start;scroll-margin-left:20px;max-width:88%;width:min-content}
+.gal button,.gal .tom{border:0;padding:0;background:none;display:flex;align-items:center;height:var(--h);margin-bottom:8px}.gal img{display:block;max-height:var(--h);width:auto;height:auto;max-width:min(76vw,330px);border-radius:8px;background:var(--sea)}.gal button:first-child:not(:nth-last-child(2)){align-items:flex-end}.gal button+button{align-items:flex-start}
+.gal .tom{justify-content:center;border:1px dashed var(--line);border-radius:8px;color:var(--soft);padding:0 12px;min-width:150px;text-align:center}
+.gal figcaption{font-size:17px;line-height:1.3;color:var(--soft);min-width:150px}
+.minne{margin:18px 0 6px}.minne summary{cursor:pointer;min-height:54px;padding:6px 16px 6px 10px;border:2px solid var(--ink);border-radius:10px;font-weight:700;line-height:1.15;display:inline-flex;align-items:center;gap:10px;list-style:none}.minne summary::-webkit-details-marker{display:none}.minne[open] summary{margin-bottom:10px}.minne[open] .tegn::before{content:'−'}.minne>div{display:flex;flex-wrap:wrap;gap:12px}.minne figure{margin:0;width:150px}.minne button{border:0;padding:0;background:none;display:block}.minne img{display:block;max-width:150px;max-height:150px;width:auto;height:auto;border-radius:8px}.minne figcaption{font-size:17px;line-height:1.3;color:var(--soft);margin-top:6px}
+.bliste{list-style:none;margin:8px 0 4px!important;padding:0!important}.bliste li{margin:0!important;border-top:1px solid var(--line)}
+.bliste button{display:grid;grid-template-columns:76px 76px minmax(0,1fr);gap:8px;align-items:center;width:100%;border:0;background:none;padding:8px 0;text-align:start;font:inherit;color:inherit}
+.bliste img,.bliste i{width:76px;height:76px;object-fit:cover;object-position:50% 20%;border-radius:6px;background:var(--sea);display:block}.bliste i{background:none}.bliste b{display:block}
+dl{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:5px 10px;margin:8px 0}dt{color:var(--soft)}dd{margin:0}
+#side p{margin:0 0 10px;max-width:66ch}
+sup a{text-decoration:none;font-weight:700;padding:0 2px}
+.tid{list-style:none;margin:0;padding:0}.tid li{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--line)}.tid b{font-variant-numeric:tabular-nums}
+#side ul:not(.tid),#side ol{margin:0;padding-left:1.2em}#side li{margin:4px 0}
+#side ol{font-size:17.5px;overflow-wrap:anywhere}
+.tvil{background:var(--land);border-radius:8px;padding:10px 14px}
+.minik{width:100%;aspect-ratio:4/3;border-radius:8px;background:var(--sea);display:block;margin-top:8px}.minik text{font:600 13px 'Alegreya Sans',sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px}
+@media(max-width:860px){#side{position:fixed;inset:0;width:100%;z-index:40;border:0}}
+#stor{color-scheme:dark;border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#0a1013;color:var(--ink);overflow:hidden}#stor[open]{display:flex;flex-direction:column}
+#scene{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:zoom-in}#scene.zoomet{cursor:grab}
+#storbilde{position:absolute;inset:0;display:flex;gap:8px;transform-origin:0 0}#storbilde img{flex:1 1 0;min-width:0;min-height:0;width:100%;height:100%;object-fit:contain;pointer-events:none}@media(orientation:portrait){#storbilde.to{flex-direction:column}}
+#lukkstor{position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));right:14px;min-height:54px;padding:0 20px;border:2px solid #fff;border-radius:27px;background:#0a1013d9;color:#fff;font-weight:700;font-size:19px}
+.fot{flex:none;background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}.rent .fot{display:none}@media(max-width:600px){.fot .visrad span{flex:1 1 100%}.fot .visrad{padding-top:0}.fot .visrad button[data-v2]{flex:1 1 auto;padding:0 8px}}.fot p{max-height:24vh;overflow:auto}#hint{color:var(--soft)}
+@media(min-width:1000px),(max-height:520px){.fot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.fot .visrad{padding:10px 14px;grid-row:1/3;grid-column:2;flex-wrap:nowrap}.fot p{padding:8px 18px}.fot #hint{padding-top:0}.fot .visrad span{display:none}}
+.visrad{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 14px 14px}.visrad [aria-pressed=true]{background:var(--ink);color:var(--panel)}.visrad span{flex:1}
+dialog p{margin:0;padding:12px 18px;max-width:75ch}
+</style>
+<aside id="side" aria-label="Personen" hidden></aside>
+</main>
+<dialog id="stor" aria-label="Bilde"><button id="lukkstor" data-lukk>Lukk</button><div id="scene"><div id="storbilde"></div></div><div class="fot"><p id="stortekst"></p><p id="hint">Knip med to fingre for å zoome. Trykk på bildet for å se bare bildet.</p><div class="visrad" id="vis"></div></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lagre=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},hent=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+/* Lagring på enheten: filer.json sier hva som finnes og hvilken utgave. Bare det som er nytt eller endret, hentes. På Apple-enheter kan nettleseren tømme lageret når appen avsluttes helt, og da hentes det på nytt */
+const hjem=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches;
+const HAR=new Set,URLS=new Map;let db=null,MAN=null,paa=!!hent('slekt-lagre',0),igang=false,full0=false;
+const dbut=(m,f)=>new Promise((ok,no)=>{const t=db.transaction(['filer','hode'],m),r=f(t.objectStore('filer'),t.objectStore('hode'));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)});
+const hentMan=async()=>MAN??=await fetch('filer.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+const lagerklar=(async()=>{try{
+ db=await new Promise(ok=>{setTimeout(()=>ok(null),1500);const r=indexedDB.open('slekt-felles',1);r.onupgradeneeded=()=>{r.result.createObjectStore('filer');r.result.createObjectStore('hode')};r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)});if(!db)return;
+ const k=await dbut('readonly',(f,h)=>h.getAllKeys());if(!k.length)return;const v=await dbut('readonly',(f,h)=>h.getAll());
+ await hentMan().catch(()=>{});k.forEach((n,i)=>{if(!MAN||MAN[n]?.[1]===v[i])HAR.add(n)})}catch(e){db=null;HAR.clear()}})();
+const buf=k=>dbut('readonly',f=>f.get(k)).then(b=>{if(!b)throw k;return b});
+const lokal=async k=>{if(!URLS.has(k)){const b=await buf(k);if(!URLS.has(k))URLS.set(k,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})))}return URLS.get(k)};
+const data=async f=>{await lagerklar;if(HAR.has(f))try{return JSON.parse(new TextDecoder().decode(await buf(f)))}catch{}return(await fetch(f)).json()};
+const hentFil=async k=>{const m=(await hentMan())[k];if(!m)throw k;const r=await fetch(k);if(!r.ok)throw r.status;const b=await r.arrayBuffer();if(!b.byteLength)throw k;
+ try{await dbut('readwrite',(f,h)=>{f.put(b,k);h.put(m[1],k)})}catch(e){full0=true;throw e}HAR.add(k)};
+const zkilde=async k=>{try{if(!HAR.has(k)&&paa&&db&&!full0)await hentFil(k);if(HAR.has(k))return await lokal(k)}catch{}return k};
+const lagmeld=(t,v)=>{const e=$('lagst');e.hidden=!t;if(!t)return;e.firstElementChild.textContent=t;e.lastElementChild.hidden=v==null;if(v!=null)e.lastElementChild.value=v};
+const lagknapp=()=>{const e=$('lagreb');e.hidden=!db;if(paa){e.textContent='Fjern fra enheten';return}e.textContent='Lagre på enheten';hentMan().then(M=>{if(!paa)e.textContent=`Lagre på enheten (${Math.round(Object.values(M).reduce((a,x)=>a+(x[2]?0:x[0]),0)/1e6)} MB)`}).catch(()=>{})};
+const fjernAlt=async()=>{paa=false;lagre('slekt-lagre',0);lagknapp();while(igang)await new Promise(r=>setTimeout(r,200));try{await dbut('readwrite',(f,h)=>{f.clear();h.clear()});HAR.clear();full0=false;lagmeld('Slekta er fjernet fra enheten.')}catch{lagmeld('Kunne ikke fjerne alt. Prøv igjen.')}setTimeout(()=>{if(!igang)lagmeld('')},5000)};
+const lagreAlt=async()=>{if(!paa||igang||full0)return;await lagerklar;if(!db||igang)return;igang=true;lagknapp();try{
+ await hentMan();const gml=(await dbut('readonly',(f,h)=>h.getAllKeys())).filter(k=>!HAR.has(k));if(gml.length)await dbut('readwrite',(f,h)=>{for(const k of gml){f.delete(k);h.delete(k)}});
+ const alle=Object.keys(MAN).filter(k=>!MAN[k][2]),ko=alle.filter(k=>!HAR.has(k)),vis=ko.length>5;let feil=null;if(!ko.length)return;try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+ const st=()=>{const n=alle.filter(k=>HAR.has(k)).length;if(vis)lagmeld(`Lagrer på enheten: ${n} av ${alle.length}`,n/alle.length)};st();
+ await Promise.all([1,2,3].map(async()=>{while(ko.length&&!feil&&paa){const k=ko.shift();try{await hentFil(k)}catch{try{if(full0)throw 0;await new Promise(r=>setTimeout(r,1500));await hentFil(k)}catch(e){feil=e??1}}st()}}));
+ if(!paa)return;if(full0)lagmeld('Det er ikke plass til flere bilder på enheten. De andre hentes fra nettet.');else if(feil)lagmeld('Mistet nettet. Resten lagres når nettet er tilbake.');else if(vis)lagmeld('Alt er lagret på enheten.');
+ if(vis||feil)setTimeout(()=>{if(!igang)lagmeld('')},6000)}catch(e){lagmeld('')}finally{igang=false}};
+$('lagreb').onclick=()=>{if(paa)return fjernAlt();paa=true;lagre('slekt-lagre',1);lagreAlt()};
+addEventListener('online',()=>lagreAlt());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&L.length)lagreAlt()});
+/* bilder som ligger på enheten, settes inn når de nærmer seg skjermen */
+{const io=new IntersectionObserver(a=>{for(const x of a)if(x.isIntersecting){const m=x.target,k=m.dataset.lok;io.unobserve(m);if(k)lokal(k).catch(()=>k).then(u=>{if(m.dataset.lok){delete m.dataset.lok;m.src=u}})}},{rootMargin:'500px'});
+new MutationObserver(a=>{for(const x of a)for(const n of x.addedNodes)if(n.nodeType===1)for(const m of n.matches('img[data-lok]')?[n]:n.querySelectorAll('img[data-lok]'))io.observe(m)}).observe(document.body,{childList:true,subtree:true})}
+let P={},L=[],land,hull,valgt=null,visning='tre',z=innerWidth<600?.86:1,BILDE={};
+/* Nummer 1 er barneflokken, 2 er Knut og 3 er Anette. Far er 2n og mor 2n+1 hele veien bakover */
+const start=()=>new Set(innerWidth<1100?[1,2,3]:[1,2,3,4,5,6,7]);
+const par=id=>{const n=nr(id),k=31-Math.clz32(n);return k<1?null:{ln:n-((n>>k-1)-1)*2**(k-1),navn:n>>k-1===2?'Knut':'Anette'}};
+const tilKnut=()=>{const t=$('tre'),W=t.clientWidth,x=24+VX+2*(KB+GX);t.scrollLeft=innerWidth<600?(x-86)*z:Math.max(0,(x+KB+30)*z-W);t.scrollTop=(knutY+(innerWidth<600?20:0))*z-t.clientHeight/2;glid()};
+const sstart=()=>[];
+let aapF=new Set(hent('felles-foreldre',null)??start()),aapS=new Set(hent('felles-grupper',null)??sstart());
+const nr=id=>+id.split('.')[0],ane=p=>/^\d+$/.test(p.id);
+const gren=id=>{let n=nr(id);if(n<4)return 1;if(n<8)return n*2;while(n>15)n=n>>1;return n};
+const aar=s=>{const m=String(s||'').match(/\d{4}/);return m?m[0]:''};
+const MND=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+const dato=s=>String(s||'').replace(/(\d{4})-(\d\d)-(\d\d)/g,(_,a,m,d)=>`${+d}. ${MND[m-1]} ${a}`).replace(/(\d{4})-(0[1-9]|1[0-2])(?!\d)/g,(x,a,m)=>+a+1===+(a.slice(0,2)+m)||m>12?x:`${MND[m-1]} ${a}`);
+const liv=p=>{const F=p.fodt?.dato||'',D=p.dod?.dato||'',f=aar(F),d=aar(D),c=s=>/ca|omkring|trolig|usikker/i.test(s)?'ca. ':/før/i.test(s)?'før ':'';
+ if(/etter/i.test(D))return f?`${/etter|før/i.test(F)?'':'f. '}${c(F)}${f}, levde ${d}`:`levde ${d}`;return f&&d?`${c(F)}${f}–${c(D)}${d}`:f?`f. ${c(F)}${f}`:d?`d. ${c(D)}${d}`:''};
+const kv=p=>p.kjonn==='k'||(ane(p)&&nr(p.id)>1&&nr(p.id)%2===1);
+const barnAv=p=>p.type==='barn'||p.type==='barnebarn'||p.type==='oldebarn';
+const slekt=p=>{const k=kv(p),q=par(p.id);if(p.type==='ektefelle'&&p.ektefelle_til)return 'Gift med '+P[p.ektefelle_til].navn;if(p.type==='barn')return (k?'Datter':'Sønn')+' av Knut og Anette';if(p.type==='barnebarn'||p.type==='oldebarn')return `${stor1(p.type)} av Knut og Anette, ${k?'datter':'sønn'} av ${kall(p.barn_av)}`;
+ const n=q.ln,g=p.gen-1,til=' til '+q.navn;
+ if(ane(p)){if(n===1)return q.navn==='Knut'?'Gift med Anette':'Gift med Knut';if(g===2)return (k?'Moren':'Faren')+til;
+  if(g===3)return {4:'Farfaren',5:'Farmoren',6:'Morfaren',7:'Mormoren'}[n]+til;
+  const o=k?'mor':'far';return (g===4?'Olde'+o:g===5?'Tippolde'+o:`${g-4} × tippolde${o}`)+til}
+ const b=P[p.sosken_av||String(nr(p.id))],nv=b?b.navn:'',t=p.type||'';
+ if(t==='ektefelle')return 'Gift med '+(P[p.ektefelle_til]?.navn||nv);if(p.barn_av)return `${k?'Datter':'Sønn'} av ${P[p.barn_av].navn}`;
+ return (t==='halvsøsken'?(k?'Halvsøster':'Halvbror'):(k?'Søster':p.kjonn==='m'?'Bror':'Søsken'))+' til '+nv};
+const rang={søsken:0,halvsøsken:1,halvsøskenbarn:2};
+const sosk=id=>L.filter(p=>!ane(p)&&p.id.startsWith(id+'.')&&p.type!=='ektefelle').sort((a,b)=>(rang[a.type]||0)-(rang[b.type]||0)||(+aar(a.fodt?.dato)||9999)-(+aar(b.fodt?.dato)||9999));
+/* søsken og halvsøsken hver for seg; barna deres (søskenbarn og halvsøskenbarn) henger under sin egen forelder */
+const GR=[['s','søsken'],['h','halvsøsken']];
+const grupper=id=>{const s=sosk(id);return GR.map(([k,n])=>({k,n,a:s.filter(q=>(q.type||'søsken')===n)})).filter(g=>g.a.length)};
+const barna=q=>(q.barn||[]).filter(b=>!/^(Barn|Sønn|Datter|Ei datter|To|Tre|Fire|Fem|Ukjent)\b/.test(b.navn));
+const bilde=p=>p.bilder?.find(b=>b.slag==='portrett'&&b.sikker!==false)||null;
+const TOM=window.TOMT=`data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='300' height='220' viewBox='0 0 300 220'><rect width='300' height='220' fill='#dfe7ea'/><text x='150' y='116' font-family='sans-serif' font-size='19' fill='#2e414b' text-anchor='middle'>Bildet kommer snart</text></svg>")}`;
+const lsrc=(k,w,h)=>{const u=URLS.get(k),l=!u&&HAR.has(k);return`src="${u||(l?`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`:E(k))}"${l?` data-lok="${E(k)}"`:' loading="lazy"'}`};
+const ansikt=p=>{return p.mini&&BILDE[p.mini]?`<img ${lsrc(BILDE[p.mini],58,58)} alt="">`:p.ansikt?`<img src="data:image/jpeg;base64,${p.ansikt}" alt="">`:`<i aria-hidden="true">${E((p.navn||'?')[0])}</i>`};
+const kort=(p,st='')=>`<button class="kort${p.kort?' tynn':''}${valgt===p.id?' valgt':''}" data-p="${E(p.id)}" style="--f:var(--c${gren(p.id)});${st}">${ansikt(p)}<span><b>${E(p.navn)}</b><small>${E((p.type==='ektefelle'&&p.gen===1?'Gift med '+kall(p.ektefelle_til):liv(p))+(p.samme?' · også annet sted':''))}</small></span></button>`;
+
+/* treet */
+const KB=244,KH=80,GX=88,GY=innerWidth<600?40:30,SB=50,SH=56,BH=52,MR=6;
+const harF=n=>!!(P[2*n]||P[2*n+1]);
+const gnavn=g=>(['Barnebarn','Barn','Knut og Anette','foreldre','besteforeldre','oldeforeldre','tippolde&shy;foreldre'])[g]||(g-5)+' × tippolde&shy;foreldre',stor1=t=>t[0].toUpperCase()+t.slice(1);
+let sisteG=1,nesteG=3,knutY=0;
+/* barneflokken: barnebarna i første kolonne, barna i andre, og en felles strek inn til Knut og Anette */
+const OBW=140,OGX=56,VX=OBW+OGX,OH=50,OG=6,BKH=76,EKH=74,BG=10,FG=26;
+const oldeb=q=>L.filter(o=>o.barn_av===q.id&&o.type==='oldebarn'),slot=q=>Math.max(BKH,oldeb(q).length*(OH+OG)-OG);
+const flokken=()=>{let y=0;const K=L.filter(p=>p.type==='barn').map(p=>{const u=L.filter(q=>q.barn_av===p.id&&q.type==='barnebarn'),e=L.find(q=>q.ektefelle_til===p.id&&q.type==='ektefelle'),ph=KH+(e?EKH+8:0),h=Math.max(ph,u.reduce((a,q)=>a+slot(q)+BG,-BG)),s={p,u,e,y,h,c:y+h/2,m:y+(h-ph+KH)/2};y+=h+FG;return s});return{K,H:y-FG}};
+const tegnFlokk=()=>{const F=flokken(),d=KH/2-F.H/2,X=-(KB+GX);let l='',k='';for(const s of F.K){k+=kort(s.p,`left:0;top:${d+s.m-KH/2}px`);l+=`M${KB} ${d+s.m}h${GX/2}`;if(s.e){k+=kort(s.e,`left:0;top:${d+s.m+KH/2+8}px;height:${EKH}px`);l+=`M36 ${d+s.m+KH/2}v8`}let y0=s.c-s.u.reduce((a,q)=>a+slot(q)+BG,-BG)/2;s.u.forEach(q=>{const m=y0+slot(q)/2,O=oldeb(q);y0+=slot(q)+BG;O.forEach((o,j)=>{const t=m-(O.length*(OH+OG)-OG)/2+j*(OH+OG);k+=kort(o,`left:${X-VX}px;top:${d+t}px;width:${OBW}px;height:${OH}px`);l+=`M${X-OGX} ${d+t+OH/2}h${OGX/2}V${d+m}h${OGX/2}`});k+=kort(q,`left:${X}px;top:${d+m-BKH/2}px;height:${BKH}px`);l+=`M${X+KB} ${d+m}h${GX/2}V${d+s.m}h${GX/2}`})}
+ const a=F.K[0],b=F.K.at(-1);l+=`M${KB+GX/2} ${d+a.m}V${d+b.m}`;
+ return`<svg width="1" height="1" fill="none" stroke="var(--soft)" stroke-width="2.5" aria-hidden="true"><path d="${l}"/></svg>${k}<button class="mer tilbarn" data-barna aria-label="Gå til barna, barnebarna og oldebarna" style="left:${KB+GX/2-27}px;top:${KH/2-27}px">←</button>`};
+/* kortene følger med innenfor sin egen gren når man blar, så man ikke blir stående i et tomt felt */
+let NODER=[],LINJE=[];
+const strek=L=>{for(const[a,b,e]of L)e.setAttribute('d',`M${a.x+KB+(a.n===1?GX/2:0)} ${a.y+KH/2}${a.n===1?'':`h${GX/2}`}V${b.y+KH/2}h${GX/2}`)};
+const glid=()=>{const t=$('tre'),a=t.scrollTop/z+10,b=Math.max(a,(t.scrollTop+t.clientHeight)/z-KH-MR-SB),F=new Set;for(const q of NODER){if(q.hi<=q.lo)continue;const m=q.n===1?Math.max(0,Math.min(-q.o1,(b-a)/2)):0,y=Math.round(Math.max(q.lo,Math.min(q.hi,Math.max(a+m,Math.min(b-m,q.cy)))));if(y!==Math.round(q.y)){q.y=y;F.add(q);const d=y-q.cy;q.el.style.transform=Math.abs(d)>1?`translateY(${d}px)`:''}}if(F.size)strek(LINJE.filter(l=>F.has(l[0])||F.has(l[1])))};
+const gaaTil=e=>{if(!e)return;const t=$('tre'),g=e.closest('.n');t.scrollLeft=(g.offsetLeft+e.offsetLeft+e.offsetWidth/2)*z-t.clientWidth/2;t.scrollTop=(g.offsetTop+e.offsetTop+e.offsetHeight/2)*z-t.clientHeight/2;glid()};
+const tegn=()=>{const ut=[],lin=[];NODER=[];LINJE=[];let stipl=0;sisteG=1;
+ aapF.add(1);const bygg=(n,g0)=>{sisteG=Math.max(sisteG,g0);const id=String(n),p=P[id],G=n===1?[]:grupper(id);let h=KH;for(const g of G){h+=MR+SB;if(aapS.has(id+g.k))for(const q of g.a){h+=MR+SH;const b=barna(q);if(b.length)h+=MR+SB+(aapS.has('b'+q.id)?b.length*(MR+BH):0)}}
+  const barn=(aapF.has(n)?[2*n,2*n+1]:[]).filter(k=>P[k]).map(k=>bygg(k,g0+1)),N={n,id,p,G,barn,dy:0};N.h=h;if(!barn.length){N.o=0;N.u=h;return N}
+  const[a,b]=barn;let c=0;if(b){b.dy=a.u+GY-b.o;c=b.dy/2;for(const k of barn)k.dy-=c}const z1=b||a;if(n===1){const H=flokken().H;N.o1=(KH-H)/2;N.u1=(KH+H)/2}N.o=Math.min(N.o1||0,a.o+a.dy);N.u=Math.max(N.u1||h,z1.u+z1.dy);return N};
+ const lag=(N,x,cy)=>{const{n,id,p,G}=N,r=N.barn.map(k=>{lag(k,x+KB+GX,cy+k.dy);return{m:cy+k.dy+KH/2,t:k.p.kobling}});
+  NODER.push(N);Object.assign(N,{x,g:(x-24-VX)/(KB+GX),cy,y:cy,lo:cy+N.o-(N.o1||0),hi:cy+N.u-(N.u1||N.h)});
+  for(const q of r){if(q.t)stipl=1;LINJE.push([N,r.length&&N.barn[r.indexOf(q)]]);lin.push(`<path stroke="var(--soft)"${q.t?' stroke-dasharray="4 7"':''}/>`)}
+  ut.push(`<div class="n" data-n="${n}" style="left:${x}px;top:${cy}px">`+(n===1?tegnFlokk():kort(p,'left:0;top:0')));
+  if(n>1&&harF(n)){const ap=aapF.has(n);ut.push(`<button class="mer" data-f="${n}" aria-expanded="${ap}" aria-label="${ap?'Skjul':'Vis'} foreldrene til ${E(p.navn)}" style="left:${KB+GX/2-27}px;top:${KH/2-27}px">${ap?'−':'+'}</button>`)}
+  let gy=KH+MR;const knapp=(k,ap,t,dx,kl='')=>{ut.push(`<button class="sb${kl}" data-s="${E(k)}" aria-expanded="${ap}" style="left:${dx}px;top:${gy}px"><i class="tegn"></i>${t}</button>`);gy+=SB+MR};
+  for(const g of G){const apn=aapS.has(id+g.k);knapp(id+g.k,apn,apn?'Skjul '+g.n:`Vis ${g.a.length} ${g.n}`,0);
+   if(apn)for(const q of g.a){ut.push(`<button class="sk${valgt===q.id?' valgt':''}" data-p="${E(q.id)}" style="left:16px;top:${gy}px">${E(q.navn)}<small>${E([liv(q),q.skille?q.skille.split(',')[0]:''].filter(Boolean).join(', '))}</small></button>`);gy+=SH+MR;
+    const b=barna(q);if(!b.length)continue;const ap=aapS.has('b'+q.id);knapp('b'+q.id,ap,ap?'Skjul barn':`Vis ${b.length} barn`,28,' bb');
+    if(ap)for(const c of b){const i=c.id&&P[c.id]?c.id:q.id,egen=i===c.id;ut.push(`<button class="bk${egen&&valgt===i?' valgt':''}" data-p="${E(i)}"${egen?' data-egen':''} style="left:28px;top:${gy}px">${E(c.navn)}${aar(egen?P[i].fodt?.dato||c.ar:c.ar)?`<small>${E(egen?liv(P[i]):'f. '+aar(c.ar))}</small>`:''}</button>`);gy+=BH+MR}}}
+  ut.push('</div>')};
+ const rot=bygg(1,1),topp=24-rot.o,r={h:rot.u-rot.o};lag(rot,24+VX+KB+GX,topp);knutY=topp+KH/2;const siste=Math.max(...L.filter(ane).map(p=>p.gen));
+ nesteG=0;for(let g=3;g<=siste&&!nesteG;g++)if(L.some(p=>ane(p)&&p.gen===g-1&&harF(nr(p.id))&&!aapF.has(nr(p.id))))nesteG=g;
+ const W=24+VX+(sisteG+1)*(KB+GX)+(sisteG<siste?KB+GX:0),H=r.h+70,fl=$('flate');fl.innerHTML=`<svg width="${W}" height="${H}" fill="none" stroke-width="2.5" aria-hidden="true">${lin.join('')}</svg>`+ut.join('');
+ fl.className=z<.86&&innerWidth>600?'smaa':'';fl.style.cssText=`width:${W}px;height:${H}px;transform:scale(${z});margin-right:${W*(z-1)}px;margin-bottom:${H*(z-1)}px`;
+ let k=`<div style="left:${24*z}px;width:${OBW*z}px">Oldebarn</div>`;for(let g=0;g<=Math.min(siste,sisteG+1);g++){const st=`left:${(24+VX+g*(KB+GX))*z}px;width:${(KB+(g>2?30:0))*z}px`,n=g>6&&(KB+30)*z<215?(g-5)+' × tippolde':stor1(gnavn(g));
+  k+=g<3?`<div style="${st}">${n}</div>`:g<=sisteG?`<button data-gs="${g}" style="${st}"><i class="tegn"></i><span>${n}<small>Skjul</small></span></button>`:`<button data-gv="${g}" style="${st}"><i class="tegn"></i><span>${n}<small>Vis</small></span></button>`}
+ $('ghinn').innerHTML=k;$('ghinn').style.width=W*z+'px';
+ const el=new Map([...fl.querySelectorAll('.n')].map(e=>[+e.dataset.n,e])),pa=fl.querySelectorAll('path');let pi=0;for(const q of NODER)q.el=el.get(q.n);for(const q of LINJE)q[2]=pa[pi++];strek(LINJE);rull();
+ const gs=$('gskjul'),gv=$('gvis');gs.hidden=sisteG<3;gs.dataset.gs=sisteG;gs.innerHTML=`<i class="tegn"></i><span><em>Skjul</em> ${gnavn(sisteG)}</span>`;
+ gv.hidden=!nesteG;gv.dataset.gv=nesteG;gv.innerHTML=`<i class="tegn"></i><span><em>Vis${nesteG&&nesteG<=sisteG?' alle':''}</em> ${gnavn(nesteG||3)}</span>`;
+ gv.classList.toggle('alene',gs.hidden);gs.classList.toggle('alene',gv.hidden);$('alt').disabled=!nesteG;$('tf').hidden=!stipl;
+ lagre('felles-foreldre',[...aapF]);lagre('felles-grupper',[...aapS])};
+const naer=()=>{const t=$('tre'),W=t.clientWidth,H=t.clientHeight;let best=null,m=1e9;for(const q of NODER){const l=q.x*z-t.scrollLeft,o=q.y*z-t.scrollTop,dx=Math.max(0,60-(l+KB*z),l-(q.n===1?(KB+GX+VX)*z:0)-W+60),dy=Math.max(0,20-(o+(q.u1||KH)*z),o+(q.o1||0)*z-H+20),d=Math.hypot(dx,dy);if(d<m){m=d;best=q}}return[best,m]};
+let tomtid=0;const tomsjekk=()=>{$('tomt').hidden=true;clearTimeout(tomtid);tomtid=setTimeout(()=>{$('tomt').hidden=visning!=='tre'||!NODER.length||naer()[1]===0},300)};
+const rull=()=>{glid();tomsjekk();$('ghinn').style.transform=`translateX(${-$('tre').scrollLeft}px)`};
+/* en hel generasjon om gangen. Når ett ledd skjules, må de eldre bak det også bort */
+const helGen=(g,vis)=>{const t=$('tre'),dy=knutY*z-t.scrollTop;for(const p of L)if(ane(p)){const n=nr(p.id);if(vis&&p.gen<g&&harF(n))aapF.add(n);if(!vis&&p.gen>=g-1)aapF.delete(n)}
+ tegn();t.scrollTop=knutY*z-dy;const kol=vis?g:g-1,x=Math.max(0,(24+VX+(kol+1)*(KB+GX)-GX/2+30)*z-t.clientWidth);const midt=NODER.filter(q=>q.g===kol).map(q=>q.cy+KH/2).sort((a,b)=>Math.abs(a-knutY)-Math.abs(b-knutY)),yy=midt.length>1&&Math.abs(midt[0]-midt[1])*z<t.clientHeight*.7?(midt[0]+midt[1])/2:midt[0]??knutY;t.scrollTo({left:x,top:yy*z-t.clientHeight/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const behold=(sel,gj)=>{const t=$('tre'),n0=document.querySelector(sel)?.closest('.n'),n=+n0?.dataset.n,q0=NODER.find(q=>q.n===n),a=document.querySelector(sel)?.getBoundingClientRect(),gled=!!n0?.style.transform,lo=q0?.lo;gj();tegn();const e=document.querySelector(sel);if(!e||!a)return;
+ const q=NODER.find(q=>q.n===n);if(gled&&q){t.scrollTop+=(q.lo-lo)*z}else{const g=e.closest('.n');t.scrollTop=(g.offsetTop+e.offsetTop)*z-(a.top-t.getBoundingClientRect().top)}glid();
+ const T=t.getBoundingClientRect(),b=e.getBoundingClientRect();if(b.top<T.top||b.bottom>T.bottom)gaaTil(e);e.focus({preventScroll:true})};
+const visI=id=>{let n=nr(id);if(n===1){tegn();return gaaTil($('flate').querySelector(`[data-p="${CSS.escape(id)}"]`))}for(let k=n>>1;k>=1;k>>=1)aapF.add(k);const vis=i=>{const q=P[i],m=nr(i);for(let k=m>>1;k>=1;k>>=1)aapF.add(k);aapS.add(m+(q.type==='halvsøsken'?'h':'s'))};if(P[id]?.barn_av){vis(P[id].barn_av);aapS.add('b'+P[id].barn_av)}else if(id.includes('.')&&P[id])vis(id);tegn();const e=$('flate').querySelector(`[data-p="${CSS.escape(id)}"]`);gaaTil(e)};
+const zoom=f=>{const t=$('tre'),cx=(t.scrollLeft+t.clientWidth/2)/z,cy=(t.scrollTop+t.clientHeight/2)/z;z=Math.min(1.8,Math.max(.4,z*f));tegn();t.scrollLeft=cx*z-t.clientWidth/2;t.scrollTop=cy*z-t.clientHeight/2};
+/* knip i treet: bare skaler mens fingrene er nede, tegn på nytt når de slipper */
+{const t=$('tre');let a=null;const m=e=>{const r=t.getBoundingClientRect(),[p,q]=e.touches;return{d:Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY),x:(p.clientX+q.clientX)/2-r.left,y:(p.clientY+q.clientY)/2-r.top}};
+ t.addEventListener('touchstart',e=>{if(e.touches.length===2){a=m(e);a.z=z;a.cx=(t.scrollLeft+a.x)/z;a.cy=(t.scrollTop+a.y)/z;e.preventDefault()}},{passive:false});
+ t.addEventListener('touchmove',e=>{if(!a||e.touches.length<2)return;e.preventDefault();const n=m(e),f=$('flate'),W=f.offsetWidth,H=f.offsetHeight;z=Math.min(1.8,Math.max(.4,a.z*n.d/(a.d||1)));f.style.transform=`scale(${z})`;f.style.marginRight=W*(z-1)+'px';f.style.marginBottom=H*(z-1)+'px';t.scrollLeft=a.cx*z-n.x;t.scrollTop=a.cy*z-n.y},{passive:false});
+ const ferdig=()=>{if(!a)return;a=null;const l=t.scrollLeft,o=t.scrollTop;tegn();t.scrollLeft=l;t.scrollTop=o;rull()};t.addEventListener('touchend',ferdig);t.addEventListener('touchcancel',ferdig);t.addEventListener('gesturestart',e=>e.preventDefault())}
+
+/* personsiden */
+const tx=t=>E(t).replace(/⟦(v?)([\d.a-z]+)⟧/g,(m,v,i)=>P[i]?`<a href="#p-${i.replaceAll('.','-')}" data-p="${i}">${v?'vis':E(P[i].navn)}</a>`:'');
+const fot=k=>(k||[]).map(n=>`<sup><a href="#kilde-${n}" data-k="${n}">${n}</a></sup>`).join('');
+const pkter=a=>(a||[]).map(x=>`<li>${tx(x.tekst)}${fot(x.kilder)}</li>`).join('');
+const lenkeNavn=(navn,i,id=String(i??''))=>id&&P[id]?`<a href="#p-${id.replaceAll('.','-')}" data-p="${E(id)}">${E(navn)}</a>`:E(navn);
+const kall=i=>(P[i]?.kallenavn||P[i]?.navn||'').split(' ')[0];
+const flokk=(g,medBarn)=>`<div class="flokk">${g.a.map(q=>`<button data-p="${E(q.id)}">${E(q.navn)}<small>${E(liv(q))}</small></button>`).join('')}</div>`+(medBarn?g.a.map(q=>[q,barna(q).filter(b=>b.id&&P[b.id])]).filter(x=>x[1].length).map(([q,b])=>`<p class="slekt" style="margin:8px 0 4px">Barn av ${lenkeNavn(kall(q.id),q.id)}</p><div class="flokk">${b.map(c=>`<button data-p="${E(c.id)}">${E(P[c.id].navn)}<small>${E(liv(P[c.id]))}</small></button>`).join('')}</div>`).join(''):'');
+let bliste=false;
+const btekst=b=>E(b.tekst||'')+(b.sikker===false?' (usikkert hvem)':'');
+const bimg=(f,w,h,t)=>`<img ${lsrc(BILDE[f]||TOM,w,h)} data-fil="${f}" width="${w}" height="${h}" alt="${E(t)}">`;
+const bilder=p=>{const B=(p.bilder||[]).filter(b=>!b.minne);if(!B.length)return'';const ai=B.some(b=>b.farge||b.bareai);
+ return`<div id="bilder"><div class="bhode"><h3>Bilder (${B.length})</h3>${B.length>1?`<button data-liste>${bliste?'Vis på rad':'Vis som liste'}</button>`:''}</div>${bliste&&B.length>1?`<ul class="bliste">${B.map(b=>`<li><button data-b="${p.bilder.indexOf(b)}">${b.bareai?'<i></i>':bimg(b.fil,b.w,b.h,'')}${b.farge||b.bareai?bimg(b.farge||b.fil,b.fw||b.w,b.fh||b.h,''):'<i></i>'}<span>${b.ar?`<b>${E(b.ar)}</b>`:''}${btekst(b)}</span></button></li>`).join('')}</ul>`:`<div class="gal" tabindex="0" role="group" aria-label="Bilder">${B.map(b=>`<figure>${b.bareai?'<div class="tom">Originalen er ikke lagt inn ennå</div>':`<button data-b="${p.bilder.indexOf(b)}" aria-label="Vis originalen stort">${bimg(b.fil,b.w,b.h,b.tekst||p.navn)}</button>`}${b.farge||b.bareai?`<button data-b="${p.bilder.indexOf(b)}" data-ver="f" aria-label="Vis AI-versjonen stort">${bimg(b.farge||b.fil,b.fw||b.w,b.fh||b.h,(b.tekst||p.navn)+' Bearbeidet med AI')}</button>`:''}<figcaption>${btekst(b)}</figcaption></figure>`).join('')}</div>`}${ai?`<p class="slekt">${B.some(b=>b.farge)?(bliste&&B.length>1?'Til venstre originalen, til høyre':'Øverst originalen, under')+' samme bilde bearbeidet med AI.':'Bildene er bearbeidet med AI.'} Farger, kanter og små detaljer kan være diktet.</p>`:''}</div>`};
+const minner=p=>{const B=(p.bilder||[]).filter(b=>b.minne);if(!B.length)return'';const n=[...new Set(B.map(b=>b.minne))].map(x=>x==='dødsannonse'&&B.filter(b=>b.minne===x).length>1?'dødsannonser':x);
+ return`<details class="minne"><summary><i class="tegn"></i>Vis ${E(n.length>1?n.slice(0,-1).join(', ')+' og '+n.at(-1):n[0])}</summary><div>${B.map(b=>`<figure><button data-b="${p.bilder.indexOf(b)}" aria-label="Vis stort">${bimg(b.fil,b.w,b.h,b.tekst||p.navn)}</button><figcaption>${btekst(b)}</figcaption></figure>`).join('')}</div></details>`};
+let bnr=0,bver='o';
+const gruppe=()=>{const A=P[valgt].bilder;return A.map((b,i)=>i).filter(i=>!!A[i].minne===!!A[bnr].minne)};
+const stor=()=>{const B=gruppe(),x=P[valgt].bilder[bnr],har=!!x.farge,v=har?bver:x.bareai?'f':'o';const o=()=>bimg(x.fil,x.w,x.h,x.tekst||''),f=()=>x.bareai?o():bimg(x.farge,x.fw,x.fh,(x.tekst||'')+' Bearbeidet med AI');
+ $('storbilde').className=v==='b'?'to':'';$('storbilde').innerHTML=(v==='o'?o():v==='f'?f():o()+f()).replaceAll(' loading="lazy"','');
+ $('stortekst').innerHTML=[btekst(x),x.ar&&!(x.tekst||'').includes(x.ar)?E(x.ar):'',x.fotograf?'Foto: '+E(x.fotograf):'',E(x.lisens||''),v!=='o'?(x.bareai?'Fargebilde, bearbeidet med AI. Kantene kan være diktet':'Bearbeidet med AI'):'',/^https?:/.test(x.url||'')?`<a href="${E(x.url)}" target="_blank" rel="noopener">Kilde</a>`:''].filter(Boolean).join(' · ');
+ $('vis').innerHTML=(B.length>1?`<button data-bla="-1" aria-label="Forrige bilde">←</button><button data-bla="1" aria-label="Neste bilde">→</button><small>${B.indexOf(bnr)+1} av ${B.length}</small>`:'')+'<span></span>'+(har?[['o','Original'],['f','AI-versjon'],['b','Begge']].map(([k,t])=>`<button data-v2="${k}" aria-pressed="${k===v}">${t}</button>`).join(''):'');
+ if(!$('stor').open){$('stor').classList.remove('rent');$('hint').hidden=!!hent('slekt-zoomet',0);$('stor').showModal()}
+ bzoom(1,0,0);const sk={[x.fil]:x.z,[x.farge]:x.fz};for(const m of $('storbilde').children){const n=m.dataset.fil,s=BILDE[n+'-z'];if(!sk[n]||!s)continue;const q=new Image;q.onload=()=>{if(m.isConnected){delete m.dataset.lok;m.src=q.src}};zkilde(s).then(u=>q.src=u)}};
+/* zoom og flytting med fingre, mus eller hjul */
+const Z={k:1,x:0,y:0};
+const bzoom=(k,x,y,mykt)=>{const s=$('scene'),W=s.clientWidth,H=s.clientHeight,B=$('storbilde'),m=B.children;let w=W,h=H;if(m.length===1){const f=Math.min(W/m[0].getAttribute('width'),H/m[0].getAttribute('height'));w=m[0].getAttribute('width')*f;h=m[0].getAttribute('height')*f}
+ k=Math.min(8,Math.max(1,k));const lim=(v,S,c)=>k*c<=S?(S-k*S)/2:Math.min(-k*(S-c)/2,Math.max(S-k*(S+c)/2,v));
+ Z.k=k;Z.x=lim(x,W,w);Z.y=lim(y,H,h);B.style.transition=mykt?'transform .2s':'none';B.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${k})`;s.classList.toggle('zoomet',k>1.01);if(k>1.01)lagre('slekt-zoomet',1)};
+const zoomVed=(k,px,py,mykt)=>{k=Math.min(8,Math.max(1,k));const f=k/Z.k;bzoom(k,px-(px-Z.x)*f,py-(py-Z.y)*f,mykt)};
+{const s=$('scene'),F=new Map;let a=null,flere=false,sist=null,vent=0;
+ const pos=e=>{const r=s.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ const start=()=>{const p=[...F.values()];a=p.length===2?{d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,Z:{...Z}}:p.length===1?{x:p[0].x,y:p[0].y,Z:{...Z},t:Date.now(),far:0}:null};
+ s.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;if(!F.size)flere=false;if(F.size>1)return;try{s.setPointerCapture(e.pointerId)}catch{}F.set(e.pointerId,pos(e));if(F.size===2)flere=true;start()});
+ s.addEventListener('pointermove',e=>{if(!F.has(e.pointerId)||!a)return;F.set(e.pointerId,pos(e));const p=[...F.values()];
+  if(p.length===2){const k=Math.min(8,Math.max(1,a.Z.k*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/(a.d||1))),f=k/a.Z.k;bzoom(k,(p[0].x+p[1].x)/2-(a.x-a.Z.x)*f,(p[0].y+p[1].y)/2-(a.y-a.Z.y)*f)}
+  else{const dx=p[0].x-a.x,dy=p[0].y-a.y;a.far=Math.max(a.far,Math.hypot(dx,dy));if(Z.k>1.01)bzoom(Z.k,a.Z.x+dx,a.Z.y+dy);else if(!flere&&a.far>8&&gruppe().length>1){$('storbilde').style.transition='none';$('storbilde').style.transform=`translate(${dx}px,0)`}}});
+ const slutt=(e,avbrutt)=>{if(!F.has(e.pointerId))return;const p=F.get(e.pointerId),b=a;F.delete(e.pointerId);if(F.size)return start();a=null;if(flere||avbrutt)return bzoom(Z.k,Z.x,Z.y,true);
+  const dx=p.x-b.x,dy=p.y-b.y;if(b.far>8){if(Z.k<1.01){if(Math.abs(dx)>60&&Math.abs(dx)>1.4*Math.abs(dy)&&gruppe().length>1)bla(dx<0?1:-1);else bzoom(1,0,0,true)}return}
+  if(Date.now()-b.t>500)return;if(sist&&Date.now()-sist.t<320&&Math.hypot(sist.x-p.x,sist.y-p.y)<40){clearTimeout(vent);sist=null;return Z.k>1.01?bzoom(1,0,0,true):zoomVed(2.5,p.x,p.y,true)}
+  sist={...p,t:Date.now()};clearTimeout(vent);vent=setTimeout(()=>{if(!$('stor').open)return;$('stor').classList.toggle('rent');lagre('slekt-zoomet',1);bzoom(Z.k,Z.x,Z.y)},330)};
+ s.addEventListener('pointerup',e=>slutt(e));s.addEventListener('pointercancel',e=>slutt(e,true));
+ s.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);zoomVed(Z.k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.002)),p.x,p.y)},{passive:false});
+ for(const n of['touchmove','gesturestart','gesturechange'])s.addEventListener(n,e=>e.preventDefault(),{passive:false});
+ addEventListener('resize',()=>{if($('stor').open)bzoom(1,0,0)});$('stor').addEventListener('close',()=>{F.clear();a=null;clearTimeout(vent)})}
+if(!matchMedia('(pointer:coarse)').matches)$('hint').textContent='Rull med musehjulet for å zoome. Klikk på bildet for å se bare bildet.';
+const bla=d=>{const G=gruppe(),n=G.length;bnr=G[(G.indexOf(bnr)+d+n)%n];stor();$('vis').querySelector(`[data-bla="${d}"]`)?.focus()};
+$('stor').addEventListener('click',e=>{const t=e.target,b=t.closest('button');e.stopPropagation();if(b?.hasAttribute('data-lukk'))return $('stor').close();if(b?.dataset.bla){const d=b.dataset.bla;bla(+d);$('vis').querySelector(`[data-bla="${d}"]`).focus()}else if(b?.dataset.v2){bver=b.dataset.v2;stor();$('vis').querySelector(`[data-v2="${bver}"]`).focus()}});
+document.addEventListener('keydown',e=>{if($('stor').open&&gruppe().length>1&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();bla(e.key==='ArrowLeft'?-1:1)}});
+const panel=()=>{const s=$('side'),p=P[valgt];if(!p){s.hidden=true;return}
+ const n=nr(p.id),a=ane(p),k=kv(p);if(p.samme){valgt=p.samme;panel();$('side').querySelector('.slekt').insertAdjacentHTML('afterend','<p class="tvil">Står flere steder i treet, fordi to av grenene møtes i samme person.</p>');return}const so=a?sosk(p.id):[];
+ const far=P[2*n],mor=P[2*n+1],helt=a||p.type==='søsken'||p.type==='barn',sosken=barnAv(p)?L.filter(q=>q!==p&&q.type===p.type&&q.barn_av===p.barn_av):[],annen=P[p.barn_av]?.ektefeller?.find(e=>e.felles_barn!==false);
+ let barnkilde=p;if(p.barn_se&&P[p.barn_se])barnkilde=P[p.barn_se];const barn=barnkilde.barn||[];
+ const ek=(p.ektefeller||[]).map(e=>`${lenkeNavn(e.navn,e.id)}${e.dato||e.sted||e.merknad?` <span class="slekt">(${tx([[dato(e.dato),e.sted].filter(Boolean).join(', '),e.merknad].filter(Boolean).join('. ').replace(/\.$/,''))})</span>`:''}`).join('<br>');
+ const f=[p.fodt?.dato,p.fodt?.sted].filter(Boolean).length?[dato(p.fodt.dato),p.fodt.sted].filter(Boolean).join(', '):'',d=[dato(p.dod?.dato),p.dod?.sted,p.dod?.gravlagt&&!/ikke funnet/i.test(p.dod.gravlagt)?(/^(begrav|gravferd|gravlagt|bisatt|gravminne)/i.test(p.dod.gravlagt)?p.dod.gravlagt[0].toLowerCase()+p.dod.gravlagt.slice(1):'gravlagt: '+p.dod.gravlagt):''].filter(Boolean).join(', ');
+ const rad=(t,v)=>v?`<dt>${t}</dt><dd>${v}</dd>`:'';
+ const steder=(p.bosteder||[]);
+ s.innerHTML=`<div class="lukk"><div><h2>${E(p.navn)}</h2><p class="slekt">${E(slekt(p))}</p></div><button id="itre">Finn i treet</button><button id="lukk">Lukk</button></div><div class="in">${p.kobling?`<p class="tvil">${p.kobling==='trolig'?'Trolig':'Usikkert om'} ${k?'mor':'far'} til ${lenkeNavn(P[n>>1]?.navn,String(n>>1))}. ${p.kobling==='trolig'?'Leddet er sannsynlig, men ikke bevist.':'Leddet er svakt belagt.'}</p>`:''}
+ ${p.likenavn?`<p class="tvil">Flere i slekta heter Henrik Neeraas. Dette er ${E(p.skille)}. De andre: ${p.likenavn.filter(i=>P[i]).sort((a,b)=>aar(P[b].fodt?.dato)-aar(P[a].fodt?.dato)).map(i=>`${lenkeNavn(P[i].navn,i)} (${E(liv(P[i]))}), ${E(P[i].skille)}`).join('; ')}.</p>`:''}
+ ${bilder(p)}
+ <dl>${rad('Født',E(f))}${rad('Død',E(d))}${rad('Foreldre',p.barn_av?lenkeNavn(P[p.barn_av].navn,p.barn_av)+(p.annen_forelder?' og '+E(p.annen_forelder):p.type==='barnebarn'&&annen?' og '+lenkeNavn(annen.navn,annen.id):''):helt?[far&&lenkeNavn(far.navn,far.id),mor&&lenkeNavn(mor.navn,mor.id)].filter(Boolean).join(' og '):'')}${rad('Gift med',ek)}${rad('Partner',E(p.partner||''))}${rad('Arbeid',(p.yrker||[]).map(y=>E(y.tekst)+fot(y.kilder)).join('<br>'))}</dl>
+ ${(p.fortelling||[]).map(x=>`<p>${tx(x.tekst)}${fot(x.kilder)}</p>`).join('')}
+ ${steder.length?`<h3>Bodde her</h3><ul class="tid">${steder.map(b=>`<li><b>${E([b.fra,b.til].filter(Boolean).join('–')||'?')}</b><span>${E(b.sted)}${b.tekst?'. '+E(b.tekst):''}${fot(b.kilder)}</span></li>`).join('')}</ul>${mini(steder)}`:''}
+ ${p.tidslinje?.length?`<h3>Livet år for år</h3><ul class="tid">${p.tidslinje.map(t=>`<li><b>${E(dato(t.ar))}</b><span>${tx(t.tekst)}${fot(t.kilder)}</span></li>`).join('')}</ul>`:''}
+ ${p.fakta?.length?`<h3>Verdt å vite</h3><ul>${pkter(p.fakta)}</ul>`:''}
+ ${a?grupper(p.id).map(g=>`<h3>${g.n[0].toUpperCase()+g.n.slice(1)}</h3>${flokk(g)}`).join(''):''}
+ ${sosken.length?`<h3>Søsken</h3>${flokk({a:sosken})}`:''}
+ ${barn.length?`<h3>Barn</h3><ul>${barn.map(b=>`<li>${barnlenke(b,a?n:0)}${b.ar?' ('+E(b.ar)+')':''}${b.merknad?', '+tx(b.merknad[0].toLowerCase()===b.merknad[0]||/^[A-ZÆØÅ][a-zæøå]+ [A-ZÆØÅ]/.test(b.merknad)?b.merknad:b.merknad[0].toLowerCase()+b.merknad.slice(1)):''}</li>`).join('')}</ul>`:''}
+ ${p.usikkert?.length?`<h3>Usikkert</h3><div class="tvil"><ul>${pkter(p.usikkert)}</ul></div>`:''}
+ ${p.bildelenker?.length?`<h3>Flere bilder på nettet</h3><ul>${p.bildelenker.map(b=>`<li><a href="${E(b.url)}" target="_blank" rel="noopener">${E(b.tekst||b.url)}</a></li>`).join('')}</ul>`:''}
+ ${minner(p)}
+ ${p.kilder?.length?`<h3>Kilder</h3><ol>${p.kilder.map(q=>`<li value="${+q.n}" id="kilde-${+q.n}">${/^https?:/.test(q.url||'')?`<a href="${E(q.url)}" target="_blank" rel="noopener">${E(q.tittel||q.url)}</a>`:E(q.tittel)}</li>`).join('')}</ol>`:''}</div>`;
+ s.hidden=false;s.scrollTop=0;
+ $('lukk').onclick=()=>velg(null);$('itre').onclick=()=>{fane('tre');if(innerWidth<=860)s.hidden=true;visI(valgt)}};
+const forn=s=>s.toLowerCase().replace(/[^a-zæøå ]/g,'').split(' ')[0].replace(/aa/g,'å').slice(0,4);
+const barnlenke=(b,n)=>{if(b.id&&P[b.id])return lenkeNavn(b.navn,b.id);if(!n)return E(b.navn);const m=n>>1;if(!m)return E(b.navn);const kand=[P[m],...sosk(String(m))].filter(q=>q&&forn(q.navn)===forn(b.navn)&&(!aar(b.ar)||!aar(q.fodt?.dato)||Math.abs(aar(b.ar)-aar(q.fodt.dato))<2));return kand.length===1?lenkeNavn(b.navn,kand[0].id):E(b.navn)};
+
+/* kart */
+const PR=(lo,la)=>{const q=land.proj,R=Math.PI/180,r=q.F/Math.pow(Math.tan(Math.PI/4+la*R/2),q.n),a=q.n*(lo*R-q.l0);return[q.k*r*Math.sin(a),q.k*(r*Math.cos(a)-q.r0)]};
+const landene=()=>Object.values(land.land).map(d=>`<path class="land" d="${d}"/>`).join('');
+const mini=st=>{if(!land)return'';const q=[];for(const b of st)if(b.lat&&b.lon){const[x,y]=PR(+b.lon,+b.lat);const f=q.find(t=>Math.hypot(t.x-x,t.y-y)<1.2);if(!f)q.push({x,y,n:b.sted.split(',')[0]})}if(!q.length)return'';
+ const xs=q.map(t=>t.x),ys=q.map(t=>t.y);let w=Math.max(60,(Math.max(...xs)-Math.min(...xs))*1.7,(Math.max(...ys)-Math.min(...ys))*1.7*4/3),h=w*.75;const x0=(Math.max(...xs)+Math.min(...xs))/2-w/2,y0=(Math.max(...ys)+Math.min(...ys))/2-h/2,e=w/440;
+ return`<svg class="minik" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Kart over ${E(q.map(t=>t.n).join(', '))}">${landene()}<polyline points="${q.map(t=>t.x+','+t.y).join(' ')}" fill="none" stroke="var(--hit)" stroke-width="${2*e}" stroke-dasharray="${5*e} ${4*e}"/>${q.map(t=>`<circle cx="${t.x}" cy="${t.y}" r="${6*e}" fill="var(--hit)"/><text x="${t.x+(t.x>x0+w*.65?-9:9)*e}" y="${t.y+4*e}" text-anchor="${t.x>x0+w*.65?'end':'start'}" style="font-size:${14*e}px;stroke-width:${3.5*e}px">${E(t.n)}</text>`).join('')}</svg>`};
+let kv0=null,kfilter='alle',ksted=null;
+const kart=()=>{const K=$('kart');const st={};for(const p of L){if(kfilter!=='alle'&&p.gen!=kfilter)continue;for(const b of p.bosteder||[])if(b.lat&&b.lon){const[x,y]=PR(+b.lon,+b.lat),n=Math.round(x/1.4)+'_'+Math.round(y/1.4);(st[n]??={x,y,navn:b.sted.split(',')[0],p:new Map()}).p.set(p.id,b)}}
+ const S=Object.entries(st);const ar=K.clientWidth/K.clientHeight||1.4;
+ if(!kv0){const xs=S.map(s=>s[1].x),ys=S.map(s=>s[1].y);const h=Math.max(300,Math.max(...ys)-Math.min(...ys)+60,(Math.max(...xs)-Math.min(...xs)+60)/ar);kv0={x:(Math.max(...xs)+Math.min(...xs))/2-h*ar/2,y:(Math.max(...ys)+Math.min(...ys))/2-h/2,w:h*ar,h}}
+ kv0.w=kv0.h*ar;const v=st[ksted];
+ K.innerHTML=`<svg viewBox="${kv0.x} ${kv0.y} ${kv0.w} ${kv0.h}" role="group" aria-label="Kart over steder der slekta bodde">${landene()}${S.map(([n,s])=>`<circle class="pkt" data-sted="${n}" cx="${s.x}" cy="${s.y}" r="${(5+Math.sqrt(s.p.size)*2.4)*kv0.h/700}" stroke-width="${1.4*kv0.h/700}"><title>${E(s.navn)}: ${s.p.size}</title></circle>`).join('')}</svg>
+ <div class="kt"><label for="kg">Generasjon</label><select id="kg"><option value="alle">Alle</option>${[...new Set(L.filter(p=>p.bosteder?.length).map(p=>p.gen))].map(g=>`<option value="${g}"${g==kfilter?' selected':''}>${leddnavn(g)}</option>`).join('')}</select>${v?`<h3>${E(v.navn)}</h3><div class="flokk">${[...v.p].map(([id,b])=>`<button data-p="${E(id)}">${E(P[id].navn)}<small>${E([[b.fra,b.til].filter(Boolean).join('–'),b.tekst].filter(Boolean).join('. ').slice(0,110))}</small></button>`).join('')}</div>`:'<p style="margin:4px 0">Trykk på en prikk for å se hvem som bodde der.</p>'}</div>
+ <div class="knapper"><button data-kz="1.4" aria-label="Zoom ut">−</button><button data-kz=".7" aria-label="Zoom inn">+</button></div>`;
+ $('kg').onchange=e=>{kfilter=e.target.value;ksted=null;kv0=null;kart()}};
+const kz=(f,px=.5,py=.5)=>{const h=Math.min(1100,Math.max(14,kv0.h*f)),w=h*kv0.w/kv0.h;kv0={x:kv0.x+(kv0.w-w)*px,y:kv0.y+(kv0.h-h)*py,w,h};kart()};
+{const K=$('kart');let d=null;K.addEventListener('pointerdown',e=>{if(e.target.closest('.kt,.knapper'))return;d={x:e.clientX,y:e.clientY,v:{...kv0},m:0}});
+ addEventListener('pointermove',e=>{if(!d)return;const s=d.v.w/K.clientWidth;d.m=Math.max(d.m,Math.hypot(e.clientX-d.x,e.clientY-d.y));kv0={...d.v,x:d.v.x-(e.clientX-d.x)*s,y:d.v.y-(e.clientY-d.y)*s};K.querySelector('svg').setAttribute('viewBox',`${kv0.x} ${kv0.y} ${kv0.w} ${kv0.h}`)});
+ addEventListener('pointerup',()=>{d=null});K.addEventListener('wheel',e=>{if(e.target.closest('.kt'))return;e.preventDefault();const r=K.getBoundingClientRect();kz(e.deltaY>0?1.18:.85,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false})}
+
+/* generasjoner og hull */
+const leddnavn=g=>({'-1':'Oldebarn',0:'Barnebarn',1:'Barn',2:'Knut og Anette, med søsken',3:'Foreldre',4:'Besteforeldre',5:'Oldeforeldre',6:'Tippoldeforeldre'})[g]||`${g-5} × tippoldeforeldre`;
+let aapG=new Set(hent('felles-ledd',[1,2,3]));
+const ledd=()=>{const G=[...new Set(L.map(p=>p.gen))];$('leddinn').innerHTML=G.map(g=>{const a=L.filter(p=>p.gen===g&&ane(p)),al=L.filter(p=>p.gen===g&&(!p.barn_av||g<1)&&(g!==1||p.type==='barn'));const y=al.map(p=>+aar(p.fodt?.dato)).filter(Boolean);
+ return`<details class="gd" data-gd="${g}"${aapG.has(g)?' open':''}><summary><i class="tegn"></i><span><h2 id="ledd-${g}">${leddnavn(g)}</h2><p>${al.length} personer${y.length&&g?`, født ${Math.min(...y)}–${Math.max(...y)}`:''}</p></span><b></b></summary>`+(g<1?`<div class="flokk">${al.map(p=>`<button data-p="${E(p.id)}">${E(p.navn)}<small>${E([liv(p),(kv(p)?'datter':'sønn')+' av '+kall(p.barn_av)].filter(Boolean).join(', '))}</small></button>`).join('')}</div>`:g===1?al.map(p=>`<div class="par">${kort(p)}<div>${p.ektefeller.length?`<h3 class="gt">Gift med</h3><div class="flokk">${p.ektefeller.map(b=>`<button data-p="${E(b.id)}">${E(b.navn)}</button>`).join('')}</div>`:''}<h3 class="gt">Barn</h3><div class="flokk">${p.barn.map(b=>`<button data-p="${E(b.id)}">${E(b.navn)}${b.ar?`<small>f. ${E(b.ar)}</small>`:''}</button>`).join('')}</div></div></div>`).join(''):'')+a.map(p=>{const gift=L.filter(q=>q.id.startsWith(p.id+'.')&&q.type==='ektefelle'),g=grupper(p.id);return`<div class="par">${kort(p)}<div>${gift.length?`<h3 class="gt">Gift med</h3><div class="flokk">${gift.map(q=>`<button data-p="${E(q.id)}">${E(q.navn)}<small>${E(liv(q))}</small></button>`).join('')}</div>`:''}${g.map(x=>`<h3 class="gt">${x.n[0].toUpperCase()+x.n.slice(1)}</h3>${flokk(x,1)}`).join('')||(gift.length?'':'<span class="slekt">Ingen kjente søsken</span>')}</div></div>`}).join('')+'</details>'}).join('');
+ for(const d of $('leddinn').querySelectorAll('.gd'))d.ontoggle=()=>{const g=+d.dataset.gd;if(d.open===aapG.has(g))return;d.open?aapG.add(g):aapG.delete(g);lagre('felles-ledd',[...aapG]);if(!d.open&&d.getBoundingClientRect().top<$('ledd').getBoundingClientRect().top)d.scrollIntoView({block:'start'})}};
+const hullv=()=>{$('hullinn').innerHTML=hull.map(g=>`<h2>${E(g.t)}</h2><p>${E(g.i)}</p>${g.d.map(([s,p])=>`${g.d.length>1?`<h3 class="gt">${E(s)}</h3>`:''}<ul class="hl">${p.map(([t,id,x])=>`<li>${lenkeNavn(t,id)}<span>${tx(x)}</span></li>`).join('')}</ul>`).join('')}`).join('')};
+
+/* styring */
+const fane=v=>{visning=v;for(const b of $('faner').children)b.setAttribute('aria-selected',b.dataset.v===v);for(const i of['tre','ledd','kart','hull'])$(i).hidden=i!==v;$('knapper').hidden=$('ghode').hidden=v!=='tre';if(v!=='tre')$('tomt').hidden=true;if(v==='tre')tegn();if(v==='ledd')ledd();if(v==='kart')kart();if(v==='hull')hullv()};
+const velg=(id,hopp)=>{valgt=id&&P[id]?id:null;panel();if(visning==='tre'){for(const e of $('flate').querySelectorAll('.valgt'))e.classList.remove('valgt');if(valgt)for(const e of $('flate').querySelectorAll(`[data-p="${CSS.escape(valgt)}"]`))if(!e.matches('.bk:not([data-egen])'))e.classList.add('valgt')}const h=valgt?'#p-'+valgt.replace(/\./g,'-'):'#'+visning;if(!hopp&&location.hash!==h)history.pushState(null,'',h)};
+const fraHash=()=>{const m=location.hash.match(/^#p-(.+)$/);if(m){const id=L.find(p=>p.id.replace(/\./g,'-')===m[1])?.id;if(id){velg(id,1);if(visning==='tre')visI(id);return}}velg(null,1);if(['tre','ledd','kart','hull'].includes(location.hash.slice(1)))fane(location.hash.slice(1))};
+document.addEventListener('click',e=>{const t=e.target,p=t.closest('[data-p]'),f=t.closest('[data-f]'),s=t.closest('[data-s]'),k=t.closest('[data-k]'),b=t.closest('[data-b]'),st=t.closest('[data-sted]'),q=t.closest('[data-kz]'),gs=t.closest('[data-gs]'),gv=t.closest('[data-gv]');
+ if(t.closest('[data-barna]')){const T=$('tre'),q=NODER.find(q=>q.n===1);const v=(24+VX+KB+GX-14)*z;return T.scrollTo({left:T.scrollLeft<v+30?0:v,top:(q.cy+KH/2)*z-T.clientHeight/2,behavior:'smooth'})}
+ if(gs)return helGen(+gs.dataset.gs,false);if(gv)return helGen(+gv.dataset.gv,true);
+ if(p){e.preventDefault();$('treff').hidden=true;if(t.closest('.treff'))sokvis(false);const fra=t.closest('#side,.treff');velg(p.dataset.p);if(visning==='tre'&&innerWidth>860){if(fra)visI(p.dataset.p);else p.scrollIntoView({block:'nearest',inline:'nearest'})}else if(fra&&visning==='tre')visI(p.dataset.p)}
+ else if(f){const n=+f.dataset.f;behold(`[data-f="${n}"]`,()=>{if(aapF.has(n))aapF.delete(n);else aapF.add(n)})}
+ else if(s){const n=s.dataset.s;behold(`[data-s="${n}"]`,()=>{if(aapS.has(n))aapS.delete(n);else aapS.add(n)})}
+ else if(k){e.preventDefault();$('kilde-'+k.dataset.k)?.scrollIntoView({block:'center'})}
+ else if(b){bnr=+b.dataset.b;bver=b.dataset.ver||(b.closest('.bliste')?'b':'o');stor()}
+ else if(t.closest('[data-liste]')){bliste=!bliste;$('bilder').outerHTML=bilder(P[valgt]);$('bilder').querySelector('[data-liste]').focus()}
+ else if(st){ksted=st.dataset.sted;kart()}
+ else if(q)kz(+q.dataset.kz);
+ else if(!t.closest('.sok'))$('treff').hidden=true});
+$('faner').onclick=e=>{const v=e.target.dataset.v;if(v){if(innerWidth<=860)velg(null,1);fane(v);history.replaceState(null,'','#'+v)}};
+$('zinn').onclick=()=>zoom(1.25);$('zut').onclick=()=>zoom(.8);
+$('alt').onclick=()=>{aapF=new Set(L.filter(ane).map(p=>nr(p.id)));tegn();tilKnut()};
+$('nullst').onclick=()=>{aapF=start();aapS=new Set(sstart());z=innerWidth<600?.86:1;tegn();tilKnut()};
+$('tomt').onclick=()=>{gaaTil(naer()[0].el.firstChild);tomsjekk()};
+$('merknapp').onclick=()=>{const v=$('knapper').classList.toggle('mer1');$('merknapp').setAttribute('aria-expanded',v);$('merknapp').textContent=v?'Lukk':'Mer'};
+$('tre').addEventListener('scroll',rull,{passive:true});
+{const t=$('tre');let d=null;t.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.target.closest('button'))d={x:e.clientX,y:e.clientY,l:t.scrollLeft,o:t.scrollTop},t.classList.add('drar')});
+ addEventListener('pointermove',e=>{if(d){t.scrollLeft=d.l-e.clientX+d.x;t.scrollTop=d.o-e.clientY+d.y}});addEventListener('pointerup',()=>{d=null;t.classList.remove('drar')});
+ t.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY>0?.9:1.1)}},{passive:false})}
+$('sok').oninput=e=>{const q=e.target.value.trim().toLowerCase();const T=$('treff');if(q.length<2){T.hidden=true;return}
+ const o=q.split(/\s+/),r=L.map(p=>{const n=(p.navn+' '+(p.andre_navn||[]).join(' ')).toLowerCase(),a=(n+' '+liv(p)+' '+(p.fodt?.sted||'')+' '+(p.bosteder||[]).map(b=>b.sted).join(' ')+' '+(p.yrker||[]).map(y=>y.tekst).join(' ')).toLowerCase();return o.every(w=>a.includes(w))?[o.every(w=>n.includes(w))?0:1,p]:null}).filter(Boolean).sort((a,b)=>a[0]-b[0]).slice(0,40);
+ T.innerHTML=r.map(([,p])=>`<button data-p="${E(p.id)}">${E(p.navn)}<small>${E([liv(p),slekt(p)].filter(Boolean).join('. '))}</small></button>`).join('')||'<p style="margin:0;padding:12px 14px">Ingen treff</p>';T.hidden=false};
+/* Åpnet fra hjemskjermen: første trykk går til fullskjerm, så claude.ai sine rader forsvinner (nettleseren krever et trykk). Knappen vises bare der, og bare etter at man selv har gått ut. På iPad går vi ut mens man skriver i søket og inn igjen etterpå */
+const rot0=document.documentElement,erFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),grov=matchMedia('(pointer:coarse)').matches;let tilbake=false;
+const fullInn=()=>{try{Promise.resolve((rot0.requestFullscreen||rot0.webkitRequestFullscreen).call(rot0)).catch(()=>{})}catch{}},fullUt=()=>{try{Promise.resolve((document.exitFullscreen||document.webkitExitFullscreen).call(document)).catch(()=>{})}catch{}};
+const somApp=hjem&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+$('full').onclick=()=>fullInn();
+if(somApp){const auto=e=>{if(erFull()||$('stor').open||e.target.closest('[data-b],#sokknapp,.sok,a[target]'))return;document.removeEventListener('click',auto,true);fullInn()};document.addEventListener('click',auto,true)}
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{const f=erFull();rot0.classList.toggle('fs',f);$('full').hidden=f||tilbake||!somApp});
+addEventListener('resize',()=>{if(visning==='tre')rull()});
+const sokvis=v=>{if(grov&&v&&erFull()){tilbake=true;fullUt()}else if(!v&&tilbake){tilbake=false;fullInn()}document.querySelector('header').classList.toggle('soker',v);$('sokknapp').setAttribute('aria-expanded',v);$('sokknapp').textContent=v?'Lukk':'Søk';if(v)$('sok').focus();else{$('sok').value='';$('treff').hidden=true}};
+$('sokknapp').onclick=()=>sokvis($('sokknapp').textContent==='Søk');
+$('sok').onfocus=e=>e.target.value.length>1&&e.target.oninput(e);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stor').open){$('treff').hidden=true;if(!$('side').hidden)velg(null)}});
+addEventListener('popstate',fraHash);addEventListener('hashchange',fraHash);const ro=new ResizeObserver(()=>{if(visning==='kart'&&land)kart()});ro.observe($('kart'));
+fetch('slekt.bin').then(r=>{if(!r.ok)throw r.status;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()}).then(async x=>{await lagerklar;const a=x.personer,b=x.land,c=x.usikkert,d=x.bilder;L=a;land=b;hull=c;BILDE=d;P['1']={id:'1',type:'flokk',navn:'Barna til Knut og Anette',gen:1};for(const p of L)P[p.id]=p;
+ const sy=L.filter(p=>ane(p)&&p.kobling!=='usikker').map(p=>+aar(p.fodt?.dato)).filter(Boolean);$('under').textContent=`${L.filter(p=>!p.samme).length} personer i ${new Set(L.map(p=>p.gen)).size} generasjoner. De eldste er født rundt ${Math.min(...sy)}`;
+ fane('tre');tilKnut();fraHash();lagknapp();setTimeout(lagreAlt,1500)}).catch(e=>{$('under').textContent='Kunne ikke hente slekta. Last siden på nytt.';console.error(e)});
+}
+</script>
+<script>document.addEventListener('error',e=>{const m=e.target;if(m.tagName==='IMG'&&m.src.includes('/i/')&&!m.dataset.tom){m.dataset.tom=1;m.src=TOMT}},true);if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(r=>{const s=()=>r.update().catch(()=>{});addEventListener('online',s);document.addEventListener('visibilitychange',()=>{if(!document.hidden)s()})}).catch(()=>{})}</script>
+</body>
+</html>
