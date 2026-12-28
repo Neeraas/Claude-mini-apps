@@ -11,7 +11,7 @@
 <title>Anettes Ess</title>
 <script>
 // Feil vises i en rute nederst på skjermen, så de kan leses og fotograferes uten utviklerverktøy. Trykk på ruten for å lukke den.
-(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 50). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
+(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 51). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
 var kort=function(u){return String(u||'').split('?')[0].split('/').slice(-2).join('/')};
 window.addEventListener('error',function(e){var el=e.target&&e.target!==window?e.target:null;if(el&&(el.src||el.href)){vis('Kunne ikke hente '+kort(el.src||el.href));return}vis((e.message||'Ukjent feil')+(e.filename?'  ['+kort(e.filename)+':'+e.lineno+':'+e.colno+']':''))},true);
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;vis('Løfte avvist: '+(r&&(r.stack||r.message)||r))});
@@ -22,6 +22,7 @@ window.visFeil=vis})();
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
 <style>
+*{touch-action:manipulation}
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/ah-400.woff2) format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/ah-700.woff2) format("woff2")}
 :root{color-scheme:light dark;--felt:#22743f;--felt2:#14512b;--on-felt:#fff;--paper:#fffdf6;--on-paper:#15171c;--on-paper-2:#4f4a3d;--btn:#1d6b39;--btn-2:#e8e2d4;--card:#fffdf6;--red:#c41e2a;--black:#15171c;--gold:#ffcd3c;--ui:"Atkinson Hyperlegible",-apple-system,"Helvetica Neue",Arial,sans-serif}
@@ -377,7 +378,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     </div>
   </div>
 </div>
-<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">50</div>
+<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">51</div>
 <script src="decks.js"></script>
 <script src="felles/kort.js"></script>
 <script src="felles/skall.js"></script>

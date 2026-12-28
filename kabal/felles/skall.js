@@ -102,17 +102,23 @@
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 50;                                                        // samme tall som VERSJON i sw.js
-  // Dobbelttrykk skal ikke zoome. Et raskt trykk nummer to med én finger stoppes før Safari zoomer, og trykket på knappen utføres likevel. Knip med to fingre zoomer som før.
-  let sisteTrykk = 0, sisteX = 0, sisteY = 0;
+  const UTGAVE = 51;                                                        // samme tall som VERSJON i sw.js
+  // Dobbelttrykk skal ikke zoome. Safari regner det som dobbelttrykk når finger nummer to SETTES NED kort tid etter at den første ble løftet,
+  // uansett hvor lenge den så holdes. Derfor avgjøres det når fingeren settes ned, ikke når den løftes. Trykket stoppes før Safari zoomer,
+  // og klikket sendes herfra i stedet. Knip med to fingre zoomer som før.
+  let sisteOpp = 0, sisteX = 0, sisteY = 0, dobbelt = false, nedX = 0, nedY = 0;
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { dobbelt = false; sisteOpp = 0; return; }
+    const t = e.touches[0]; nedX = t.clientX; nedY = t.clientY; dobbelt = Date.now() - sisteOpp < 600 && Math.abs(nedX - sisteX) < 90 && Math.abs(nedY - sisteY) < 90;
+  }, { passive: true, capture: true });
   document.addEventListener('touchend', e => {
-    if (e.touches.length || e.changedTouches.length !== 1) { sisteTrykk = 0; return; }
-    const t = e.changedTouches[0], n = Date.now(), raskt = n - sisteTrykk < 400 && Math.abs(t.clientX - sisteX) < 60 && Math.abs(t.clientY - sisteY) < 60;
-    sisteTrykk = n; sisteX = t.clientX; sisteY = t.clientY;
-    const m = e.target; if (!raskt || !e.cancelable || !m || !m.closest || m.closest('input[type=text],textarea,select')) return;
+    if (e.touches.length || e.changedTouches.length !== 1) { sisteOpp = 0; dobbelt = false; return; }
+    const t = e.changedTouches[0], var2 = dobbelt; dobbelt = false; sisteOpp = Date.now(); sisteX = t.clientX; sisteY = t.clientY;
+    const m = e.target; if (!var2 || !e.cancelable || !m || !m.closest || m.closest('input[type=text],textarea,select')) return;
     e.preventDefault();                                                     // da kommer det heller ikke noe klikk av seg selv, så det sendes her
-    m.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    if (Math.abs(t.clientX - nedX) < 12 && Math.abs(t.clientY - nedY) < 12) m.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));   // ikke etter et drag
   }, { passive: false });
+  document.addEventListener('dblclick', e => { if (!e.target.closest || !e.target.closest('input[type=text],textarea')) e.preventDefault(); });
   S.start = () => {
     fliser();
     // Utgaven står nederst i Appinnstillinger. Avviker det som er lagret på enheten, vises det også, så det er lett å se om en oppdatering er kommet helt inn.
