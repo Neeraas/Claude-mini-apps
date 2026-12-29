@@ -50,7 +50,7 @@ nav button[aria-selected=true]{background:var(--bg)}
 <button id="full" hidden aria-label="Fullskjerm"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Fullskjerm</span></button>
 <div class="sok"><label class="skjult" for="sok">Søk etter navn, sted eller yrke</label><input id="sok" type="search" placeholder="Søk etter navn, sted, yrke" autocomplete="off"><div class="treff" id="treff" hidden></div></div>
 <nav role="tablist" aria-label="Visning" id="faner">
-<button role="tab" data-v="tre" aria-selected="true">Tre</button><button role="tab" data-v="ledd" aria-selected="false">Generasjoner</button><button role="tab" data-v="kart" aria-selected="false">Kart</button><button role="tab" data-v="hull" aria-selected="false">Usikkert<span class="bred"> og ukjent</span></button>
+<button role="tab" data-v="tre" aria-selected="true">Tre</button><button role="tab" data-v="hist" aria-selected="false">Historien</button><button role="tab" data-v="galleri" aria-selected="false">Bilder</button><button role="tab" data-v="ledd" aria-selected="false">Generasjoner</button><button role="tab" data-v="kart" aria-selected="false">Kart</button><button role="tab" data-v="hull" aria-selected="false">Usikkert<span class="bred"> og ukjent</span></button>
 </nav>
 </header>
 <style>
@@ -117,6 +117,23 @@ main{flex:1;display:flex;min-height:0}
 @media(max-width:620px){.par{grid-template-columns:1fr}}
 .hl{list-style:none;padding:0;margin:0}.hl li{display:grid;grid-template-columns:minmax(0,250px) minmax(0,65ch);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}.hl a,.hl li{font-size:17px}.hl a{font-weight:700}@media(max-width:620px){.hl li{grid-template-columns:1fr}}
 </style>
+<style>
+.velger{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.velger button{flex:0 1 auto;min-height:54px;padding:4px 20px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);font-weight:700;font-size:20px;line-height:1.1}.velger button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.velger button{flex:1 1 0;padding:4px 8px;font-size:18px}}
+.ghjelp{margin:0 0 16px;max-width:62ch;color:var(--soft)}
+.rute{--h:190px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 12px;padding:14px 0 22px}.rute::after{content:'';flex:50 1 0}@media(max-width:600px){.rute{--h:152px;gap:14px 10px}}
+.rute button{flex:var(--r) 1 calc(var(--r)*var(--h));display:block;padding:0;border:0;background:none;text-align:start}.rute img{display:block;width:100%;height:var(--h);object-fit:cover;object-position:50% var(--y);border-radius:8px;background:var(--sea)}.rute span{display:block;margin-top:6px;font-size:17.5px;line-height:1.2;overflow-wrap:break-word;hyphens:auto}.rute small{color:var(--soft);font-size:17px}
+.gdel{font:700 24px/1.1 Alegreya,Georgia,serif;margin:18px 0 0}
+@media(min-width:601px) and (max-width:999px){h1{font-size:23px!important}header{gap:0 8px!important}nav button{padding:0 7px!important}}@media(max-width:600px){nav button{padding:0 9px!important}}
+.hist{max-width:1080px}.inn .hist>h2{font-size:clamp(31px,4.4vw,44px);margin:0 0 8px}.ingr{font-size:clamp(20px,2.2vw,23px);line-height:1.4;max-width:52ch;margin:0}
+.htall{display:flex;flex-wrap:wrap;gap:10px 34px;margin:18px 0 0;padding:0;list-style:none}.htall li{display:flex;align-items:baseline;gap:8px;font-size:18px;color:var(--soft)}.htall b{font:700 34px/1 Alegreya,Georgia,serif;font-variant-numeric:lining-nums;color:var(--ink)}
+.hkap{margin:34px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}.hkap h3{font-size:27px;margin:0 0 10px}.hkap p{font-size:20px;line-height:1.5;max-width:62ch;margin:0 0 14px}.hkap a{font-weight:700;text-underline-offset:3px}
+.hbil{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:4px 0 6px}.hbil button{display:block;padding:0;border:0;background:none;text-align:start;flex:0 1 auto}.hbil img{display:block;height:210px;width:auto;max-width:100%;object-fit:cover;border-radius:8px;background:var(--sea)}.hbil span{display:block;font-size:17px;line-height:1.2;margin-top:5px;color:var(--soft)}@media(max-width:600px){.hbil{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:0 16px 6px}.hbil button{flex:none}.hbil img{height:190px;max-width:82vw}}
+.rekke{display:flex;flex-wrap:wrap;gap:8px 0;margin:0 0 18px;padding:0;list-style:none}.rekke li{display:flex;align-items:center}.rekke li+li::before{content:'→';padding:0 8px;font-weight:700}.rekke button{min-height:54px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:start;line-height:1.15;font-size:18px}.rekke small{display:block;color:var(--soft);font-size:16.5px}
+.hfolk{list-style:none;margin:0;padding:0;max-width:74ch}.hfolk li{padding:10px 0;border-top:1px solid var(--line);font-size:19px}.hfolk li:first-child{border:0}
+</style>
+<section class="vis" id="hist" aria-label="Historien" hidden><div class="inn" id="histinn"></div></section>
+<section class="vis" id="galleri" aria-label="Bilder" hidden><div class="inn" id="galinn"></div></section>
 <section class="vis" id="ledd" aria-label="Generasjoner" hidden><div class="inn" id="leddinn"></div></section>
 <style>
 #kart{background:var(--sea);overflow:hidden}
@@ -161,7 +178,7 @@ sup a{text-decoration:none;font-weight:700;padding:0 2px}
 #scene{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:zoom-in}#scene.zoomet{cursor:grab}
 #storbilde{position:absolute;inset:0;display:flex;gap:8px;transform-origin:0 0}#storbilde img{flex:1 1 0;min-width:0;min-height:0;width:100%;height:100%;object-fit:contain;pointer-events:none}@media(orientation:portrait){#storbilde.to{flex-direction:column}}
 #lukkstor{position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));right:14px;min-height:54px;padding:0 20px;border:2px solid #fff;border-radius:27px;background:#0a1013d9;color:#fff;font-weight:700;font-size:19px}
-.fot{flex:none;background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}.rent .fot{display:none}@media(max-width:600px){.fot .visrad span{flex:1 1 100%}.fot .visrad{padding-top:0}.fot .visrad button[data-v2]{flex:1 1 auto;padding:0 8px}}.fot p{max-height:24vh;overflow:auto}#hint{color:var(--soft)}
+.fot{flex:none;background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}.rent .fot{display:none}@media(max-width:600px){.fot .visrad span{flex:1 1 100%}.fot .visrad{padding-top:0}.fot .visrad button[data-v2]{flex:1 1 auto;padding:0 8px}}.fot p{max-height:24vh;overflow:auto}.hvem{display:block;margin-top:4px}.hvem a{display:inline-block;padding:3px 0;font-weight:700}#hint{color:var(--soft)}
 @media(min-width:1000px),(max-height:520px){.fot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.fot .visrad{padding:10px 14px;grid-row:1/3;grid-column:2;flex-wrap:nowrap}.fot p{padding:8px 18px}.fot #hint{padding-top:0}.fot .visrad span{display:none}}
 .visrad{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 14px 14px}.visrad [aria-pressed=true]{background:var(--ink);color:var(--panel)}.visrad span{flex:1}
 dialog p{margin:0;padding:12px 18px;max-width:75ch}
@@ -315,10 +332,11 @@ const bilder=p=>{const B=(p.bilder||[]).filter(b=>!b.minne);if(!B.length)return'
 const minner=p=>{const B=(p.bilder||[]).filter(b=>b.minne);if(!B.length)return'';const n=[...new Set(B.map(b=>b.minne))].map(x=>x==='dødsannonse'&&B.filter(b=>b.minne===x).length>1?'dødsannonser':x);
  return`<details class="minne"><summary><i class="tegn"></i>Vis ${E(n.length>1?n.slice(0,-1).join(', ')+' og '+n.at(-1):n[0])}</summary><div>${B.map(b=>`<figure><button data-b="${p.bilder.indexOf(b)}" aria-label="Vis stort">${bimg(b.fil,b.w,b.h,b.tekst||p.navn)}</button><figcaption>${btekst(b)}</figcaption></figure>`).join('')}</div></details>`};
 let bnr=0,bver='o';
-const gruppe=()=>{const A=P[valgt].bilder;return A.map((b,i)=>i).filter(i=>!!A[i].minne===!!A[bnr].minne)};
-const stor=()=>{const B=gruppe(),x=P[valgt].bilder[bnr],har=!!x.farge,v=har?bver:x.bareai?'f':'o';const o=()=>bimg(x.fil,x.w,x.h,x.tekst||''),f=()=>x.bareai?o():bimg(x.farge,x.fw,x.fh,(x.tekst||'')+' Bearbeidet med AI');
+let galB=null;const BA=()=>galB||P[valgt].bilder;
+const gruppe=()=>{const A=BA();if(galB)return A.map((b,i)=>i);return A.map((b,i)=>i).filter(i=>!!A[i].minne===!!A[bnr].minne)};
+const stor=()=>{const B=gruppe(),x=BA()[bnr],har=!!x.farge,v=har?bver:x.bareai?'f':'o';const o=()=>bimg(x.fil,x.w,x.h,x.tekst||''),f=()=>x.bareai?o():bimg(x.farge,x.fw,x.fh,(x.tekst||'')+' Bearbeidet med AI');
  $('storbilde').className=v==='b'?'to':'';$('storbilde').innerHTML=(v==='o'?o():v==='f'?f():o()+f()).replaceAll(' loading="lazy"','');
- $('stortekst').innerHTML=[btekst(x),x.ar&&!(x.tekst||'').includes(x.ar)?E(x.ar):'',x.fotograf?'Foto: '+E(x.fotograf):'',E(x.lisens||''),v!=='o'?(x.bareai?'Fargebilde, bearbeidet med AI. Kantene kan være diktet':'Bearbeidet med AI'):'',/^https?:/.test(x.url||'')?`<a href="${E(x.url)}" target="_blank" rel="noopener">Kilde</a>`:''].filter(Boolean).join(' · ');
+ $('stortekst').innerHTML=[btekst(x),x.ar&&!(x.tekst||'').includes(x.ar)?E(x.ar):'',x.fotograf?'Foto: '+E(x.fotograf):'',E(x.lisens||''),v!=='o'?(x.bareai?'Fargebilde, bearbeidet med AI. Kantene kan være diktet':'Bearbeidet med AI'):'',/^https?:/.test(x.url||'')?`<a href="${E(x.url)}" target="_blank" rel="noopener">Kilde</a>`:''].filter(Boolean).join(' · ')+(x.hvem?`<span class="hvem">Les om ${x.hvem.map(i=>lenkeNavn(P[i].navn,i)).join(', ')}</span>`:'');
  $('vis').innerHTML=(B.length>1?`<button data-bla="-1" aria-label="Forrige bilde">←</button><button data-bla="1" aria-label="Neste bilde">→</button><small>${B.indexOf(bnr)+1} av ${B.length}</small>`:'')+'<span></span>'+(har?[['o','Original'],['f','AI-versjon'],['b','Begge']].map(([k,t])=>`<button data-v2="${k}" aria-pressed="${k===v}">${t}</button>`).join(''):'');
  if(!$('stor').open){$('stor').classList.remove('rent');$('hint').hidden=!!hent('slekt-zoomet',0);$('stor').showModal()}
  bzoom(1,0,0);const sk={[x.fil]:x.z,[x.farge]:x.fz};for(const m of $('storbilde').children){const n=m.dataset.fil,s=BILDE[n+'-z'];if(!sk[n]||!s)continue;const q=new Image;q.onload=()=>{if(m.isConnected){delete m.dataset.lok;m.src=q.src}};zkilde(s).then(u=>q.src=u)}};
@@ -342,10 +360,10 @@ const zoomVed=(k,px,py,mykt)=>{k=Math.min(8,Math.max(1,k));const f=k/Z.k;bzoom(k
  s.addEventListener('pointerup',e=>slutt(e));s.addEventListener('pointercancel',e=>slutt(e,true));
  s.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);zoomVed(Z.k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.002)),p.x,p.y)},{passive:false});
  for(const n of['touchmove','gesturestart','gesturechange'])s.addEventListener(n,e=>e.preventDefault(),{passive:false});
- addEventListener('resize',()=>{if($('stor').open)bzoom(1,0,0)});$('stor').addEventListener('close',()=>{F.clear();a=null;clearTimeout(vent)})}
+ addEventListener('resize',()=>{if($('stor').open)bzoom(1,0,0)});$('stor').addEventListener('close',()=>{galB=null;F.clear();a=null;clearTimeout(vent)})}
 if(!matchMedia('(pointer:coarse)').matches)$('hint').textContent='Rull med musehjulet for å zoome. Klikk på bildet for å se bare bildet.';
 const bla=d=>{const G=gruppe(),n=G.length;bnr=G[(G.indexOf(bnr)+d+n)%n];stor();$('vis').querySelector(`[data-bla="${d}"]`)?.focus()};
-$('stor').addEventListener('click',e=>{const t=e.target,b=t.closest('button');e.stopPropagation();if(b?.hasAttribute('data-lukk'))return $('stor').close();if(b?.dataset.bla){const d=b.dataset.bla;bla(+d);$('vis').querySelector(`[data-bla="${d}"]`).focus()}else if(b?.dataset.v2){bver=b.dataset.v2;stor();$('vis').querySelector(`[data-v2="${bver}"]`).focus()}});
+$('stor').addEventListener('click',e=>{const t=e.target,b=t.closest('button');e.stopPropagation();if(b?.hasAttribute('data-lukk'))return $('stor').close();const pl=t.closest('[data-p]');if(pl){e.preventDefault();$('stor').close();return velg(pl.dataset.p)}if(b?.dataset.bla){const d=b.dataset.bla;bla(+d);$('vis').querySelector(`[data-bla="${d}"]`).focus()}else if(b?.dataset.v2){bver=b.dataset.v2;stor();$('vis').querySelector(`[data-v2="${bver}"]`).focus()}});
 document.addEventListener('keydown',e=>{if($('stor').open&&gruppe().length>1&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();bla(e.key==='ArrowLeft'?-1:1)}});
 const panel=()=>{const s=$('side'),p=P[valgt];if(!p){s.hidden=true;return}
  const n=nr(p.id),a=ane(p),k=kv(p);if(p.samme){valgt=p.samme;panel();$('side').querySelector('.slekt').insertAdjacentHTML('afterend','<p class="tvil">Står flere steder i treet, fordi to av grenene møtes i samme person.</p>');return}const so=a?sosk(p.id):[];
@@ -404,9 +422,24 @@ const ledd=()=>{const G=[...new Set(L.map(p=>p.gen))];$('leddinn').innerHTML=G.m
 const hullv=()=>{$('hullinn').innerHTML=hull.map(g=>`<h2>${E(g.t)}</h2><p>${E(g.i)}</p>${g.d.map(([s,p])=>`${g.d.length>1?`<h3 class="gt">${E(s)}</h3>`:''}<ul class="hl">${p.map(([t,id,x])=>`<li>${lenkeNavn(t,id)}<span>${tx(x)}</span></li>`).join('')}</ul>`).join('')}`).join('')};
 
 /* styring */
-const fane=v=>{visning=v;for(const b of $('faner').children)b.setAttribute('aria-selected',b.dataset.v===v);for(const i of['tre','ledd','kart','hull'])$(i).hidden=i!==v;$('knapper').hidden=$('ghode').hidden=v!=='tre';if(v!=='tre')$('tomt').hidden=true;if(v==='tre')tegn();if(v==='ledd')ledd();if(v==='kart')kart();if(v==='hull')hullv()};
+const FANER=['tre','hist','galleri','ledd','kart','hull'];
+/* historien og bildegalleriet */
+let EKSTRA=null,hvem=hent('slekt-hist','2'),gsort=hent('slekt-gal','t');const gapne=new Set(['t1','g2']);
+const TEMA=['','Knut og Anette med familien','Portretter','Familier og grupper','Hjem, gårder og steder','Kirker og prestegårder','Båter og sjøliv','Avisutklipp, brev og dokumenter','Gravsteiner og minner'];
+const bobj=(f,id)=>P[id].bilder.find(b=>b.fil===f),mimg=(f,w,h,t)=>`<img ${lsrc(BILDE[f+'-m']||'',w,h)} width="${w}" height="${h}" alt="${E(t)}">`;
+const apneGal=(l,i)=>{galB=l.map(x=>({...bobj(x.f,x.e),hvem:x.p||[x.e]}));bnr=i;bver=l[i].ai?'f':'o';stor()};
+const galliste=k=>EKSTRA.gal.filter(x=>gsort+(gsort==='t'?x.t:x.g)===k).sort((a,b)=>(a.s<b.s)-(a.s>b.s));
+const rute=k=>{const l=galliste(k),del=s=>{const a=l.map((x,i)=>[x,i]).filter(([x])=>x.s===s);return a.length?(l.some(x=>x.s!==s)&&k!=='t1'?`<h3 class="gdel">Slekta til ${s==='K'?'Knut':'Anette'}</h3>`:'')+`<div class="rute">${a.map(([x,i])=>`<button data-gk="${k}" data-gi="${i}" style="--r:${Math.min(2.1,Math.max(.72,x.w/x.h)).toFixed(2)};--y:${x.h>1.5*x.w?0:25}%">${mimg(x.f,x.w,x.h,'')}<span>${E(x.n)}${x.a?` <small>${E(x.a)}</small>`:''}</span></button>`).join('')}</div>`:''};return del('K')+del('A')};
+const galv=()=>{const n={};for(const x of EKSTRA.gal){const k=gsort==='t'?x.t:x.g;n[k]=(n[k]||0)+1}
+ $('galinn').innerHTML=`<div class="velger" role="group" aria-label="Sorter bildene"><button data-gs2="t" aria-pressed="${gsort==='t'}">Etter tema</button><button data-gs2="g" aria-pressed="${gsort==='g'}">Etter generasjon</button></div><p class="ghjelp">${EKSTRA.gal.length} bilder. De fleste er fargelagt med AI. Trykk på et bilde for å se det stort, og velg «Original» for å se det ekte bildet.</p>`+Object.keys(n).map(Number).sort((a,b)=>a-b).map(k=>{const id=gsort+k,o=gapne.has(id),t=gsort==='t'?TEMA[k]:k===99?TEMA[8]:k===10?'Enda eldre':k===1?'Barn, barnebarn og oldebarn':k===2?'Knut og Anette, med søsken':leddnavn(k);return`<details class="gd" data-gal="${id}"${o?' open':''}><summary><i class="tegn"></i><span><h2>${E(t)}</h2><p>${n[k]} bilder</p></span><b></b></summary><div>${o?rute(id):''}</div></details>`}).join('')};
+$('galinn').addEventListener('toggle',e=>{const d=e.target,k=d.dataset?.gal;if(!k)return;const i=d.lastElementChild;if(d.open){gapne.add(k);if(!i.firstChild)i.innerHTML=rute(k)}else{gapne.delete(k);i.innerHTML=''}},true);
+$('galinn').addEventListener('click',e=>{const s=e.target.closest('[data-gs2]'),b=e.target.closest('[data-gk]');if(s){gsort=s.dataset.gs2;lagre('slekt-gal',gsort);galv();$('galinn').querySelector(`[data-gs2=${gsort}]`).focus()}else if(b)apneGal(galliste(b.dataset.gk),+b.dataset.gi)});
+const kap=(k,j)=>`<div class="hkap"><h3>${E(k.t)}</h3>${k.p.map(t=>`<p>${tx(t)}</p>`).join('')}${k.rekke?`<ol class="rekke">${k.rekke.map(i=>`<li><button data-p="${i}">${E(P[i].navn)}<small>${E(liv(P[i]))}</small></button></li>`).join('')}</ol>`:''}${(k.p2||[]).map(t=>`<p>${tx(t)}</p>`).join('')}<div class="hbil">${k.b.map(([f],i)=>{const x=EKSTRA.f[f];return`<button data-hk="${j}" data-hi="${i}" aria-label="Vis stort: ${E(x.n)}">${mimg(f,x.w,x.h,'')}<span style="max-width:${Math.max(150,Math.round(210*x.w/x.h))}px">${E(x.n)}</span></button>`}).join('')}</div></div>`;
+const histv=()=>{const H=EKSTRA.hist,h=H[hvem]||H[2];$('histinn').innerHTML=`<div class="velger" role="group" aria-label="Velg slekt">${[['2','Knuts slekt'],['3','Anettes slekt'],['m','Der de møttes']].map(([k,t])=>`<button data-hv="${k}" aria-pressed="${H[k]===h}">${t}</button>`).join('')}</div><div class="hist"><h2>${E(h.t)}</h2>${h.i?`<p class="ingr">${E(h.i)}</p>`:''}${h.tall?`<ul class="htall">${h.tall.map(([n,t])=>`<li><b>${n}</b> ${E(t)}</li>`).join('')}</ul>`:''}${h.k.map(kap).join('')}${h.folk?`<div class="hkap"><h3>Flere verdt å lese om</h3><ul class="hfolk">${h.folk.map(([i,t])=>`<li>${lenkeNavn(P[i].navn,i)} <span class="slekt">${E(liv(P[i]))}</span><br>${E(t)}</li>`).join('')}</ul></div>`:''}${h.u?`<div class="hkap"><h3>Hva er usikkert?</h3><p>${tx(h.u)}</p><div class="velger"><button data-tilhull>Se alt som er usikkert</button></div></div>`:''}</div>`};
+$('histinn').addEventListener('click',e=>{const t=e.target,v=t.closest('[data-hv]'),b=t.closest('[data-hk]');if(v){hvem=v.dataset.hv;lagre('slekt-hist',hvem);histv();$('hist').scrollTop=0;$('histinn').querySelector(`[data-hv="${hvem}"]`).focus({preventScroll:true})}else if(t.closest('[data-tilhull]')){fane('hull');history.replaceState(null,'','#hull');$('hull').scrollTop=0}else if(b){const H=EKSTRA.hist,k=(H[hvem]||H[2]).k,l=k.flatMap(x=>x.b.map(([f])=>EKSTRA.f[f]));let n=+b.dataset.hi;for(let i=0;i<+b.dataset.hk;i++)n+=k[i].b.length;apneGal(l,n)}});
+const fane=v=>{visning=v;for(const b of $('faner').children)b.setAttribute('aria-selected',b.dataset.v===v);for(const i of FANER)$(i).hidden=i!==v;$('faner').querySelector(`[data-v=${v}]`)?.scrollIntoView({block:'nearest',inline:'nearest'});$('knapper').hidden=$('ghode').hidden=v!=='tre';if(v!=='tre')$('tomt').hidden=true;if(v==='tre')tegn();if(v==='ledd')ledd();if(v==='kart')kart();if(v==='hull')hullv();if(v==='hist')histv();if(v==='galleri')galv()};
 const velg=(id,hopp)=>{valgt=id&&P[id]?id:null;panel();if(visning==='tre'){for(const e of $('flate').querySelectorAll('.valgt'))e.classList.remove('valgt');if(valgt)for(const e of $('flate').querySelectorAll(`[data-p="${CSS.escape(valgt)}"]`))if(!e.matches('.bk:not([data-egen])'))e.classList.add('valgt')}const h=valgt?'#p-'+valgt.replace(/\./g,'-'):'#'+visning;if(!hopp&&location.hash!==h)history.pushState(null,'',h)};
-const fraHash=()=>{const m=location.hash.match(/^#p-(.+)$/);if(m){const id=L.find(p=>p.id.replace(/\./g,'-')===m[1])?.id;if(id){velg(id,1);if(visning==='tre')visI(id);return}}velg(null,1);if(['tre','ledd','kart','hull'].includes(location.hash.slice(1)))fane(location.hash.slice(1))};
+const fraHash=()=>{const m=location.hash.match(/^#p-(.+)$/);if(m){const id=L.find(p=>p.id.replace(/\./g,'-')===m[1])?.id;if(id){velg(id,1);if(visning==='tre')visI(id);return}}velg(null,1);if(FANER.includes(location.hash.slice(1)))fane(location.hash.slice(1))};
 document.addEventListener('click',e=>{const t=e.target,p=t.closest('[data-p]'),f=t.closest('[data-f]'),s=t.closest('[data-s]'),k=t.closest('[data-k]'),b=t.closest('[data-b]'),st=t.closest('[data-sted]'),q=t.closest('[data-kz]'),gs=t.closest('[data-gs]'),gv=t.closest('[data-gv]');
  if(t.closest('[data-barna]')){const T=$('tre'),q=NODER.find(q=>q.n===1);const v=(24+VX+KB+GX-14)*z;return T.scrollTo({left:T.scrollLeft<v+30?0:v,top:(q.cy+KH/2)*z-T.clientHeight/2,behavior:'smooth'})}
  if(gs)return helGen(+gs.dataset.gs,false);if(gv)return helGen(+gv.dataset.gv,true);
@@ -414,7 +447,7 @@ document.addEventListener('click',e=>{const t=e.target,p=t.closest('[data-p]'),f
  else if(f){const n=+f.dataset.f;behold(`[data-f="${n}"]`,()=>{if(aapF.has(n))aapF.delete(n);else aapF.add(n)})}
  else if(s){const n=s.dataset.s;behold(`[data-s="${n}"]`,()=>{if(aapS.has(n))aapS.delete(n);else aapS.add(n)})}
  else if(k){e.preventDefault();$('kilde-'+k.dataset.k)?.scrollIntoView({block:'center'})}
- else if(b){bnr=+b.dataset.b;bver=b.dataset.ver||(b.closest('.bliste')?'b':'o');stor()}
+ else if(b){galB=null;bnr=+b.dataset.b;bver=b.dataset.ver||(b.closest('.bliste')?'b':'o');stor()}
  else if(t.closest('[data-liste]')){bliste=!bliste;$('bilder').outerHTML=bilder(P[valgt]);$('bilder').querySelector('[data-liste]').focus()}
  else if(st){ksted=st.dataset.sted;kart()}
  else if(q)kz(+q.dataset.kz);
@@ -445,7 +478,7 @@ $('sokknapp').onclick=()=>sokvis($('sokknapp').textContent==='Søk');
 $('sok').onfocus=e=>e.target.value.length>1&&e.target.oninput(e);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stor').open){$('treff').hidden=true;if(!$('side').hidden)velg(null)}});
 addEventListener('popstate',fraHash);addEventListener('hashchange',fraHash);const ro=new ResizeObserver(()=>{if(visning==='kart'&&land)kart()});ro.observe($('kart'));
-fetch('slekt.bin').then(r=>{if(!r.ok)throw r.status;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()}).then(async x=>{await lagerklar;const a=x.personer,b=x.land,c=x.usikkert,d=x.bilder;L=a;land=b;hull=c;BILDE=d;P['1']={id:'1',type:'flokk',navn:'Barna til Knut og Anette',gen:1};for(const p of L)P[p.id]=p;
+fetch('slekt.bin').then(r=>{if(!r.ok)throw r.status;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()}).then(async x=>{await lagerklar;const a=x.personer,b=x.land,c=x.usikkert,d=x.bilder,x5=x.historie;EKSTRA=x5;EKSTRA.f=Object.fromEntries(x5.gal.map(x=>[x.f,x]));L=a;land=b;hull=c;BILDE=d;P['1']={id:'1',type:'flokk',navn:'Barna til Knut og Anette',gen:1};for(const p of L)P[p.id]=p;
  const sy=L.filter(p=>ane(p)&&p.kobling!=='usikker').map(p=>+aar(p.fodt?.dato)).filter(Boolean);$('under').textContent=`${L.filter(p=>!p.samme).length} personer i ${new Set(L.map(p=>p.gen)).size} generasjoner. De eldste er født rundt ${Math.min(...sy)}`;
  fane('tre');tilKnut();fraHash();lagknapp();setTimeout(lagreAlt,1500)}).catch(e=>{$('under').textContent='Kunne ikke hente slekta. Last siden på nytt.';console.error(e)});
 }
