@@ -11,7 +11,7 @@
 <title>Anettes Ess</title>
 <script>
 // Feil vises i en rute nederst på skjermen, så de kan leses og fotograferes uten utviklerverktøy. Trykk på ruten for å lukke den.
-(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 53). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
+(function(){var n=0;function vis(t){try{if(++n>8)return;var b=document.getElementById('feilboks');if(!b){b=document.createElement('div');b.id='feilboks';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;color:#000;border:3px solid #c00;border-radius:10px;padding:10px 12px;font:15px/1.4 -apple-system,Arial,sans-serif;max-height:50%;overflow:auto;white-space:pre-wrap;word-break:break-word';b.onclick=function(){b.parentNode.removeChild(b)};(document.body||document.documentElement).appendChild(b);b.textContent='Noe gikk galt (utgave 54). Ta et skjermbilde av denne ruten og send det til Anders.'}b.textContent+='\n\u2022 '+t}catch(_){}}
 var kort=function(u){return String(u||'').split('?')[0].split('/').slice(-2).join('/')};
 window.addEventListener('error',function(e){var el=e.target&&e.target!==window?e.target:null;if(el&&(el.src||el.href)){vis('Kunne ikke hente '+kort(el.src||el.href));return}vis((e.message||'Ukjent feil')+(e.filename?'  ['+kort(e.filename)+':'+e.lineno+':'+e.colno+']':''))},true);
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;vis('Løfte avvist: '+(r&&(r.stack||r.message)||r))});
@@ -131,6 +131,8 @@ body.noanim .c,body.noanim .fl{transition:none!important;animation:none!importan
 @keyframes pop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
 #msg{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;font-size:18px;padding:12px 20px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5000;width:max-content;max-width:90vw;text-align:center}
 #msg.on{opacity:1}
+#msg.hoy{bottom:auto;top:calc(env(safe-area-inset-top) + 92px)}
+.ic.ktny{box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 14px rgba(0,0,0,.35)}
 #fx{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:5500}
 #fx[hidden]{display:none}
 </style>
@@ -401,7 +403,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     </div>
   </div>
 </div>
-<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">53</div>
+<div id="utgmerke" aria-hidden="true" style="position:fixed;right:5px;bottom:3px;z-index:4000;font:11px/1 Arial,sans-serif;color:rgba(255,255,255,.5);pointer-events:none">54</div>
 <script src="decks.js"></script>
 <script src="felles/kort.js"></script>
 <script src="felles/skall.js"></script>

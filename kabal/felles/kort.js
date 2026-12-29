@@ -105,7 +105,7 @@ function snd(t){
   }catch(_){}
 }
 
-function toast(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),3000)}
+function toast(t,hoy){const m=$('msg');m.textContent=t;m.classList.toggle('hoy',!!hoy);m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),3000)}
 const DIM={};
 function warmDeck(){                          // tegnes på forhånd til seiersanimasjonen
   for(let id=0;id<52;id++){delete DIM[id];if(!dkOf(rank(id)))continue;const im=new Image();im.src=deckURI(rank(id),suit(id));DIM[id]=im}

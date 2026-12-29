@@ -13,6 +13,7 @@
     poeng: id => R.erJoker(id) ? 50 : R.rank(id) === 1 ? 20 : R.rank(id) >= 8 ? 10 : 5,
     innst: [
       { k: 'nJoker', t: 'Hvor mange jokere er med?', valg: [[4, '4 jokere'], [6, '6 jokere']], std: 4 },
+      { k: 'nye', h: 'Etter at du har lagt ned', t: 'Legge ned nye grupper', s: 'Når du har lagt ned det runden krever, kan du også legge ned nye tress og serier av kortene på hånden. Er dette av, kan du bare legge kort på gruppene som alt ligger på bordet.', std: false },
       { k: 'bytt', h: 'Jokere på bordet', t: 'Bytte ut joker', s: 'Når du har lagt ned, kan du bytte en joker på bordet mot kortet den står for. Jokeren får du på hånden.', std: true },
       { k: 'vent', t: 'Hvor lenge venter spillet på at du sier «Take it»?', s: 'Gjelder når du blir spurt om du vil ha kortet i kastebunken.', valg: [[5, '5 s'], [8, '8 s'], [15, '15 s'], [0, 'Til jeg svarer']], std: 8 },
       { k: 'maksRop', t: 'Hvor mange kort kan hver spiller få med «Take it» i en runde?', valg: [[0, 'Ingen grense'], [3, 'Høyst tre']], std: 0 }],
@@ -30,6 +31,7 @@
       + '<p><b>«Take it»:</b> når en annen har tur, og du ikke har lagt ned ennå, kan du si «Take it» hvis du vil ha det øverste kortet i kastebunken. Den som har tur, bestemmer. Enten tar den som har tur kortet selv, og da er det kortet som trekkes i den turen. Eller så får du kortet. Da må du også ta et straffekort fra stokken, så du får to nye kort, og den som har tur, trekker fra stokken. Vil flere ha kortet, går det til den som sitter nærmest etter den som har tur. Du kan ikke be om et kort du nettopp har kastet selv.</p>'
       + '<p><b>Å legge ned:</b> har du det kontrakten krever, kan du legge det åpent på bordet. Du må legge ned hele kontrakten på en gang, verken mer eller mindre. Det er lov å vente.</p>'
       + '<p><b>Å legge på:</b> når du har lagt ned, kan du i samme tur og i alle turer etterpå legge enkeltkort på det som ligger på bordet, både hos deg selv og hos de andre. En 7-er kan legges på en tress med 7-ere, og hjerter 8 på en serie som slutter på hjerter 7.</p>'
+      + '<p><b>Nye grupper:</b> når du har lagt ned det runden krever, kan du også legge ned en ny tress eller serie av kortene du har på hånden: velg kortene og trykk «Legg ned». Det er av når du starter, slik det er vanlig i dette spillet, og kan slås på under Regler.</p>'
       + '<p><b>Å bytte ut en joker:</b> ligger det en joker på bordet, og du har kortet den står for, kan du legge kortet ditt der og ta jokeren på hånden. Du må ha lagt ned først. Dette kan slås av under Regler i menyen.</p>'
       + '<p><b>Siste runde:</b> i runde sju må alle kortene på hånden være med når du legger ned. Da er du ferdig med en gang, uten å kaste.</p>'
       + '<p><b>Runden slutter</b> med en gang en spiller ikke har flere kort. De andre får straffepoeng for kortene de har igjen: 2 til 7 gir 5 poeng, 8 til konge gir 10, ess gir 20 og joker gir 50.</p>'

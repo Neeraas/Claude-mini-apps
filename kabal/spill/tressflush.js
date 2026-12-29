@@ -13,6 +13,7 @@
     poeng: id => R.erJoker(id) ? 20 : R.rank(id) === 1 || R.rank(id) >= 11 ? 10 : R.rank(id),
     innst: [
       { k: 'nJoker', t: 'Hvor mange jokere er med?', valg: [[4, '4 jokere'], [6, '6 jokere']], std: 4 },
+      { k: 'nye', h: 'Etter at du har lagt ned', t: 'Legge ned nye grupper', s: 'Når du har lagt ned det runden krever, kan du også legge ned nye tress og flush av kortene på hånden. Er dette av, kan du bare legge kort på gruppene som alt ligger på bordet.', std: true },
       { k: 'bytt', h: 'Jokere på bordet', t: 'Bytte ut joker', s: 'Når du har lagt ned, kan du bytte en joker på bordet mot et kort som passer der. Jokeren får du på hånden.', std: true }],
     hjelp: '<h3>Slik spiller du Tress og flush</h3>'
       + '<p><b>Mål:</b> spillet går over fem runder. I hver runde gjelder det å bli kvitt alle kortene på hånden. Kortene du sitter igjen med når en annen blir ferdig, gir deg straffepoeng. Den som har færrest poeng etter fem runder, vinner.</p>'
@@ -28,6 +29,7 @@
       + '<p><b>Å ta fra kastebunken:</b> de tre øverste kortene i kastebunken ligger i vifte, så du ser dem. I stedet for å trekke ett kort fra stokken kan du ta det øverste, de to øverste eller de tre øverste. Men for hvert kort du tar mer enn ett, må du også trekke ett kort fra stokken. Tar du to fra bunken, trekker du ett fra stokken i tillegg og får tre nye kort. Tar du tre, trekker du to i tillegg og får fem nye kort. Du kaster uansett bare ett kort.</p>'
       + '<p><b>Å legge ned:</b> har du det kontrakten krever, kan du legge det åpent på bordet. Du må legge ned hele kontrakten på en gang, verken mer eller mindre. Det er lov å vente.</p>'
       + '<p><b>Å legge på:</b> når du har lagt ned, kan du i samme tur og i alle turer etterpå legge enkeltkort på det som ligger på bordet, både hos deg selv og hos de andre. En 7-er kan legges på en tress med 7-ere, og en hvilken som helst hjerter på en flush i hjerter.</p>'
+      + '<p><b>Nye grupper:</b> når du har lagt ned det runden krever, kan du også legge ned en ny tress eller flush av kortene du har på hånden: velg kortene og trykk «Legg ned». Det er på når du starter, og kan slås av under Regler.</p>'
       + '<p><b>Å bytte ut en joker:</b> ligger det en joker i en tress eller flush på bordet, og du har et kort som passer der, kan du legge kortet ditt der og ta jokeren på hånden. Du må ha lagt ned først. Dette kan slås av under Regler i menyen.</p>'
       + '<p><b>Siste runde:</b> i runde fem må alle kortene på hånden være med når du legger ned. Da er du ferdig med en gang, uten å kaste.</p>'
       + '<p><b>Runden slutter</b> med en gang en spiller ikke har flere kort. De andre får straffepoeng for kortene de har igjen: joker gir 20 poeng, ess, knekt, dame og konge gir 10, og de andre kortene gir det tallet de viser.</p>'
