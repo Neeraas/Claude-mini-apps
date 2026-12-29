@@ -225,7 +225,9 @@
       if (G.phase === 'trekk') { S.toast(G.sperret ? 'Trekk et kort fra stokken først.' : 'Trekk et kort først.'); return; }
       if (G.phase !== 'spill') return;
       if (forslag || sp) { forslag = null; sp = null; valg = []; }
-      if (p.nede) valg = valg[0] === k ? [] : [k]; else if (!fjern(valg, k)) valg.push(k);
+      // Flere kort kan bare velges når hånden faktisk kan legges ned. Ellers er det ett kort om gangen, og det er kortet som skal kastes:
+      // et trykk på et annet kort bytter valget, så spilleren aldri blir stående med flere valgte kort og ingen «Kast»-knapp.
+      if (p.nede || !kontrakt(p)) valg = valg.length === 1 && valg[0] === k ? [] : [k]; else if (!fjern(valg, k)) valg.push(k);
       M.tegn();
     }
     function nedValgte(pi) {
