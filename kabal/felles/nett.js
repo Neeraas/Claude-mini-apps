@@ -12,7 +12,8 @@
   const husk = () => { try { if (rolle) localStorage.setItem(LAGER, JSON.stringify({ rolle, kode, navn, tid: Date.now() })); else localStorage.removeItem(LAGER); } catch (_) { } };
   const megler = () => { const m = S.hent('kort-megler'); return m && m.host ? m : {}; };        // uten oppsett brukes den åpne tjenesten til koblingsbiblioteket
   const nokkel = id => id + '-v1', spillNaa = () => { const g = S.naa(); return g && g.nettInn ? g : null; };
-  const inne = () => gjester.filter(g => g.c && g.c.open);
+  const inne = () => gjester.filter(g => g.c && g.c.open), tall = { be: 0, avvist: 0 };
+  const turI = (g, G) => g.nettTur ? g.nettTur() : G.turn;                                     // hvem som har lov til å sende stillingen nå
 
   /* ---------- stillingen: slik den sendes, og slik den ser ut på denne enheten ---------- */
   // Kopi slik den sendes og lagres: alle mennesker er mennesker, og plassene er vertens
@@ -34,7 +35,7 @@
     try {
       if (S.aktiv !== id) { S.hide('setm'); S.bytt(id); }
       lokal(d); const over = d.G.phase === 'over'; if (!over || !varOver) S.bord.lukk();
-      g.nettInn(d, over && !varOver); varOver = over; turFor = d.G.turn;
+      g.nettInn(d, over && !varOver); varOver = over; turFor = turI(g, d.G);
     } catch (e) { if (window.visFeil) window.visFeil('nett: ' + (e && (e.stack || e.message) || e)); }
     mottar = false; return true;
   }
@@ -56,7 +57,9 @@
       return true;
     }
     // Gjest: vertens spill lagres ikke på denne enheten. Trekket sendes bare hvis det var denne spillerens tur.
-    if (!mottar) { if (meg >= 0 && turFor === meg) { send(tilVert, { t: 'st', spill: g.id, d: kanon(v) }); turFor = v.G.turn; } else send(tilVert, { t: 'be' }); }
+    if (mottar) return true;
+    const eg = g.nettEgen && g.nettEgen(); if (eg) { send(tilVert, { t: 'gj', a: eg }); return true; }      // noe alle gjør samtidig: bare egne kort sendes
+    if (meg >= 0 && turFor === meg) { send(tilVert, { t: 'st', spill: g.id, d: kanon(v) }); turFor = turI(g, v.G); } else { tall.be++; send(tilVert, { t: 'be' }); }
     return true;
   }
 
@@ -75,7 +78,7 @@
     if (m.t === 'st') {
       const sp = spillNaa(), G = sp && sp.stilling(); if (!sp || m.spill !== sp.id || !G || !m.d || !m.d.G) { stillingTil(c); return; }
       const hvem = G.players.findIndex(p => p.eier === g.tok);
-      if (hvem < 0 || hvem !== G.turn || G.phase === 'over') { stillingTil(c); return; }              // ikke denne spillerens tur: send riktig stilling tilbake
+      if (hvem < 0 || hvem !== turI(sp, G) || G.phase === 'over') { tall.avvist++; stillingTil(c); return; }              // ikke denne spillerens tur: send riktig stilling tilbake
       if (!settInn(sp.id, m.d)) { stillingTil(c); return; }
       const d = kanon(m.d); try { localStorage.setItem(nokkel(sp.id), JSON.stringify(d)); } catch (_) { }
       kringkast({ t: 'st', spill: sp.id, d }, c);
@@ -176,7 +179,7 @@
 
   S.nett = {
     get aktiv() { return !!rolle; }, get vert() { return rolle === 'vert'; }, get gjest() { return rolle === 'gjest'; }, get kode() { return kode; }, lagre,
-    gjor: a => send(tilVert, { t: 'gj', a }),
+    gjor: a => send(tilVert, { t: 'gj', a }), tall,
     status: () => rolle === 'vert' ? 'Du er vert for bord ' + kode + (gjester.length ? ', ' + gjester.length + ' med' : '') : rolle === 'gjest' ? 'Du er med på bord ' + kode : 'Spill mot andre på hver deres enhet',
     // Spillerne når verten starter en runde: verten, gjestene som er inne, og maskiner på resten av plassene
     liste(o, n, maks, seter) {

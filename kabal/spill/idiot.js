@@ -67,8 +67,10 @@
     if (NAMES[v]) return (n === 1 ? (v === 14 ? 'et ' : 'en ') : tall + ' ') + NAMES[v][n === 1 ? 0 : 1];
     return n === 1 ? 'en ' + v + '-er' : tall + ' ' + v + '-ere';
   }
-  const isYou = p => p.human && humans() === 1;
-  const humans = () => G.players.filter(p => p.human).length;
+  // her: et menneske som sitter ved denne enheten. Ved spill på nett er de andre menneskene «fjern» og tegnes som motspillere.
+  const her = p => !!p && p.human && !p.fjern;
+  const isYou = p => her(p) && humans() === 1;
+  const humans = () => G.players.filter(her).length;
   const subj = p => isYou(p) ? 'Du' : p.name;
 
   /* ---------- regler ---------- */
@@ -190,6 +192,7 @@
     return d;
   }
   function newRound() {
+    if (K.nett && K.nett.gjest) { K.toast('Det er verten som starter en ny runde.', 1); return; }
     const list = B.liste();
     const ps = seatsFor(list).map(p => ({ ...p, hand: [], up: [], down: [], place: 0 }));
     const d = shuffle();
@@ -219,6 +222,7 @@
     const rest = tied.filter(i => G.players[i].seat !== setup.lastStart);
     if (setup.lastStart && rest.length === 1) { begin(rest[0], 'Likt laveste kort, men begynte ikke sist, og begynner'); return; }
     if (rest.length) tied = rest;
+    if (K.nett && K.nett.aktiv) { G.tied = tied; G.lowT = lowT; toss('Likt laveste kort' + (lowT ? ' (' + lowT + ')' : '') + ', og trekningen avgjorde'); return; }   // på nett stemmes det ikke
     G.phase = 'vote'; G.tied = tied; G.lowT = lowT; votes = [];
     showVote();
   }
@@ -469,14 +473,14 @@
   }
   function schedule() {
     clearTimeout(aiT);
-    if (!G || G.phase !== 'play' || busy || K.aktiv !== 'idiot') return;
+    if (!G || G.phase !== 'play' || busy || K.aktiv !== 'idiot' || K.nett && K.nett.gjest) return;   // på nett er det verten som kjører maskinene
     if (!G.players[G.turn].human) aiT = setTimeout(aiMove, K.anim() ? 2000 : 900);
   }
 
   /* ---------- menneskelig spiller ---------- */
   function activeHuman() {
     if (!G) return -1;
-    if (G.phase === 'play' && G.players[G.turn].human) return G.turn;
+    if (G.phase === 'play' && her(G.players[G.turn])) return G.turn;
     return -1;
   }
   function swapCards(p, a, b) {                 // bytt et håndkort med et åpent bordkort
@@ -491,7 +495,7 @@
     if (busy || !G) return;
     const oi = ownerOf(id);
     if (G.phase === 'swap') {
-      const p = G.players[oi]; if (!p || !p.human || p.ready || p.down.includes(id)) return;
+      const p = G.players[oi]; if (!her(p) || p.ready || p.down.includes(id)) return;
       K.audio();
       const s = swapSel[oi];
       if (s != null && s !== id && swapCards(p, s, id)) delete swapSel[oi];
@@ -541,7 +545,7 @@
   const now = () => Date.now();
   function dragSet(oi, id) {                    // hvilke kort følger med når dette kortet dras?
     const p = G.players[oi], z = zoneOfId(p, id);
-    if (G.phase === 'swap') return p.human && !p.ready && z !== 'down' ? [id] : null;
+    if (G.phase === 'swap') return her(p) && !p.ready && z !== 'down' ? [id] : null;
     if (G.phase !== 'play' || oi !== activeHuman() || G.peek != null) return null;
     if (z === 'down') return zoneOf(p) === 'down' ? [id] : null;
     if (sel.includes(id)) return sel.slice();
@@ -628,7 +632,7 @@
     const c = e.target.closest('.ic'); if (c) { onCard(+c.dataset.id); return; }
     const b = e.target.closest('button[data-a]'); if (!b || busy) return;
     const hi = activeHuman(); const a = b.dataset.a;
-    if (a === 'ready') { const k = +b.dataset.p, p = G.players[k]; p.ready = !p.ready; delete swapSel[k]; if (G.players.every(q => q.ready)) startPlay(); render(); save(); }
+    if (a === 'ready') { const k = +b.dataset.p, p = G.players[k]; p.ready = !p.ready; delete swapSel[k]; if (G.players.every(q => q.ready) && !(K.nett && K.nett.gjest)) startPlay(); render(); save(); }      // på nett er det verten som starter spillet
     else if (hi < 0) return;
     else if (a === 'play') playSel();
     else if (a === 'take') pickUp(hi);
@@ -661,7 +665,7 @@
   const SMALL = 0.62;                                 // bordkort i forhold til håndkort
   function geo() {
     const W = stage.clientWidth, H = stage.clientHeight, P = G.players;
-    const has = s => P.some(p => p.seat === s), hum = s => P.some(p => p.seat === s && p.human);
+    const has = s => P.some(p => p.seat === s), hum = s => P.some(p => p.seat === s && her(p));
     const side = s => s === 'left' || s === 'right';
     const swap = G.phase === 'swap';
     const cwOf = (s, sc) => hum(s) ? sc : Math.round(sc * .6);
@@ -693,7 +697,7 @@
     for (const p of P) {
       const s = p.seat, cw = cwOf(s, sc), tcw = Math.round(cw * SMALL);
       o.seats[s] = { cw, ch: Math.round(cw * 1.4), tcw, tch: Math.round(tcw * 1.4), T: T(s, sc), side: side(s),
-        span: side(s) ? H - 8 : W - tl - tr - 16, human: p.human };
+        span: side(s) ? H - 8 : W - tl - tr - 16, human: her(p) };
     }
     o.cx = tl + (W - tl - tr) / 2; o.cy = tt + (H - tt - tb) / 2; const pad = s => hum(s) ? 20 : 0;                      // knappene stikker litt ut over kantlinjen
     o.reg = { t: tt + pad('top'), b: H - tb - pad('bottom'), l: tl + pad('left'), r: W - tr - pad('right') };
@@ -721,7 +725,7 @@
     e.className = e.className.replace(/\b(can|dim|selc|gone)\b/g, '').replace(/\s+/g, ' ') + (cls ? ' ' + cls : '');
   }
   function seatRect(seat) { const s = L.seats[seat]; return s; }
-  const showHand = p => p.human && (!B.skjul || humans() === 1 || G.phase === 'over' || G.phase === 'swap' || G.phase === 'vote' || G.players.indexOf(p) === activeHuman());
+  const showHand = p => her(p) && (!B.skjul || humans() === 1 || G.phase === 'over' || G.phase === 'swap' || G.phase === 'vote' || G.players.indexOf(p) === activeHuman());
 
   // Menneske: hånden midtstilt helt nederst (mot kanten), bordkortene i en mindre rad over.
   // I byttefasen er bordkortene like store som håndkortene. Når hånden er tom, flytter bordkortene ned og blir store.
@@ -803,20 +807,20 @@
     // sete-bakgrunner og navnelister
     for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove();
     P.forEach((p, pi) => {
-      const s = L.seats[p.seat], rot = ROT[p.seat], on = (G.phase === 'play' && G.turn === pi) || (G.phase === 'swap' && p.human && !p.ready);
+      const s = L.seats[p.seat], rot = ROT[p.seat], on = (G.phase === 'play' && G.turn === pi) || (G.phase === 'swap' && her(p) && !p.ready);
       // bakgrunn
       const bg = document.createElement('div'); bg.className = 'seatbg' + (on ? ' on' : '');
       const [bx, by] = toG(p.seat, 0, s.T / 2);
       bg.style.cssText = 'width:' + s.span + 'px;height:' + (s.T - 6) + 'px;left:' + (bx - s.span / 2) + 'px;top:' + (by - (s.T - 6) / 2) + 'px;transform:rotate(' + rot + 'deg)';
       stage.appendChild(bg);
-      const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (p.human ? ' hum' : ' cpu') + (!p.human && s.side ? ' col' : '');
+      const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (her(p) ? ' hum' : ' cpu') + (!her(p) && s.side ? ' col' : '');
       bar.innerHTML = seatHTML(p, pi, on);
-      if (!p.human && s.side) bar.style.width = (s.T - 12) + 'px';
+      if (!her(p) && s.side) bar.style.width = (s.T - 12) + 'px';
       stage.appendChild(bar);
       const z = zoneOf(p), myTurn = pi === hi, vis = showHand(p);
       const hand = p.hand.slice().sort((a, b) => VAL(a) - VAL(b) || a - b), n = hand.length;
       const cw = s.cw, ch = s.ch;
-      if (p.human) layHuman(p, s, rot, bar, { pi, z, myTurn, vis, hand, n, cw, ch });
+      if (her(p)) layHuman(p, s, rot, bar, { pi, z, myTurn, vis, hand, n, cw, ch });
       else layCpu(p, s, bar, { z, hand, n, cw, ch });
     });
     // midten: kortstokk, bunke, brente kort
@@ -836,7 +840,7 @@
     const n = G.pile.length;
     if (lifting) liftPile(lifting); else G.pile.forEach((id, k) => {
       const back = n - 1 - k, show = back < 4, jit = (id * 37 % 11 - 5), st = B.hint ? .16 : .05;
-      place(id, px - (show ? back : 3) * pw * st, L.cy, jit, pw, 200 + k, true, G.fresh && G.fresh.includes(id) && !G.players[G.turn].human ? 'fresh' : '');
+      place(id, px - (show ? back : 3) * pw * st, L.cy, jit, pw, 200 + k, true, G.fresh && G.fresh.includes(id) && !her(G.players[G.turn]) ? 'fresh' : '');
     });
     // utstikket bunke til høyre: med baksiden opp og litt rotete
     const thrown = throwQ; throwQ = false;
@@ -864,8 +868,8 @@
     hit.classList.toggle('take', G.phase === 'play' && hm >= 0 && !busy && !G.cont && G.peek == null && n > 0 && !sel.length && zoneOf(G.players[hm]) !== 'down' && !hasLegal(G.players[hm]) && B.hint);
     // beskjed i midten, vendt mot den som har tur
     const msg = $('iMsg');
-    const ap = G.phase === 'swap' ? G.players.find(p => p.human) : G.phase === 'play' ? G.players[G.turn] : null;
-    const reader = ap && ap.human ? ap : (G.players.find(p => p.human) || G.players[0]);
+    const ap = G.phase === 'swap' ? G.players.find(her) : G.phase === 'play' ? G.players[G.turn] : null;
+    const reader = her(ap) ? ap : (G.players.find(her) || G.players[0]);
     const seat = reader.seat, rr = ROT[seat], vert = rr === 90 || rr === -90;
     msg.innerHTML = '<span class="l1"></span>';
     msg.querySelector('.l1').textContent = hintText(ap);
@@ -911,7 +915,7 @@
     schedule();
   }
   function hintText(ap) {
-    if (!B.hint || !ap || !ap.human || busy) return '';
+    if (!B.hint || !ap || busy) return ''; if (ap.fjern) return 'Venter på ' + ap.name + '.'; if (!ap.human) return '';
     if (G.phase === 'swap') return (humans() > 1 ? 'Alle bytter samtidig: dra' : 'Dra') + ' et kort fra hånden til et kort på bordet, eller trykk på begge. Trykk «Klar» når du er ferdig.';
     if (G.phase !== 'play') return '';
     if (G.peek != null) return blindOK(VAL(G.peek)) ? (G.cont === 'flip' ? 'Kortet passer. Legg det på bunken, eller la det ligge åpent til neste tur.' : 'Kortet passer. Legg det på bunken, eller ta det inn på hånden.') : G.cont === 'flip' ? 'Kortet passer ikke, så det blir liggende til neste tur.' : 'Kortet passer ikke, så du tar opp bunken.';
@@ -925,7 +929,7 @@
     return 'Legg ' + need() + '.' + (canSer ? ' Trykk «' + serName(canSer) + '» for å legge hele serien.' : '') + (ch ? ' Eller trykk på kortstokken for sjansekort.' : '');
   }
   function turnText(p) {
-    if (!p.human) return p.name + ' sin tur';
+    if (!her(p)) return p.name + ' sin tur';
     const nm = isYou(p) ? '' : ', ' + p.name;
     return 'Din tur' + nm;
   }
@@ -934,7 +938,7 @@
     const cnt = p.hand.length + ' på hånden';
     let h = '<span class="nm">' + esc(p.name) + (p.place ? ' · ' + (p.place === G.players.length ? 'Idiot' : p.place + '. plass') : '') + '</span>';
     const act = B.aktivitet && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
-    if (!p.human) return h + '<span class="ct">' + (on && G.phase === 'play' ? 'tenker …' : cnt) + '</span>' + act;
+    if (!her(p)) return h + '<span class="ct">' + (on && G.phase === 'play' ? (p.fjern ? 'har tur …' : 'tenker …') : p.fjern && G.phase === 'swap' ? (p.ready ? 'er klar' : 'bytter kort …') : cnt) + '</span>' + act;
     // Mennesker: én knapp på kantlinjen. Den viser turen, og blir til handlingen når du har valgt noe.
     const many = humans() > 1, btn = (a, txt, go, extra) => '<button type="button" data-a="' + a + '"' + (go ? ' class="go"' : '') + (extra || '') + '>' + txt + '</button>';
     const rd = ' data-p="' + pi + '"';
@@ -1021,7 +1025,7 @@
   $('iPlB').onclick = () => B.aapne();
   $('iRuleB').onclick = () => B.hjelp();
   $('iOptB').onclick = () => Spill.meny();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ setup, G })); } catch (_) { } }
+  function save() { const v = { setup, G }; if (K.nett && K.nett.lagre(KEY, v)) return; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) { } }
   function saveSetup() { save(); }
   function load() {
     try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.setup) { for (const r in DEF_RULES) if (d.setup.rules && r in d.setup.rules) setup.rules[r] = d.setup.rules[r]; setup.lastStart = d.setup.lastStart; } if (d && d.G && d.G.players) G = d.G; } catch (_) { }
@@ -1054,6 +1058,21 @@
     },
     leave() { clearTimeout(aiT); hideAll(); },
     live: mine, has: () => !!G, newRound, render() { if (G) render(); }, regler: 'rules',
+    /* Spill på nett. Byttingen før start gjør alle samtidig: da sender hver enhet bare sine egne kort (nettEgen), og verten setter dem inn (nettGjor).
+       Under spillet er det den som har tur, som sender stillingen. */
+    stilling: () => G, nettTur: () => G && G.phase === 'play' ? G.turn : -1,
+    nettEgen() { if (!G || G.phase !== 'swap') return null; const p = G.players.find(her); return p ? { bytt: { hand: p.hand.slice(), up: p.up.slice(), slot: p.slot, ready: !!p.ready } } : null; },
+    nettGjor(hvem, a) {
+      const p = G && G.players[hvem], b = a && a.bytt; if (!p || !b || G.phase !== 'swap' || !Array.isArray(b.hand) || !Array.isArray(b.up) || b.up.length !== 3) return;
+      const sort = l => l.slice().sort((x, y) => x - y).join(); if (sort(b.hand.concat(b.up)) !== sort(p.hand.concat(p.up))) return;       // bare spillerens egne kort, i ny rekkefølge
+      p.hand = b.hand.slice(); p.up = b.up.slice(); if (b.slot && typeof b.slot === 'object') p.slot = b.slot; p.ready = !!b.ready;
+      if (G.players.every(q => q.ready)) startPlay(); render(); save();
+    },
+    nettInn(d, nySlutt) {
+      clearTimeout(aiT); busy = false; sel = []; lifting = null; throwQ = false; airQ = []; votes = []; $('iVote').hidden = true;
+      if (d.setup) setup.lastStart = d.setup.lastStart; G = d.G; if (G.phase === 'swap') G.players.forEach(p => { if (p.ready == null) p.ready = !p.human; });
+      stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); schedule(); if (nySlutt) showEnd();
+    },
     rename(seat, name, human) { const q = mine() && G.players.find(p => p.seat === seat); if (q && q.human === human) { q.name = name; if (!busy) render(); save(); } },
     level(seat, v) { const q = mine() && G.players.find(p => p.seat === seat); if (q) { q.lvl = v; save(); } },
     repaint() { paintFaces(); els.forEach(e => e._cw = 0); if (G && Spill.aktiv === 'idiot') render(); }
