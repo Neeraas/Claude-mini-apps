@@ -8,7 +8,7 @@ const les = f => fs.readFileSync(path.join(R, f), 'utf8'), spill = {};
 for (const f of fs.readdirSync(path.join(R, 'spill'))) { const n = f.replace(/(-[a-z]+)?\.js$/, ''); (spill[n] = spill[n] || []).push(f); }
 const navn = Object.keys(spill), feil = []; const uten = t => t.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
 const ORD = n => new RegExp("\\b(" + [n, n[0].toUpperCase() + n.slice(1), n.toUpperCase()].join('|') + ")(?=[A-Z_'\"`.\\-]|\\b)");
-const EGET = { kabal: ['kabal-v2', 'kabal-v1', 'kabal-hist'], idiot: ['idiot-v1'], olsen: ['olsen-v1'], pyramide: [], frikabal: [], casino: ['casino-v1'], gin: ['gin-v1'], takeit: ['takeit-v1'], tressflush: ['tressflush-v1'] };
+const EGET = { kabal: ['kabal-v2', 'kabal-v1', 'kabal-hist'], idiot: ['idiot-v1'], olsen: ['olsen-v1'], pyramide: [], frikabal: [], casino: ['casino-v1'], gin: ['gin-v1'], takeit: ['takeit-v1'], tressflush: ['tressflush-v1'], brikker: ['brikker-v1'] };
 const ramme = new Set([...les('index.html').matchAll(/\bid="([\w-]+)"/g)].map(m => m[1]));
 for (const n of navn) for (const f of spill[n]) {
   const t = uten(les('spill/' + f));

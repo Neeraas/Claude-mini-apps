@@ -99,12 +99,12 @@
   function fliser() {
     const gr = [['solo', 'For én'], ['bord', 'For flere, eller mot maskinen']];
     $('gtiles').innerHTML = gr.map(([t, n]) => '<h3>' + n + '</h3><div class="gtiles">' + liste.filter(g => g.type === t).map(g => {
-      const [r, s] = g.kort.split('-');
-      return '<button type="button" class="gtile" data-g="' + g.id + '"><img src="' + S.deckURI(+r, +s, 1) + '" alt=""><b>' + g.navn + '</b><small>' + g.om + '</small></button>';
+      const [r, s] = (g.kort || '1-0').split('-');
+      return '<button type="button" class="gtile" data-g="' + g.id + '"><img src="' + (g.bilde || S.deckURI(+r, +s, 1)) + '" alt=""><b>' + g.navn + '</b><small>' + g.om + '</small></button>';
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 58;                                                        // samme tall som VERSJON i sw.js
+  const UTGAVE = 59;                                                        // samme tall som VERSJON i sw.js
   // Dobbelttrykk skal ikke zoome. Safari regner det som dobbelttrykk når finger nummer to SETTES NED kort tid etter at den første ble løftet,
   // uansett hvor lenge den så holdes. Derfor avgjøres det når fingeren settes ned, ikke når den løftes. Trykket stoppes før Safari zoomer,
   // og klikket sendes herfra i stedet. Knip med to fingre zoomer som før.

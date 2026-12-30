@@ -41,7 +41,7 @@
       (p.human ? '' : '<div class="seg sm lv" role="group" aria-label="Vanskelighetsgrad">' + ['Lett', 'Vanlig', 'Vanskelig'].map((t, k) => '<label><input type="radio" name="pl' + i + '" value="' + (k + 1) + '"' + ((p.lvl || 2) === k + 1 ? ' checked' : '') + '><span>' + t + '</span></label>').join('') + '</div>') + '</div>').join('');
     $('iHide').checked = o.hide;
     const h = o.players.slice(0, n).filter(p => p.human).length;
-    $('iSetNote').textContent = ikkeNett ? spill().navn + ' kan ikke spilles på nett ennå. Her spiller dere på denne enheten.' : paaNett ? 'Dere spiller på nett. De som har blitt med på bordet, får hver sin plass. Resten av plassene spilles av maskiner.' : h === 0 ? 'Minst én spiller må være et menneske.' : h > 1 ? 'Menneskene sitter på hver sin kant av skjermen. Legg iPaden flatt på bordet.' : '';
+    $('iSetNote').textContent = ikkeNett ? spill().navn + ' kan ikke spilles på nett ennå. Her spiller dere på denne enheten.' : paaNett ? 'Dere spiller på nett. De som har blitt med på bordet, får hver sin plass. Resten av plassene spilles av maskiner.' : h === 0 ? 'Minst én spiller må være et menneske.' : h > 1 ? spill().flere || 'Menneskene sitter på hver sin kant av skjermen. Legg iPaden flatt på bordet.' : '';
     $('iStart').disabled = !paaNett && h === 0;
     $('iLive').hidden = !live; $('iToRules').hidden = live;
     $('iSetupClose').textContent = live ? 'Tilbake' : 'Avbryt'; $('iStart').textContent = live ? 'Start ny runde' : 'Start spillet';

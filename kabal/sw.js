@@ -1,6 +1,6 @@
 // Lagrer hele kabalen på enheten, slik at den virker uten internett.
 // Øk VERSJON når filene endres, så henter iPaden/iPhonen den nye utgaven neste gang den er på nett.
-const VERSJON = 'kabal-v58';
+const VERSJON = 'kabal-v59';
 const FILER = [
   './',
   'index.html',
@@ -29,6 +29,8 @@ const FILER = [
   'img/b-4.webp',
   'img/b-5.webp',
   'manifest.webmanifest',
+  'spill/brikker-regler.js',
+  'spill/brikker.js',
   'spill/casino-ai.js',
   'spill/casino-regler.js',
   'spill/casino.js',
