@@ -52,6 +52,8 @@ Tallbrikker i stedet for kort: 1–13 i fire farger, to av hver, og to jokere. 1
 
 Reglene og maskinspilleren ligger i `spill/brikker-regler.js` (ingen skjerm), bordet og flyttingen i `spill/brikker.js`. Maskinen legger egne kombinasjoner, legger enkeltbrikker rett på, og bygger om de kombinasjonene som ligger nær brikken den vil ha ut. Brikker flyttes med trykk (merk, så trykk på en kombinasjon eller ruten «Legg her») eller ved å dra. Spillet er med i «Spill sammen på nett».
 
+Fra utgave 60: hyllen står i den rekkefølgen brikkene trekkes og kan ordnes fritt ved å dra (rekkefølgen lagres bare på enheten, nøkkel `brikker-orden`), «Sorter» ordner etter farge eller tall. Kravet til første utlegg kan være 30, 40, 50 eller ingen. En joker på bordet byttes ut ved å legge brikken den står for, rett på den; jokeren må legges ut igjen i samme tur. Hvert spill står for seg selv; etter to spill kan «Sammenlagt» åpnes i resultatet.
+
 ## Olsen (vri åtter)
 `spill/olsen.js`. 2–4 spillere, mennesker og maskiner, samme spillerliste som Idiot. Legg samme farge eller tall; 8-er kan alltid legges og velger farge. Standard: 7 kort, trekk opptil 3, flere like samtidig, og «Si Olsen!» med ett kort igjen (3 straffekort). Valgfritt: 5–8 kort, trekk 1, trekk selv om du kan legge, ingen 8-ere i første runde, 2-er gir to kort til neste, stopp når første er ferdig. Kilder: Klikk.no «Hvem blir Olsen?», lex.dk «Olsen».
 
@@ -66,7 +68,7 @@ Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPa
 Bruk appen fra Hjem-skjermen, ikke i en vanlig Safari-fane. I Safari kan iOS slette lagrede spill, statistikk og den nettfrie kopien når siden ikke har vært brukt på sju dager med Safari-bruk. Apper på Hjem-skjermen har sin egen teller og rammes ikke.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v59`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v60`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
 
 Enheten henter den nye utgaven neste gang appen åpnes med nett. Når den er hentet, lastes appen på nytt av seg selv, og spillet som er i gang, fortsetter. Tre ting sørger for at gammelt og nytt aldri blandes:
 - Filene hentes rett fra nettet ved oppdatering (`cache: 'reload'`). Før v34 kunne nettleserens eget mellomlager gi gamle filer de første ti minuttene, og da ble en gammel `index.html` liggende i det nye lageret.

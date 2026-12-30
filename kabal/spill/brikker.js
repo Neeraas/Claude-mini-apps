@@ -31,7 +31,8 @@
 .brT.ny{box-shadow:0 0 0 3px #fff,0 2px 4px rgba(0,0,0,.35)}
 .brT.sel{box-shadow:0 0 0 3px var(--gold),0 7px 12px rgba(0,0,0,.5);z-index:5}
 .brT.dra{transition:none;z-index:60;box-shadow:0 0 0 3px var(--gold),0 12px 22px rgba(0,0,0,.55)}
-.brStage.nt .brT{transition:none!important}`);
+.brStage.nt .brT{transition:none!important}
+.brSam{margin-top:14px;font-size:17px}.brSam summary{font-weight:700;padding:10px 0;cursor:pointer}.brSam table{width:100%;border-collapse:collapse;margin:4px 0 12px}.brSam th{text-align:left;font-weight:700}.brSam th,.brSam td{padding:6px 8px 6px 0;border-top:1px solid #ddd5c4}.brSam button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--btn-2);color:var(--on-paper);font-weight:700}`);
   const IK = { ny: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8v5M7 10.5h5"/></svg>', folk: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg>', spm: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17.2v.3"/></svg>', meny: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' };
   Spill.html(`<div id="brikker" class="spill bordspill">
   <header class="tbar" id="brTop">
@@ -52,8 +53,8 @@
 </div>`);
   Spill.side('brikker', { id: 'brrules', regler: true, t: 'Regler', ikon: `<path d="M6 3h9l4 4v14H6z"/><path d="M9.5 11h6M9.5 15h6"/>`, html: `    <p class="note" id="brRuleNote"></p>
     <h3>Første gang du legger ut</h3>
-    <div class="seg nw"><label><input type="radio" name="br-grense" data-br="grense" value="0"><span>Ingen krav</span></label><label><input type="radio" name="br-grense" data-br="grense" value="30"><span>30 poeng</span></label><label><input type="radio" name="br-grense" data-br="grense" value="50"><span>50 poeng</span></label></div>
-    <p class="note">Det vanlige er 30 poeng. Eldre utgaver av spillet bruker 50.</p>
+    <div class="seg nw"><label><input type="radio" name="br-grense" data-br="grense" value="0"><span>Ingen</span></label><label><input type="radio" name="br-grense" data-br="grense" value="30"><span>30</span></label><label><input type="radio" name="br-grense" data-br="grense" value="40"><span>40</span></label><label><input type="radio" name="br-grense" data-br="grense" value="50"><span>50</span></label></div>
+    <p class="note">Så mange poeng må det første du legger ut, være verdt. Det vanlige er 30. Noen spiller med 40 eller 50.</p>
     <label class="sw"><span>Jokere<small>To jokere som kan stå for hvilken som helst brikke. Gjelder fra neste runde.</small></span><input type="checkbox" data-br="joker"></label>
     <h3>Utseende</h3>
     <label class="sw"><span>Fargemerke på brikkene<small>Et lite tegn under tallet viser fargen: ● blå, ▲ oransje, ■ rød, ◆ svart. Til hjelp hvis fargene er vanskelige å skille.</small></span><input type="checkbox" data-bru="merke"></label>
@@ -64,6 +65,8 @@
   const DEF = { grense: 30, joker: true };
   let rules = { ...DEF }, stand = {}, start = '', G = null, sel = [], vist = -1, aiT = 0, L = null, pk = null;
   let U = { sort: 'farge', merke: false, ...(K.hent(UKEY) || {}) };
+  // Rekkefølgen på hyllen bestemmer spilleren selv. Den hører til denne enheten og sendes ikke til de andre.
+  const OKEY = 'brikker-orden'; let O = K.hent(OKEY) || {};
   const flat = a => [].concat(...a), kopi = a => a.map(s => s.slice());
   const brikker = n => n === 1 ? 'én brikke' : n + ' brikker';
   const navn = id => R.joker(id) ? 'joker' : FARGE[R.farge(id)] + ' ' + R.tall(id);
@@ -92,6 +95,22 @@
   function sorter(rack) {
     const f = U.sort === 'farge';
     return rack.slice().sort((a, b) => R.joker(a) - R.joker(b) || (f ? R.farge(a) - R.farge(b) || R.tall(a) - R.tall(b) : R.tall(a) - R.tall(b) || R.farge(a) - R.farge(b)) || a - b);
+  }
+
+  // Hyllen til spiller pi slik den står: nye brikker kommer bakerst, i den rekkefølgen de trekkes.
+  function hylle(pi) {
+    if (O.nr !== G.nr) O = { nr: G.nr };
+    const r = G.players[pi].rack, o = (O[pi] || []).filter(x => r.includes(x));
+    for (const x of r) if (!o.includes(x)) o.push(x);
+    O[pi] = o; return o;
+  }
+  // Legg brikker på hyllen foran en bestemt brikke (eller bakerst). Brikker lagt i denne turen tas tilbake fra bordet.
+  function tilHylle(ids, foran) {
+    const v = seer(); if (v < 0 || dekket()) return render();
+    const p = G.players[v], fra = ids.filter(x => !p.rack.includes(x));
+    if (fra.length) { if (!minTur()) return render(); flytt(fra, { hylle: 1 }); }
+    const med = ids.filter(x => p.rack.includes(x)), o = hylle(v).filter(x => !med.includes(x)), k = foran != null && o.includes(foran) ? o.indexOf(foran) : o.length;
+    o.splice(k, 0, ...med); O[v] = o; K.lagre(OKEY, O); sel = sel.filter(x => !ids.includes(x)); render();
   }
 
   /* ---------- brikkene (lages først når spillet åpnes) ---------- */
@@ -123,7 +142,7 @@
     for (const p of ps) p.rack = pose.splice(0, 14);
     // Den som begynner, går på rundgang fra runde til runde. Første gang trekkes det.
     const sist = ps.findIndex(p => p.seat === start), t = sist < 0 ? K.tilfeldig(ps.length) : (sist + 1) % ps.length; start = ps[t].seat;
-    G = { players: ps, pose, bord: [], foer: [], lagt: [], turn: t, phase: 'play', pass: 0, siste: null, ny: null };
+    G = { nr: Date.now() + '-' + K.tilfeldig(1e6), players: ps, pose, bord: [], foer: [], lagt: [], turn: t, phase: 'play', pass: 0, siste: null, ny: null };
     sel = []; vist = -1; pk = null; clearTimeout(aiT); B.lukk(); build(); save(); still(render); schedule();
   }
   function neste() {
@@ -143,17 +162,27 @@
     // Taperne får minus for det de har igjen (jokeren teller 30). Vinneren får summen.
     const d = P.map((p, i) => i === w ? 0 : -(s[i] - s[w])); d[w] = -d.reduce((a, x) => a + x, 0);
     G.vinner = w; G.poeng = d; P.forEach((p, i) => { const k = K.sete(p); stand[k] = (stand[k] || 0) + d[i]; }); stand.runder = (stand.runder || 0) + 1;
+    stand.seire = stand.seire || {}; stand.seire[K.sete(P[w])] = (stand.seire[K.sete(P[w])] || 0) + 1;
     save(); render(); showEnd();
   }
   function showEnd() {
     if (!G || G.phase !== 'over' || Spill.aktiv !== 'brikker') return;
     const P = G.players, w = P[G.vinner], rek = P.map((p, i) => i).sort((a, b) => G.poeng[b] - G.poeng[a]);
-    const rader = rek.map((i, k) => {
-      const p = P[i], d = G.poeng[i];
-      return [(k + 1) + '.', isYou(p) ? 'Du' : p.name, (p.rack.length ? brikker(p.rack.length) + ' igjen, ' : '') + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' poeng' + (stand.runder > 1 ? ', totalt ' + String(stand[K.sete(p)] || 0).replace('-', '−') : '')];
-    });
-    B.resultat(isYou(w) ? 'Du vant!' : w.name + ' vant!', rader, { igjen: 'Ny runde', html: G.laast ? '<p class="note">Posen var tom, og ingen kunne legge mer. Den som har lavest sum igjen på hyllen, vinner.</p>' : '' });
+    const pm = d => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d), hvem = p => isYou(p) ? 'Du' : p.name;
+    const rader = rek.map((i, k) => [(k + 1) + '.', hvem(P[i]), (P[i].rack.length ? brikker(P[i].rack.length) + ' igjen, ' : '') + pm(G.poeng[i]) + ' poeng']);
+    let html = G.laast ? '<p class="note">Posen var tom, og ingen kunne legge mer. Den som har lavest sum igjen på hyllen, vinner.</p>' : '';
+    // Hvert spill står for seg selv. Etter minst to spill kan stillingen sammenlagt åpnes, for eksempel for å spille best av tre.
+    if (stand.runder > 1) {
+      const se = stand.seire || {}, sam = P.map((p, i) => i).sort((a, b) => (se[K.sete(P[b])] || 0) - (se[K.sete(P[a])] || 0) || (stand[K.sete(P[b])] || 0) - (stand[K.sete(P[a])] || 0));
+      html += '<details class="brSam"><summary>Sammenlagt etter ' + stand.runder + ' spill</summary><table>' + sam.map(i => { const k = K.sete(P[i]), n = se[k] || 0; return '<tr><th>' + esc(hvem(P[i])) + '</th><td>' + (n === 1 ? '1 seier' : n + ' seire') + '</td><td>' + pm(stand[k] || 0) + ' poeng</td></tr>'; }).join('') + '</table>' +
+        (K.nett && K.nett.gjest ? '' : '<button type="button" data-bra="null" style="background:#e8e2d4;color:#15171c">Nullstill sammenlagt</button>') + '</details>';
+    }
+    B.resultat(isYou(w) ? 'Du vant!' : w.name + ' vant!', rader, { igjen: 'Nytt spill', html });
   }
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('[data-bra="null"]') || !G || G.phase !== 'over') return;
+    stand = {}; save(); showEnd(); K.toast('Sammenlagt er nullstilt.', 1);
+  });
 
   /* ---------- maskinene ---------- */
   function schedule() {
@@ -193,6 +222,12 @@
       if (!p.ute && til.some(x => !G.lagt.includes(x))) return stopp(FORST());
     }
     const tas = maal.hylle ? ids.filter(id => G.lagt.includes(id)) : ids.filter(id => !til || !til.includes(id));
+    // Bytte ut en joker: legges brikken jokeren står for, rett på jokeren, tar brikken plassen og jokeren blir løs. Den må legges ut igjen i samme tur.
+    let fri = null;
+    if (til && maal.paa != null && R.joker(maal.paa) && tas.length === 1 && !R.joker(tas[0])) {
+      const r = R.ordne(til), k = r ? r.ids.indexOf(maal.paa) : -1;
+      if (k >= 0) { const ny = r.ids.slice(); ny[k] = tas[0]; const r2 = R.ordne(ny); if (r2 && r2.type === r.type && (r.type === 'gruppe' || r2.start === r.start && R.tall(tas[0]) === r.start + k)) fri = maal.paa; }
+    }
     if (maal.hylle && ids.some(id => !p.rack.includes(id) && !G.lagt.includes(id))) K.toast('Brikker som lå på bordet da turen din startet, må bli liggende på bordet.', 1);
     if (!tas.length) { sel = []; render(); return; }
     // ta brikkene ut der de ligger. En rekke som får et hull, deles i to.
@@ -212,8 +247,10 @@
     });
     if (maal.hylle) { p.rack.push(...tas); G.lagt = G.lagt.filter(x => !tas.includes(x)); }
     else { if (!til) { til = []; G.bord.push(til); } til.push(...tas); }
+    if (fri != null) { til.splice(til.indexOf(fri), 1); G.bord.push([fri]); }
     G.bord = G.bord.filter(s => s.length).map(pen);
-    sel = []; G.ny = null; K.snd('place'); save(); render();
+    sel = fri != null ? [fri] : []; G.ny = null; K.snd('place'); save(); render();
+    if (fri != null) K.toast('Du byttet ut jokeren. Legg den i en kombinasjon før du trykker «Ferdig».', 1);
   }
   function angre() {
     if (!minTur() || !endret()) return;
@@ -257,18 +294,23 @@
     if (i >= 0) { sel.splice(i, 1); return render(); }
     if (p.rack.includes(id)) { sel.push(id); return render(); }
     const s = G.bord[finnSett(id)]; if (!s) return;
-    if (sel.length && !s.some(x => sel.includes(x))) return flytt(sel.slice(), { anker: id });   // legg det som er merket, på denne kombinasjonen
+    if (sel.length && !s.some(x => sel.includes(x))) return flytt(sel.slice(), { anker: id, paa: id });   // legg det som er merket, på denne kombinasjonen
     const f = kanRore(id); if (f) { K.toast(f, 1); return; }
     sel.push(id); render();
   }
   // Hva ligger under dette punktet? En kombinasjon, tomt bord eller hyllen.
   function treff(x, y, ids) {
     if (!L) return null;
-    if (y >= L.hyY) return { hylle: 1 };
+    if (y >= L.hyY) {                                                        // hyllen: foran hvilken brikke?
+      const r = L.rack.filter(q => !ids.includes(q.id)); if (!r.length) return { hylle: 1, foran: null };
+      const rad = r.reduce((a, q) => Math.abs(q.y + q.h / 2 - y) < Math.abs(a + r[0].h / 2 - y) ? q.y : a, r[0].y), f = r.find(q => q.y === rad && q.x + q.w / 2 > x) || r.find(q => q.y > rad);
+      return { hylle: 1, foran: f ? f.id : null };
+    }
     if (y < L.y0 - 12) return null;
     const m = L.t * .32;
     for (const s of L.sett) if (x >= s.x - m && x <= s.x + s.w + m && y >= s.y - m * .6 && y <= s.y + s.h + m * .6) {
-      const a = s.ids.find(q => !ids.includes(q)); return a == null ? null : { anker: a };
+      const a = s.ids.find(q => !ids.includes(q)), k = Math.max(0, Math.min(s.ids.length - 1, Math.floor((x - s.x) / (s.w / s.ids.length))));
+      return a == null ? null : { anker: a, paa: s.ids[k] };
     }
     return { ny: 1 };
   }
@@ -281,8 +323,10 @@
     if (!pk || e.pointerId !== pk.pid) return;
     const dx = e.clientX - pk.x0, dy = e.clientY - pk.y0;
     if (!pk.drar) {
-      if (pk.id == null || dx * dx + dy * dy < 64 || !minTur() || kanRore(pk.id)) return;
-      pk.drar = true; pk.ids = sel.includes(pk.id) ? sel.filter(id => !kanRore(id)) : [pk.id];
+      if (pk.id == null || dx * dx + dy * dy < 64 || !live() || dekket()) return;
+      const v = seer(), egen = v >= 0 && G.players[v].rack.includes(pk.id);  // egne brikker kan ordnes på hyllen også når det ikke er ens tur
+      if (!egen && (!minTur() || kanRore(pk.id))) return;
+      pk.drar = true; pk.ids = minTur() && sel.includes(pk.id) ? sel.filter(id => !kanRore(id)) : [pk.id];
       for (const id of pk.ids) els[id].classList.add('dra');
     }
     pk.t = Date.now();
@@ -293,14 +337,15 @@
     if (q.drar) {
       for (const id of q.ids) { const el = els[id]; el.classList.remove('dra'); el._x = null; }
       const t = avbrutt ? null : treff(x, y, q.ids);
-      if (t) flytt(q.ids, t); else render();
+      if (t && t.hylle) tilHylle(q.ids, t.foran); else if (t && minTur()) flytt(q.ids, t); else render();
     } else if (!avbrutt) {
       if (q.id != null) tapBrikke(q.id);
-      else if (sel.length && minTur()) { const t = treff(x, y, sel); if (t) flytt(sel.slice(), t); }
+      else if (sel.length && minTur()) { const t = treff(x, y, sel); if (t && t.hylle) tilHylle(sel.slice(), t.foran); else if (t) flytt(sel.slice(), t); }
     }
   });
   $('brDekke').onclick = () => { if (G) { vist = seer(); render(); } };
-  $('brSort').onclick = () => { U.sort = U.sort === 'farge' ? 'tall' : 'farge'; K.lagre(UKEY, U); if (G) { if (G.ny) G.ny = null; render(); } };
+  // «Sorter» ordner hyllen. Annethvert trykk etter farge og etter tall.
+  $('brSort').onclick = () => { const v = G ? seer() : -1; if (v < 0 || dekket()) return; hylle(v); O[v] = sorter(G.players[v].rack); U.sort = U.sort === 'farge' ? 'tall' : 'farge'; K.lagre(UKEY, U); K.lagre(OKEY, O); render(); };
   $('brHint').onclick = hint;
   $('brAngre').onclick = angre;
   $('brGo').onclick = ferdig;
@@ -329,7 +374,7 @@
     $('brPose').hidden = false; $('brPose').textContent = 'I posen: ' + G.pose.length;
     msg.textContent = tekst();
     const lagt = min && G.lagt.length, gyldig = lagt && !R.sjekkTur(G.bord, G.foer, G.lagt, cur().ute, rules.grense);
-    $('brSort').setAttribute('aria-label', U.sort === 'farge' ? 'Sorter hyllen etter tall' : 'Sorter hyllen etter farge');
+    $('brSort').setAttribute('aria-label', U.sort === 'farge' ? 'Sorter hyllen etter farge' : 'Sorter hyllen etter tall');
     $('brHint').hidden = !B.hint; $('brHint').disabled = !min;
     $('brAngre').disabled = !min || !endret();
     const go = $('brGo'); go.disabled = !min; go.textContent = lagt ? 'Ferdig' : G.pose.length || !live() ? 'Trekk brikke' : 'Stå over'; go.classList.toggle('gold', !!(min && (!lagt || gyldig)));
@@ -338,18 +383,19 @@
     const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
     const pad = 8, barH = bar.offsetHeight, yA = andre.offsetHeight; msg.style.top = yA + 'px'; const hM = msg.offsetHeight;
     // hyllen: så store brikker som det er plass til, på så få rader som mulig
-    const rack = meg ? sorter(meg.rack) : [], n = rack.length, maksT = Math.min(60, (W - 2 * pad) / 7.4), maksH = (H - barH - yA - hM) * .5;
-    let rader = n > 10 ? 2 : 1, per, tw;
-    for (; ; rader++) { per = Math.max(7, Math.ceil(n / rader)); tw = Math.min(maksT, (W - 2 * pad - (per - 1) * 3) / per); if (tw >= 34 || rader >= 4) break; }
+    const rack = meg ? hylle(v) : [], n = rack.length, maksT = Math.min(60, (W - 2 * pad) / 7.4), maksH = (H - barH - yA - hM) * .5;
+    // én rad så lenge brikkene får plass i full størrelse, ellers to rader. Først når brikkene ville blitt svært små, kommer en tredje.
+    let rader = n <= Math.max(7, Math.floor((W - 2 * pad + 3) / (maksT + 3))) ? 1 : 2, per, tw;
+    for (; ; rader++) { per = Math.max(7, Math.ceil(n / rader)); tw = Math.min(maksT, (W - 2 * pad - (per - 1) * 3) / per); if (tw >= 21 || rader >= 4) break; }
     tw = Math.floor(Math.max(16, Math.min(tw, (maksH / rader - 6) / 1.34)));
     const th = Math.round(tw * 1.34), hyH = rader * (th + 6) + 9, hyY = H - barH - hyH;
     $('brHylle').style.top = hyY + 'px'; $('brHylle').style.height = hyH + 'px';
     const dekke = $('brDekke'); dekke.hidden = !dk;
     if (dk) { dekke.style.top = hyY + 'px'; dekke.style.height = hyH + 'px'; dekke.textContent = meg.name + ' sin tur. Trykk her for å se brikkene.'; }
-    const plass = new Map();
+    const plass = new Map(), hy = [];
     for (let r = 0; r < rader; r++) {
       const rad = rack.slice(r * per, (r + 1) * per), x0 = (W - (rad.length * tw + (rad.length - 1) * 3)) / 2;
-      rad.forEach((id, c) => { const s = sel.includes(id); plass.set(id, [x0 + c * (tw + 3), hyY + 8 + r * (th + 6) - (s ? 7 : 0), tw, dk ? 'ute' : s ? 'sel' : G.ny && G.ny.pi === v && G.ny.id === id ? 'ny' : '']); });
+      rad.forEach((id, c) => { const s = sel.includes(id); hy.push({ id, x: x0 + c * (tw + 3), y: hyY + 8 + r * (th + 6), w: tw, h: th }); plass.set(id, [x0 + c * (tw + 3), hyY + 8 + r * (th + 6) - (s ? 7 : 0), tw, dk ? 'ute' : s ? 'sel' : G.ny && G.ny.pi === v && G.ny.id === id ? 'ny' : '']); });
     }
     // bordet: kombinasjonene legges etter hverandre på rader. Brikkene krympes til alt får plass.
     const y0 = yA + hM + 2, y1 = hyY - 8, lengst = Math.max(3, ...G.bord.map(s => s.length));
@@ -360,7 +406,7 @@
       if (rk.length * Math.round(t * 1.34) + (rk.length - 1) * rg <= y1 - y0 || t <= 13) break;
     }
     const bh = Math.round(t * 1.34), siste = G.siste && G.siste.hva === 'la' && !her(P[G.siste.pi]) ? G.siste.ids : [], mid = !over && her(cur());
-    L = { hyY, y0, t, sett: [] }; $('brNy').hidden = over;
+    L = { hyY, y0, t, sett: [], rack: hy }; $('brNy').hidden = over;
     let y = y0 + Math.max(0, Math.min(10, (y1 - y0 - (rk.length * bh + (rk.length - 1) * rg)) / 2));
     for (const rad of rk) {
       if (!rad.length) continue;
@@ -416,16 +462,18 @@
     <p>Spillet har 104 brikker med tallene 1–13 i fire farger (blå, oransje, rød og svart), to av hver, og to jokere. Alle får 14 brikker på hyllen sin. Resten ligger i posen. Målet er å bli kvitt alle brikkene først.</p>
     <p><b>Kombinasjoner.</b> Brikker legges på bordet i kombinasjoner på minst tre:</p>
     <p>• <b>Rekke:</b> tall etter hverandre i samme farge, for eksempel blå 5, 6, 7. 1 er lavest og 13 høyest. Etter 13 kommer ingenting.<br>• <b>Gruppe:</b> samme tall i tre eller fire ulike farger, for eksempel tre 9-ere.</p>
-    <p><b>Første gang du legger ut</b> må det du legger, være verdt minst 30 poeng til sammen. Hver brikke teller tallet sitt. Du må bruke bare egne brikker, i nye kombinasjoner. Kravet kan endres under Regler.</p>
+    <p><b>Første gang du legger ut</b> må det du legger, være verdt minst 30 poeng til sammen. Hver brikke teller tallet sitt. Du må bruke bare egne brikker, i nye kombinasjoner. Kravet kan endres til 40, 50 eller ingen under Regler.</p>
     <p><b>Senere</b> kan du også legge brikker til det som ligger på bordet, og bygge om: del en rekke, ta en brikke ut av en gruppe, flytt brikker mellom kombinasjoner. Du må legge minst én brikke fra hyllen, og når du trykker «Ferdig», må alt på bordet være gyldige kombinasjoner. Brikker som lå på bordet, må bli liggende på bordet.</p>
     <p><b>Kan eller vil du ikke legge?</b> Trykk «Trekk brikke». Da får du én brikke fra posen, og turen går videre.</p>
-    <p><b>Jokeren</b> kan stå for hvilken som helst brikke. Når du har lagt ut første gang, kan du flytte en joker som ligger på bordet, og bruke den et annet sted, så lenge alt på bordet er gyldig når du er ferdig.</p>
+    <p><b>Jokeren</b> kan stå for hvilken som helst brikke. Ligger det en joker på bordet, og du har brikken den står for, kan du bytte: merk brikken din og trykk på jokeren (eller dra brikken oppå den). Brikken tar plassen, og jokeren blir løs. Den må du legge ut igjen i samme tur, i en kombinasjon. Dette kan du gjøre når du har lagt ut første gang.</p>
     <h3>Slik flytter du brikker</h3>
     <p><b>Trykk:</b> trykk på brikkene du vil legge, så de får gul kant. Trykk så på ruten «Legg her» (eller et tomt sted på bordet) for å lage en ny kombinasjon, eller på en kombinasjon for å legge dem til der. Trykk på hyllen for å ta tilbake en brikke du har lagt i denne turen.</p>
     <p><b>Dra:</b> du kan også dra en brikke dit du vil ha den.</p>
-    <p>Gul kant rundt en kombinasjon betyr at den mangler brikker. Rød kant betyr at den ikke er gyldig. «Angre» legger alt tilbake slik det var da turen din startet. «Sorter» bytter mellom å ordne hyllen etter farge og etter tall.</p>
+    <p>Gul kant rundt en kombinasjon betyr at den mangler brikker. Rød kant betyr at den ikke er gyldig. «Angre» legger alt tilbake slik det var da turen din startet.</p>
+    <p><b>Hyllen din</b> står i den rekkefølgen du trakk brikkene. Dra en brikke for å flytte den dit du vil ha den, også mens de andre spiller. «Sorter» ordner hele hyllen: annethvert trykk etter farge og etter tall.</p>
     <h3>Poeng</h3>
     <p>Runden er over når noen har tom hylle. De andre får minus for brikkene de har igjen: hver brikke teller tallet sitt, og en joker teller 30. Vinneren får summen av de andres minuspoeng.</p>
+    <p>Hvert spill står for seg selv. Når dere har spilt minst to, kan dere åpne «Sammenlagt» i resultatet og se seire og poeng til sammen, for eksempel for å spille best av tre.</p>
     <p>Blir posen tom, spiller dere videre til ingen kan legge mer. Da vinner den som har lavest sum igjen.</p>
 `,
     enter() {
