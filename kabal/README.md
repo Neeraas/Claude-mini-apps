@@ -61,7 +61,7 @@ Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPa
 Bruk appen fra Hjem-skjermen, ikke i en vanlig Safari-fane. I Safari kan iOS slette lagrede spill, statistikk og den nettfrie kopien når siden ikke har vært brukt på sju dager med Safari-bruk. Apper på Hjem-skjermen har sin egen teller og rammes ikke.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v55`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v56`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
 
 Enheten henter den nye utgaven neste gang appen åpnes med nett. Når den er hentet, lastes appen på nytt av seg selv, og spillet som er i gang, fortsetter. Tre ting sørger for at gammelt og nytt aldri blandes:
 - Filene hentes rett fra nettet ved oppdatering (`cache: 'reload'`). Før v34 kunne nettleserens eget mellomlager gi gamle filer de første ti minuttene, og da ble en gammel `index.html` liggende i det nye lageret.
@@ -99,5 +99,5 @@ Enheten henter den nye utgaven neste gang appen åpnes med nett. Når den er hen
 Menyen har «Spill sammen på nett». Én enhet starter et bord og får en kode på fire bokstaver; de andre blir med ved å skrive koden. Verten velger spill og starter som vanlig, og gjestene får hver sin plass. Plasser som ikke er tatt, spilles av maskiner hos verten.
 Slik virker det (`felles/nett.js`): det finnes ingen tjener som holder stillingen. Den som har tur, gjør trekket på sin egen enhet, og den nye stillingen (den samme som spillet lagrer) sendes via verten til alle. Verten kjører maskinene og starter rundene. På hver enhet er de andres plasser merket `fjern` og bordet snudd så en selv sitter nederst; poeng følger plassen hos verten (`Spill.sete`).
 Koblingen er direkte mellom enhetene (WebRTC) med biblioteket PeerJS (`felles/peerjs.min.js`, MIT). For å finne hverandre brukes den åpne formidlingstjenesten til PeerJS. Det er ingen reléserver, så noen nett (enkelte mobilnett og gjestenett) slipper ikke forbindelsen gjennom.
-Gjelder spillene som bruker `felles/bordmotor.js`: Casino, Gin rummy, Take it og Tress og flush. Olsen og Idiot har egne motorer og er ikke koblet på ennå. Et spill kobles på ved å ha `nettInn(d, nySlutt)` og la `aktiv()` se bort fra spillere som er `fjern`.
+Gjelder Casino, Gin rummy, Take it, Tress og flush (via `felles/bordmotor.js`) og Olsen. Idiot er ikke koblet på ennå: der bytter alle kort samtidig før spillet starter, og det trenger en egen løsning. Det en spiller gjør utenom tur (si «Olsen!») sendes som en egen melding til verten (`nett.gjor` → `nettGjor`). Et spill kobles på ved å ha `nettInn(d, nySlutt)` og la `aktiv()` se bort fra spillere som er `fjern`.
 Test: to nettlesere mot en lokal megler (`npx peerjs --port 9310`, og `localStorage['kort-megler'] = {"host":"127.0.0.1","port":9310,"path":"/","secure":false}`).

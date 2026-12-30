@@ -104,7 +104,7 @@
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 55;                                                        // samme tall som VERSJON i sw.js
+  const UTGAVE = 56;                                                        // samme tall som VERSJON i sw.js
   // Dobbelttrykk skal ikke zoome. Safari regner det som dobbelttrykk når finger nummer to SETTES NED kort tid etter at den første ble løftet,
   // uansett hvor lenge den så holdes. Derfor avgjøres det når fingeren settes ned, ikke når den løftes. Trykket stoppes før Safari zoomer,
   // og klikket sendes herfra i stedet. Knip med to fingre zoomer som før.

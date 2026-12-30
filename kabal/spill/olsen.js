@@ -65,8 +65,10 @@
   const words = ids => ids.length === 1 ? cardName(ids[0]) : ['', '', 'to', 'tre', 'fire'][ids.length] + ' ' + (NAMES[rank(ids[0])] ? NAMES[rank(ids[0])][1] : rank(ids[0]) + '-ere');
   const plural = r => NAMES[r] ? NAMES[r][1] : r + '-ere';
   const nCards = n => n === 1 ? 'ett kort' : n + ' kort';
-  const humans = () => G.players.filter(p => p.human).length;
-  const isYou = p => p.human && humans() === 1;
+  // her: et menneske som sitter ved denne enheten. Ved spill på nett er de andre menneskene «fjern» og tegnes som motspillere.
+  const her = p => !!p && p.human && !p.fjern;
+  const humans = () => G.players.filter(her).length;
+  const isYou = p => her(p) && humans() === 1;
   const subj = p => isYou(p) ? 'Du' : p.name;
 
   /* ---------- regler ---------- */
@@ -97,6 +99,7 @@
   const rnd = n => { const r = new Uint32Array(1); crypto.getRandomValues(r); return r[0] % n; };
   function shuffled(a) { const d = a.slice(); for (let i = d.length - 1; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; }
   function newRound() {
+    if (K.nett && K.nett.gjest) { K.toast('Det er verten som starter en ny runde.', 1); return; }
     const ps = B.liste().map((p, k) => ({ ...p, seat: SEATS[k], hand: [], place: 0, act: '' }))
       .sort((a, b) => ORDER.indexOf(a.seat) - ORDER.indexOf(b.seat));
     const d = shuffled([...Array(52).keys()]);
@@ -238,14 +241,14 @@
   }
   function schedule() {
     clearTimeout(aiT);
-    if (!G || G.phase !== 'play' || busy || Spill.aktiv !== 'olsen') return;
+    if (!G || G.phase !== 'play' || busy || Spill.aktiv !== 'olsen' || K.nett && K.nett.gjest) return;   // på nett er det verten som kjører maskinene
     // Venter litt ekstra når et menneske skal rekke å si «Olsen».
     if (!G.players[G.turn].human) aiT = setTimeout(aiMove, G.call && G.players[G.call.pi].human ? 5000 : K.anim() ? (G.drawn ? 1100 : 1900) : 800);
   }
 
   /* ---------- menneskelig spiller ---------- */
-  const activeHuman = () => G && G.phase === 'play' && G.players[G.turn].human ? G.turn : -1;
-  const showHand = p => p.human && (!B.skjul || humans() === 1 || G.phase === 'over' || G.players.indexOf(p) === activeHuman());
+  const activeHuman = () => G && G.phase === 'play' && her(G.players[G.turn]) ? G.turn : -1;
+  const showHand = p => her(p) && (!B.skjul || humans() === 1 || G.phase === 'over' || G.players.indexOf(p) === activeHuman());
   const ownerOf = id => G.players.findIndex(p => p.hand.includes(id));
   function need() {
     if (G.due) return 'en 2-er';
@@ -317,7 +320,7 @@
   stage.addEventListener('click', e => {
     const c = e.target.closest('.ic'); if (c) { onCard(+c.dataset.id); return; }
     const b = e.target.closest('button[data-a]'); if (!b || !G) return;
-    const a = b.dataset.a; if (a === 'say') { sayOlsen(); return; }
+    const a = b.dataset.a; if (a === 'say') { if (K.nett && K.nett.gjest) K.nett.gjor('say'); else sayOlsen(); return; }     // på nett sier verten fra til alle
     const hi = activeHuman(); if (busy || hi < 0) return;
     if (a === 'suit') { if (G.pick) wish(hi, +b.dataset.s); }
     else if (G.pick) return;
@@ -341,7 +344,7 @@
     const side = s => s === 'left' || s === 'right';
     const cpuW = sc => Math.round(Math.min(62, Math.max(30, sc * .5)));
     // Er sidene maskiner, får topp og bunn hele bredden, og sidene står mellom dem.
-    const wide = !P.some(p => side(p.seat) && p.human) && P.some(p => side(p.seat)), hints = B.hint;
+    const wide = !P.some(p => side(p.seat) && her(p)) && P.some(p => side(p.seat)), hints = B.hint;
     let o = null;
     for (let x = 180; x >= 24; x -= 2) {
       const cc = cpuW(x), cwP = Math.round(Math.max(Math.min(x * .8, 120), 44)), rows = {};
@@ -351,21 +354,21 @@
       const T = { left: 0, right: 0, top: 0, bottom: 0 }; let ok = true;
       for (const s of ['left', 'right', 'top', 'bottom']) {
         const p = at(s); if (!p) continue;
-        if (!p.human) { T[s] = Tcpu(s); continue; }
+        if (!her(p)) { T[s] = Tcpu(s); continue; }
         const span = side(s) ? H - 8 : W - (wide ? 0 : T.left + T.right) - 16, r = rowsFor(x, Math.max(p.hand.length, 5), span);
         if (r > 3 && x > 24) { ok = false; break; }
         rows[s] = Math.min(r, 3); T[s] = Th(rows[s]);
       }
-      const pads = (at('top') && at('top').human ? 20 : 0) + (at('bottom') && at('bottom').human ? 20 : 0);
+      const pads = (her(at('top')) ? 20 : 0) + (her(at('bottom')) ? 20 : 0);
       const midW = W - T.left - T.right, midH = H - T.top - T.bottom - pads, beside = midW > cwP * 2.8 + 200;   // plass til hint ved siden av bunken?
       if (x > 24 && (!ok || midH < cwP * 1.4 + (hints && !beside ? 92 : 28) || midW < cwP * 2.9 || (wide && midH < cc * 1.4 + 130))) continue;
       o = { W, H, sc: x, cwP, chP: Math.round(cwP * 1.4), seats: {} };
-      for (const p of P) o.seats[p.seat] = { cw: p.human ? x : cc, ch: Math.round((p.human ? x : cc) * 1.4), T: T[p.seat], rows: rows[p.seat] || 1, side: side(p.seat), span: side(p.seat) ? (wide ? H - T.top - T.bottom - 6 : H - 8) : W - (wide ? 0 : T.left + T.right) - 16 };
+      for (const p of P) o.seats[p.seat] = { cw: her(p) ? x : cc, ch: Math.round((her(p) ? x : cc) * 1.4), T: T[p.seat], rows: rows[p.seat] || 1, side: side(p.seat), span: side(p.seat) ? (wide ? H - T.top - T.bottom - 6 : H - 8) : W - (wide ? 0 : T.left + T.right) - 16 };
       o.cx = T.left + midW / 2; o.cy = T.top + (H - T.top - T.bottom) / 2; o.sy = wide ? o.cy : H / 2; o.hx = wide ? W / 2 : o.cx;
-      const pad = s => at(s) && at(s).human ? 20 : 0;
+      const pad = s => her(at(s)) ? 20 : 0;
       o.reg = { t: T.top + pad('top'), b: H - T.bottom - pad('bottom'), l: T.left + pad('left'), r: W - T.right - pad('right') };
       // hint under kortene på smale skjermer
-      if (hints && !beside) { const f = o.reg.b - o.reg.t - o.chP, up = !(at('bottom') && at('bottom').human); o.cy = up ? o.reg.b - 10 - o.chP / 2 : o.reg.t + Math.min(f / 2, Math.max(12, f - 84)) + o.chP / 2; }
+      if (hints && !beside) { const f = o.reg.b - o.reg.t - o.chP, up = !(her(at('bottom'))); o.cy = up ? o.reg.b - 10 - o.chP / 2 : o.reg.t + Math.min(f / 2, Math.max(12, f - 84)) + o.chP / 2; }
       break;
     }
     return o;
@@ -431,11 +434,11 @@
       const [bx, by] = toG(p.seat, 0, s.T / 2);
       bg.style.cssText = 'width:' + s.span + 'px;height:' + (s.T - 6) + 'px;left:' + (bx - s.span / 2) + 'px;top:' + (by - (s.T - 6) / 2) + 'px;transform:rotate(' + rot + 'deg)';
       stage.appendChild(bg);
-      const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (p.human ? ' hum' : ' cpu') + (!p.human && s.side ? ' col' : '');
-      bar.innerHTML = seatHTML(p, pi, on); if (!p.human && s.side) bar.style.width = (s.T - 12) + 'px';
-      if (p.human) bar.style.maxWidth = (s.span - 16) + 'px';
+      const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (her(p) ? ' hum' : ' cpu') + (!her(p) && s.side ? ' col' : '');
+      bar.innerHTML = seatHTML(p, pi, on); if (!her(p) && s.side) bar.style.width = (s.T - 12) + 'px';
+      if (her(p)) bar.style.maxWidth = (s.span - 16) + 'px';
       stage.appendChild(bar);
-      if (p.human) layHuman(p, s, rot, bar, pi === hi, showHand(p)); else layCpu(p, s, bar);
+      if (her(p)) layHuman(p, s, rot, bar, pi === hi, showHand(p)); else layCpu(p, s, bar);
     });
     // midten: kortstokk og bunke
     const { cwP, chP, reg: R } = L; let dx = L.cx - cwP * .68, px = L.cx + cwP * .68;
@@ -451,7 +454,7 @@
     $('oDeckN').textContent = G.deck.length; $('oDeckN').hidden = !G.deck.length;
     $('oDeckN').style.cssText = 'left:' + (dx - cwP / 2 - 10) + 'px;top:' + (L.cy - chP / 2 - 10) + 'px';
     // valgt farge etter en åtter: stort merke på bunken, vendt mot den som har tur
-    const reader = G.phase === 'play' && G.players[G.turn].human ? G.players[G.turn] : G.players.find(q => q.human), rr = ROT[reader.seat], vert = rr === 90 || rr === -90;
+    const reader = G.phase === 'play' && her(G.players[G.turn]) ? G.players[G.turn] : G.players.find(her) || G.players[0], rr = ROT[reader.seat], vert = rr === 90 || rr === -90;
     const w = $('oWish'), ws = Math.max(52, Math.round(cwP * .62)); w.hidden = G.wish == null;
     if (G.wish != null) {
       w.className = 'oWish ' + (G.wish === 1 || G.wish === 2 ? 'r' : 'k'); w.innerHTML = K.svgS(G.wish); w.setAttribute('aria-label', 'Fargen er ' + SUITS[G.wish]);
@@ -468,7 +471,7 @@
     // topplinjen
     $('oTurn').hidden = false; stage.classList.toggle('many', humans() > 1);
     const ap = G.players[G.turn];
-    $('oTurn').textContent = G.phase === 'over' ? 'Ferdig' : ap.human ? 'Din tur' + (isYou(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
+    $('oTurn').textContent = G.phase === 'over' ? 'Ferdig' : her(ap) ? 'Din tur' + (isYou(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
     const nowS = suitNow(), c = $('oSuitC'); c.hidden = false; c.innerHTML = '<span class="lb">Farge</span><span class="oS ' + (nowS === 1 || nowS === 2 ? 'r' : 'k') + '">' + K.svgS(nowS) + '</span>'; c.setAttribute('aria-label', 'Fargen er ' + SUITS[nowS]);
     document.body.classList.toggle('noanim', !K.anim());
     const q = airQ; airQ = []; q.forEach((id, k) => fly(els[id], k * 140));
@@ -492,7 +495,8 @@
   }
   function hintText(p) {
     if (!B.hint || G.phase !== 'play' || busy || G.pick) return '';
-    if (G.call && G.players[G.call.pi].human) return (isYou(G.players[G.call.pi]) ? 'Du' : G.players[G.call.pi].name) + ' har ett kort igjen. Trykk «Si Olsen!»' + (G.players[G.turn].human ? ' før neste legger.' : ' før maskinen legger.');
+    if (G.call && her(G.players[G.call.pi])) return (isYou(G.players[G.call.pi]) ? 'Du' : G.players[G.call.pi].name) + ' har ett kort igjen. Trykk «Si Olsen!»' + (G.players[G.turn].human ? ' før neste legger.' : ' før maskinen legger.');
+    if (G.players[G.turn].fjern) return 'Venter på ' + G.players[G.turn].name + '.';
     if (!G.players[G.turn].human) return '';
     if (G.more) return 'Du har flere ' + plural(G.more.r) + '. Legg dem på bunken nå, eller trykk «Ferdig». Ellers går turen videre om litt.';
     if (sel.length > 1) return cardName(top(order(sel))).replace(/^./, c => c.toUpperCase()) + ' havner øverst. Kortet du velger sist, bestemmer fargen.';
@@ -503,7 +507,7 @@
   function seatHTML(p, pi, on) {
     const pl = p.place && G.phase === 'over' ? ' · ' + p.place + '. plass' : p.place ? ' · ferdig' : '', nm = '<span class="nm">' + esc(p.name) + pl + '</span>';
     const act = B.aktivitet && p.act ? '<span class="act">' + esc(p.act) + '</span>' : '';
-    if (!p.human) return nm + (p.place ? '' : '<span class="ct">' + (on ? 'tenker …' : p.hand.length === 1 ? '1 kort igjen' : p.hand.length + ' kort') + '</span>') + act;
+    if (!her(p)) return nm + (p.place ? '' : '<span class="ct">' + (on ? (p.fjern ? 'har tur …' : 'tenker …') : p.hand.length === 1 ? '1 kort igjen' : p.hand.length + ' kort') + '</span>') + act;
     const btn = (a, t, go) => '<button type="button" data-a="' + a + '"' + (go ? ' class="go"' : '') + '>' + t + '</button>';
     const say = G.call && G.call.pi === pi && G.phase === 'play' ? btn('say', 'Si «Olsen!»', true) : '';
     if (!on || busy) return say || act + nm;
@@ -564,7 +568,7 @@
   $('oPlB').onclick = () => B.aapne();
   $('oRuleB').onclick = () => B.hjelp();
   $('oOptB').onclick = () => Spill.meny();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ rules, lastStart, G })); } catch (_) { } }
+  function save() { const v = { rules, lastStart, G }; if (K.nett && K.nett.lagre(KEY, v)) return; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) { } }
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) { rules = { ...DEF, ...d.rules }; lastStart = d.lastStart || ''; if (d.G && d.G.players && d.G.pile.length) G = d.G; } } catch (_) { }
   const still = f => { stage.classList.add('nt'); f(); requestAnimationFrame(() => stage.classList.remove('nt')); };
   let ro = null;
@@ -587,7 +591,7 @@
       if (live()) {
         busy = false; if (G.call) G.call.t = Date.now(); still(render);
         // appen ble lukket mens «står over» ble vist
-        const p = G.players[G.turn]; if (p.human && G.drawn >= rules.draws && !hasLegal(p) && !G.pick) pass(G.turn);
+        const p = G.players[G.turn]; if (her(p) && G.drawn >= rules.draws && !hasLegal(p) && !G.pick) pass(G.turn);
       } else {
         G = null; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0');
         ['oTurn', 'oSuitC', 'oWish', 'oPick', 'oMsg', 'oDeckN', 'oDeckHit'].forEach(i => $(i).hidden = true); B.aapne();
@@ -595,6 +599,15 @@
     },
     leave() { clearTimeout(aiT); hideAll(); },
     live, newRound, render() { if (G) render(); },
+    // Spill på nett: stillingen kom fra en annen enhet
+    stilling: () => G,
+    nettInn(d, nySlutt) {
+      clearTimeout(aiT); clearTimeout(moreT); busy = false; sel = []; rules = { ...DEF, ...d.rules }; lastStart = d.lastStart || ''; G = d.G;
+      if (G.call && G.call.t) G.call.t = Date.now();                        // klokkene på enhetene går ikke likt
+      if (G.more && her(G.players[G.more.pi])) moreWait();
+      build(); render(); schedule(); if (nySlutt) showEnd();
+    },
+    nettGjor(hvem, a) { if (a === 'say' && G && G.call && G.call.pi === hvem) sayOlsen(); },
     has: () => !!G,
     level(seat, v) { const q = live() && G.players.find(p => p.seat === seat); if (q) { q.lvl = v; save(); } },
     rename(seat, name, human) { const q = live() && G.players.find(p => p.seat === seat); if (q && q.human === human) { q.name = name; if (!busy) render(); save(); } },

@@ -71,6 +71,7 @@
     }
     const g = c._g; if (!g) return;
     if (m.t === 'be') { stillingTil(c); return; }
+    if (m.t === 'gj') { const sp = spillNaa(), G = sp && sp.stilling(), hvem = G ? G.players.findIndex(p => p.eier === g.tok) : -1; if (sp && sp.nettGjor && hvem >= 0) sp.nettGjor(hvem, m.a); return; }   // noe en spiller gjør utenom tur
     if (m.t === 'st') {
       const sp = spillNaa(), G = sp && sp.stilling(); if (!sp || m.spill !== sp.id || !G || !m.d || !m.d.G) { stillingTil(c); return; }
       const hvem = G.players.findIndex(p => p.eier === g.tok);
@@ -175,6 +176,7 @@
 
   S.nett = {
     get aktiv() { return !!rolle; }, get vert() { return rolle === 'vert'; }, get gjest() { return rolle === 'gjest'; }, get kode() { return kode; }, lagre,
+    gjor: a => send(tilVert, { t: 'gj', a }),
     status: () => rolle === 'vert' ? 'Du er vert for bord ' + kode + (gjester.length ? ', ' + gjester.length + ' med' : '') : rolle === 'gjest' ? 'Du er med på bord ' + kode : 'Spill mot andre på hver deres enhet',
     // Spillerne når verten starter en runde: verten, gjestene som er inne, og maskiner på resten av plassene
     liste(o, n, maks, seter) {
