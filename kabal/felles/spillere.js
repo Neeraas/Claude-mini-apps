@@ -14,8 +14,8 @@
   const B = S.bord = {
     get hint() { return o.hints; }, get aktivitet() { return o.act; }, get skjul() { return o.hide; },
     // Spillerne i den rekkefølgen de er satt opp, med plass rundt bordet
-    liste: () => o.players.slice(0, antall()).map((p, k) => ({ name: p.name.trim() || (p.human ? 'Spiller' : 'Maskin'), human: p.human, lvl: p.lvl || 2, seat: SETER[k] })),
-    aapne() { tegn(); $('iSetup').hidden = false; },
+    liste: () => S.nett && S.nett.vert && spill().nettInn ? S.nett.liste(o, antall(), maks(), SETER) : o.players.slice(0, antall()).map((p, k) => ({ name: p.name.trim() || (p.human ? 'Spiller' : 'Maskin'), human: p.human, lvl: p.lvl || 2, seat: SETER[k] })),
+    aapne() { if (S.nett && S.nett.gjest) { S.toast('Det er verten som setter opp spillet.', 1); return; } tegn(); $('iSetup').hidden = false; },
     spor() { $('iAsk').hidden = false; },
     hjelp() { $('iHints').checked = o.hints; $('iAct').checked = o.act; $('iHjelp').innerHTML = spill().hjelp || ''; $('iRules').hidden = false; $('iRules').querySelector('.box').scrollTop = 0; },
     lukk() { ['iSetup', 'iEnd', 'iAsk', 'iRules'].forEach(i => { $(i).hidden = true; }); },
@@ -33,14 +33,16 @@
     const n = antall(), live = spill().live();
     $('iAntall').hidden = maks() < 3;
     document.querySelectorAll('#iSetup input[name=in]').forEach(i => { i.checked = +i.value === o.n; i.parentNode.hidden = +i.value > maks(); });
-    $('iPl').innerHTML = o.players.slice(0, n).map((p, i) =>
+    const paaNett = S.nett && S.nett.vert && !!spill().nettInn, ikkeNett = S.nett && S.nett.vert && !paaNett;
+    if (paaNett) $('iPl').innerHTML = B.liste().map((p, i) => '<div class="prow"><span class="pnum">' + (i + 1) + '. ' + ['Nederst', 'Øverst', 'Venstre', 'Høyre'][i] + '</span><b class="ntnavn">' + S.esc(p.name) + '</b><span class="note">' + (p.eier ? (i ? 'på nett' : 'deg') : 'maskin, ' + ['lett', 'vanlig', 'vanskelig'][(p.lvl || 2) - 1]) + '</span></div>').join('');
+    else $('iPl').innerHTML = o.players.slice(0, n).map((p, i) =>
       '<div class="prow"><span class="pnum">' + (i + 1) + '. ' + ['Nederst', 'Øverst', 'Venstre', 'Høyre'][i] + '</span><input type="text" id="pn' + i + '" value="' + S.esc(p.name) + '" maxlength="16" aria-label="Navn på spiller ' + (i + 1) + '">' +
       '<div class="seg sm"><label><input type="radio" name="pt' + i + '" value="h"' + (p.human ? ' checked' : '') + '><span>Menneske</span></label><label><input type="radio" name="pt' + i + '" value="c"' + (p.human ? '' : ' checked') + '><span>Maskin</span></label></div>' +
       (p.human ? '' : '<div class="seg sm lv" role="group" aria-label="Vanskelighetsgrad">' + ['Lett', 'Vanlig', 'Vanskelig'].map((t, k) => '<label><input type="radio" name="pl' + i + '" value="' + (k + 1) + '"' + ((p.lvl || 2) === k + 1 ? ' checked' : '') + '><span>' + t + '</span></label>').join('') + '</div>') + '</div>').join('');
     $('iHide').checked = o.hide;
     const h = o.players.slice(0, n).filter(p => p.human).length;
-    $('iSetNote').textContent = h === 0 ? 'Minst én spiller må være et menneske.' : h > 1 ? 'Menneskene sitter på hver sin kant av skjermen. Legg iPaden flatt på bordet.' : '';
-    $('iStart').disabled = h === 0;
+    $('iSetNote').textContent = ikkeNett ? spill().navn + ' kan ikke spilles på nett ennå. Her spiller dere på denne enheten.' : paaNett ? 'Dere spiller på nett. De som har blitt med på bordet, får hver sin plass. Resten av plassene spilles av maskiner.' : h === 0 ? 'Minst én spiller må være et menneske.' : h > 1 ? 'Menneskene sitter på hver sin kant av skjermen. Legg iPaden flatt på bordet.' : '';
+    $('iStart').disabled = !paaNett && h === 0;
     $('iLive').hidden = !live; $('iToRules').hidden = live;
     $('iSetupClose').textContent = live ? 'Tilbake' : 'Avbryt'; $('iStart').textContent = live ? 'Start ny runde' : 'Start spillet';
   }
@@ -61,15 +63,16 @@
     const m = /^pn(\d)$/.exec(e.target.id); if (!m) return; const p = o.players[+m[1]], v = e.target.value.trim();
     p.name = e.target.value; if (v) spill().rename(SETER[+m[1]], v, p.human); lagre();
   });
-  $('iStart').onclick = () => { if (!B.liste().some(p => p.human)) return; $('iSetup').hidden = true; lagre(); spill().newRound(true); };
+  const gjest = () => { if (S.nett && S.nett.gjest) { S.toast('Det er verten som starter.', 1); return true; } return false; };
+  $('iStart').onclick = () => { if (gjest()) return; if (!B.liste().some(p => p.human)) return; $('iSetup').hidden = true; lagre(); spill().newRound(true); };
   $('iSetupClose').onclick = () => { $('iSetup').hidden = true; if (!spill().has()) S.meny('game'); };
   $('iToRules').onclick = () => S.meny(spill().regler);
-  $('iAskYes').onclick = () => { $('iAsk').hidden = true; spill().newRound(true); };
+  $('iAskYes').onclick = () => { $('iAsk').hidden = true; if (gjest()) return; spill().newRound(true); };
   $('iAskNo').onclick = () => { $('iAsk').hidden = true; };
   $('iHints').onchange = e => { o.hints = e.target.checked; lagre(); spill().render(); };
   $('iAct').onchange = e => { o.act = e.target.checked; lagre(); spill().render(); };
   $('iRulesClose').onclick = () => { $('iRules').hidden = true; };
-  $('iAgain').onclick = () => { $('iEnd').hidden = true; if (videre) videre(); else spill().newRound(); };
+  $('iAgain').onclick = () => { if (gjest()) return; $('iEnd').hidden = true; if (videre) videre(); else spill().newRound(); };
   $('iEndClose').onclick = () => { $('iEnd').hidden = true; };
-  $('iChange').onclick = () => { $('iEnd').hidden = true; B.aapne(); };
+  $('iChange').onclick = () => { if (gjest()) return; $('iEnd').hidden = true; B.aapne(); };
 })();

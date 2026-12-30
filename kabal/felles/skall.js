@@ -21,7 +21,7 @@
   S.hide = i => { $(i).hidden = true; };
   S.esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   // Trygg lagring: hvert spill bruker sin egen nøkkel
-  S.lagre = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { } };
+  S.lagre = (k, v) => { if (S.nett && S.nett.lagre(k, v)) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { } };   // ved spill på nett sendes stillingen også til de andre
   S.hent = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
   S.tilfeldig = n => { const r = new Uint32Array(1); crypto.getRandomValues(r); return r[0] % n; };
   S.blandet = a => { const d = a.slice(); for (let i = d.length - 1; i > 0; i--) { const j = S.tilfeldig(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
@@ -60,6 +60,7 @@
   const IKON = {
     game: '<rect x="4" y="5" width="10" height="14" rx="2"/><path d="M17 6.5l2.6.9a1.6 1.6 0 0 1 1 2L17.6 18"/>',
     look: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.6.5-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><circle cx="7.500" cy="11" r=".8"/><circle cx="11" cy="7.300" r=".8"/><circle cx="15.800" cy="8.500" r=".8"/>',
+    nett: '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="12" cy="6" r="3"/><path d="M10.500 8.600 7.500 14.400M13.500 8.600l3 5.800M9 17h6"/>',
     app: '<path d="M10.300 3h3.400l.5 2.500 1.900 1.100 2.400-.8 1.700 2.900-1.900 1.700v2.200l1.900 1.700-1.700 2.900-2.400-.8-1.900 1.100-.5 2.500h-3.400l-.5-2.500-1.900-1.100-2.400.8-1.700-2.900 1.900-1.700v-2.200L3.900 8.700l1.700-2.900 2.400.8 1.900-1.100z"/><circle cx="12" cy="11.500" r="2.800"/>'
   };
   S.IKON = {
@@ -73,6 +74,7 @@
     const g = naa(), egne = sider.filter(s => s.spill === g.id), p = s => punkt(s.id, s.ikon, s.navn || s.t, s.sub ? s.sub() : '');
     $('pg-root').innerHTML = punkt('game', IKON.game, 'Bytt spill', 'Du spiller ' + g.navn)
       + egne.filter(s => s.regler).map(p).join('')
+      + (S.nett ? punkt('nett', IKON.nett, 'Spill sammen på nett', S.nett.status()) : '')
       + punkt('look', IKON.look, 'Utseende', 'Kortdesign, bakside og egne bilder')
       + punkt('app', IKON.app, 'Appinnstillinger', $('app-' + g.id) ? 'Lyd, animasjoner og hvordan du flytter kort' : 'Lyd og animasjoner')
       + egne.filter(s => !s.regler).map(p).join('');
@@ -102,7 +104,7 @@
     }).join('') + '</div>').join('');
   }
 
-  const UTGAVE = 54;                                                        // samme tall som VERSJON i sw.js
+  const UTGAVE = 55;                                                        // samme tall som VERSJON i sw.js
   // Dobbelttrykk skal ikke zoome. Safari regner det som dobbelttrykk når finger nummer to SETTES NED kort tid etter at den første ble løftet,
   // uansett hvor lenge den så holdes. Derfor avgjøres det når fingeren settes ned, ikke når den løftes. Trykket stoppes før Safari zoomer,
   // og klikket sendes herfra i stedet. Knip med to fingre zoomer som før.

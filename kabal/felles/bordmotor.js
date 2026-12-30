@@ -12,6 +12,8 @@
 (function () {
   'use strict';
   const S = window.Spill, $ = S.$, ORDER = ['bottom', 'left', 'top', 'right'], ROT = { bottom: 0, left: 90, top: 180, right: -90 }, ROW = .52;
+  // Plassen en spiller har hos verten. Ved spill på nett snus bordet på hver enhet, men poeng og giver følger alltid denne.
+  S.sete = p => p.sete0 || p.seat;
   S.runde = l => l.slice().sort((a, b) => ORDER.indexOf(a.seat) - ORDER.indexOf(b.seat));   // med klokka rundt bordet
   S.bordmotor = cfg => {
     const id = cfg.id, p$ = x => id + '-' + x, B = S.bord, els = [];
@@ -23,28 +25,29 @@
       + '</nav></header><div class="gStage motor" id="' + p$('bord') + '"></div></div>');
     const stage = $(p$('bord')), melding = document.createElement('div'); melding.className = 'gMsg'; melding.hidden = true; stage.appendChild(melding);
     let L = null, luft = [], T = 0, opptatt = false, ro = null;
-    const G = () => cfg.G(), menn = () => G().players.filter(p => p.human).length, erDu = p => p.human && menn() === 1;
-    const viser = p => p.human && (!B.skjul || menn() === 1 || G().phase === 'over' || G().players.indexOf(p) === cfg.aktiv());
+    // her: et menneske som sitter ved denne enheten. Ved spill på nett er de andre menneskene «fjern», og tegnes som motspillere uten synlige kort.
+    const G = () => cfg.G(), her = p => !!p && p.human && !p.fjern, menn = () => G().players.filter(her).length, erDu = p => her(p) && menn() === 1;
+    const viser = p => her(p) && (!B.skjul || menn() === 1 || G().phase === 'over' || G().players.indexOf(p) === cfg.aktiv());
     function bygg() { if (els.length) return; for (let i = 0; i < (cfg.antKort || 52); i++) { const d = document.createElement('div'); d.className = 'c ic down'; d.dataset.id = i; stage.appendChild(d); els.push(d); } S.paint(els); }
 
     /* ---------- størrelser ---------- */
     const rader = (cw, n, span) => { const steg = S.bigNum() ? cw * .52 : S.fiOf(cw) * 1.1 + cw * .05; return Math.ceil(n / Math.max(1, Math.floor((span - 16 - cw) / steg) + 1)); };
     function geo() {
       const W = stage.clientWidth, H = stage.clientHeight, P = G().players, at = s => P.find(p => p.seat === s), side = s => s === 'left' || s === 'right';
-      const wide = !P.some(p => side(p.seat) && p.human) && P.some(p => side(p.seat)); let o = null;
+      const wide = !P.some(p => side(p.seat) && her(p)) && P.some(p => side(p.seat)); let o = null;
       for (let x = cfg.maksKort || 180; x >= 24; x -= 2) {
         const cc = Math.round(Math.min(62, Math.max(30, x * .5))), rows = {}, T = { left: 0, right: 0, top: 0, bottom: 0 }; let ok = true;
         const hb = cfg.harHaug ? Math.round(x * .56) + 22 : 0;
         for (const s of ['left', 'right', 'top', 'bottom']) {
-          const p = at(s); if (!p) continue; if (!p.human) { T[s] = side(s) ? Math.max(cc * 1.9, 92) : 8 + cc * 1.4 + 40; continue; }
+          const p = at(s); if (!p) continue; if (!her(p)) { T[s] = side(s) ? Math.max(cc * 1.9, 92) : 8 + cc * 1.4 + 40; continue; }
           const span = (side(s) ? H - 8 : W - (wide ? 0 : T.left + T.right) - 16) - hb, r = rader(x, cfg.minst, span);
           if (r > (cfg.rader || 1) && x > 24) { ok = false; break; }
           rows[s] = Math.min(r, cfg.rader || 1); T[s] = 10 + x * 1.4 * (1.08 + (rows[s] - 1) * ROW) + 34;
         }
-        const pad = s => at(s) && at(s).human ? 20 : 0;
+        const pad = s => at(s) && her(at(s)) ? 20 : 0;
         o = { W, H, x, cc, seats: {}, reg: { t: T.top + pad('top'), b: H - T.bottom - pad('bottom'), l: T.left + pad('left'), r: W - T.right - pad('right') } };
         if (x > 24 && (!ok || !cfg.plass(o))) continue;
-        for (const p of P) { const s = p.seat, sp = side(s) ? (wide ? H - T.top - T.bottom - 6 : H - 8) : W - (wide ? 0 : T.left + T.right) - 16; o.seats[s] = { cw: p.human ? x : cc, ch: Math.round((p.human ? x : cc) * 1.4), T: T[s], rows: rows[s] || 1, side: side(s), span: sp, hb: p.human ? hb : 0 }; }
+        for (const p of P) { const s = p.seat, sp = side(s) ? (wide ? H - T.top - T.bottom - 6 : H - 8) : W - (wide ? 0 : T.left + T.right) - 16; o.seats[s] = { cw: her(p) ? x : cc, ch: Math.round((her(p) ? x : cc) * 1.4), T: T[s], rows: rows[s] || 1, side: side(s), span: sp, hb: her(p) ? hb : 0 }; }
         o.cx = T.left + (W - T.left - T.right) / 2; o.hx = wide ? W / 2 : o.cx; o.cy = (o.reg.t + o.reg.b) / 2; o.sy = wide ? T.top + (H - T.top - T.bottom) / 2 : H / 2; break;
       }
       return o;
@@ -96,17 +99,17 @@
       g.players.forEach((p, pi) => {
         const s = L.seats[p.seat], rot = ROT[p.seat], on = g.phase !== 'over' && g.turn === pi, bg = document.createElement('div'), [bx, by] = toG(p.seat, 0, s.T / 2);
         bg.className = 'seatbg' + (on ? ' on' : ''); bg.style.cssText = 'width:' + s.span + 'px;height:' + (s.T - 6) + 'px;left:' + (bx - s.span / 2) + 'px;top:' + (by - (s.T - 6) / 2) + 'px;transform:rotate(' + rot + 'deg)'; stage.appendChild(bg);
-        const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (p.human ? ' hum' : ' cpu') + (!p.human && s.side ? ' col' : '');
+        const bar = document.createElement('div'); bar.className = 'seat' + (on ? ' on' : '') + (her(p) ? ' hum' : ' cpu') + (!her(p) && s.side ? ' col' : '');
         const act = B.aktivitet && p.act ? '<span class="act">' + S.esc(p.act) + '</span>' : '', nm = '<span class="nm">' + S.esc(p.name) + '</span>', ct = '<span class="ct">' + S.esc(cfg.teller(p)) + '</span>';
-        const k = on && p.human && !opptatt ? cfg.knapper(p, pi) : '';
-        bar.innerHTML = !p.human ? nm + (on ? '<span class="ct">tenker …</span>' : ct) + act : k ? k : on && !opptatt ? '<span class="nm">Din tur' + (menn() > 1 && p.name !== 'Du' ? ', ' + S.esc(p.name) : '') + '</span>' : act + nm;
-        if (!p.human && s.side) bar.style.width = (s.T - 12) + 'px'; if (p.human) bar.style.maxWidth = (s.span - 16) + 'px';
-        stage.appendChild(bar); if (p.human) menneske(p, s, rot, bar, pi === hi, viser(p)); else maskin(p, s, bar);
+        const k = on && her(p) && !opptatt ? cfg.knapper(p, pi) : '';
+        bar.innerHTML = !her(p) ? nm + (on ? '<span class="ct">' + (p.fjern ? 'har tur …' : 'tenker …') + '</span>' : ct) + act : k ? k : on && !opptatt ? '<span class="nm">Din tur' + (menn() > 1 && p.name !== 'Du' ? ', ' + S.esc(p.name) : '') + '</span>' : act + nm;
+        if (!her(p) && s.side) bar.style.width = (s.T - 12) + 'px'; if (her(p)) bar.style.maxWidth = (s.span - 16) + 'px';
+        stage.appendChild(bar); if (her(p)) menneske(p, s, rot, bar, pi === hi, viser(p)); else maskin(p, s, bar);
       });
-      const leser = g.players[g.turn] && g.players[g.turn].human ? g.players[g.turn] : g.players.find(p => p.human) || g.players[0], felt = cfg.midt(L, legg, ROT[leser.seat]);
-      skriv(B.hint && g.phase !== 'over' && !opptatt ? cfg.hint(leser) : '', felt, ROT[leser.seat]);
+      const leser = her(g.players[g.turn]) ? g.players[g.turn] : g.players.find(her) || g.players[0], felt = cfg.midt(L, legg, ROT[leser.seat]);
+      skriv(g.phase !== 'over' && g.players[g.turn].fjern ? 'Venter på ' + g.players[g.turn].name + '.' : B.hint && g.phase !== 'over' && !opptatt ? cfg.hint(leser) : '', felt, ROT[leser.seat]);
       stage.classList.toggle('many', menn() > 1); const ap = g.players[g.turn], t = $(p$('tur')); t.hidden = false;
-      const egen = g.phase !== 'over' && cfg.turTekst ? cfg.turTekst() : ''; t.textContent = egen ? egen : g.phase === 'over' ? 'Ferdig' : ap.human ? 'Din tur' + (erDu(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
+      const egen = g.phase !== 'over' && cfg.turTekst ? cfg.turTekst() : ''; t.textContent = egen ? egen : g.phase === 'over' ? 'Ferdig' : her(ap) ? 'Din tur' + (erDu(ap) || ap.name === 'Du' ? '' : ', ' + ap.name) : ap.name + ' sin tur';
       const m = cfg.merke ? cfg.merke() : ''; $(p$('merke')).hidden = !m; $(p$('merke')).textContent = m;
       document.body.classList.toggle('noanim', !S.anim()); const q = luft; luft = []; q.forEach((i, k) => fly(els[i], k * 140)); planlegg(); S.fitBar(p$('topp'));
     }
@@ -138,12 +141,12 @@
     const nei = i => { if (!S.anim()) return; const e = els[i]; e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); setTimeout(() => e.classList.remove('nope'), 400); S.snd('nope'); };
 
     /* ---------- maskinens tur og pauser ---------- */
-    function planlegg() { clearTimeout(T); const g = G(); if (!g || g.phase === 'over' || opptatt || S.aktiv !== id || g.players[g.turn].human) return; T = setTimeout(() => { if (G() === g && !opptatt && S.aktiv === id) cfg.maskin(g.turn, g.players[g.turn]); }, S.anim() ? cfg.tempo || 1500 : 300); }
+    function planlegg() { clearTimeout(T); const g = G(); if (!g || g.phase === 'over' || opptatt || S.aktiv !== id || g.players[g.turn].human || S.nett && S.nett.gjest) return; T = setTimeout(() => { if (G() === g && !opptatt && S.aktiv === id) cfg.maskin(g.turn, g.players[g.turn]); }, S.anim() ? cfg.tempo || 1500 : 300); }
     let PT = 0;
     function pause(ms, f) { const g = G(); opptatt = true; tegn(); clearTimeout(PT); PT = setTimeout(() => { PT = 0; if (G() !== g) return; opptatt = false; f(); }, S.anim() ? ms : ms / 3); }
 
     /* ---------- trykk og dra ---------- */
-    let drag = null, spis = 0; const kan = () => G() && !opptatt && cfg.aktiv() >= 0;
+    let drag = null, spis = 0; const kan = () => G() && !opptatt && cfg.aktiv() >= 0 && !G().players[cfg.aktiv()].fjern;
     const ned = e => { if (!kan() || drag || (e.button != null && e.button > 0)) return; const c = e.target.closest('.ic'); if (!c) return; const ids = cfg.dra(+c.dataset.id); if (ids) drag = { pid: e.pointerId, ids, x: e.clientX, y: e.clientY, on: false, tur: G().turn, fase: G().phase }; };
     const kort = d => { const e = els[d.ids[0]], r = stage.getBoundingClientRect(); return { x: e._x + d.dx, y: e._y + d.dy, w: e._cw, fx: d.x + d.dx - r.left, fy: d.y + d.dy - r.top }; };   // fx, fy: der fingeren er
     const flyttes = e => {
@@ -168,7 +171,9 @@
         else { cfg.tom(); for (const e of stage.querySelectorAll('.seat,.seatbg')) e.remove(); els.forEach(e => { e.style.opacity = '0'; }); melding.hidden = true; $(p$('tur')).hidden = true; $(p$('merke')).hidden = true; if (cfg.rydd) cfg.rydd(); B.aapne(); }
       },
       leave() { clearTimeout(T); clearTimeout(PT); PT = 0; drag = null; B.lukk(); },
-      live: () => !!G() && G().phase !== 'over', has: () => !!G(), newRound(forfra) { clearTimeout(PT); PT = 0; opptatt = false; drag = null; B.lukk(); cfg.nyRunde(forfra); }, render() { if (G()) tegn(); },
+      // Spill på nett: stillingen kom fra en annen enhet
+      stilling: () => G(), nettInn(d, nySlutt) { clearTimeout(T); clearTimeout(PT); PT = 0; opptatt = false; drag = null; bygg(); cfg.nettInn(d, nySlutt); if (G()) tegn(); },
+      live: () => !!G() && G().phase !== 'over', has: () => !!G(), newRound(forfra) { if (S.nett && S.nett.gjest) { S.toast('Det er verten som starter en ny runde.', 1); return; } clearTimeout(PT); PT = 0; opptatt = false; drag = null; B.lukk(); cfg.nyRunde(forfra); }, render() { if (G()) tegn(); },
       rename(seat, navn, human) { const q = def.live() && G().players.find(p => p.seat === seat); if (q && q.human === human) { q.name = navn; tegn(); cfg.lagre(); } },
       level(seat, v) { const q = def.live() && G().players.find(p => p.seat === seat); if (q) { q.lvl = v; cfg.lagre(); } },
       repaint() { if (!els.length) return; S.paint(els); els.forEach(e => { e._cw = 0; }); if (G()) tegn(); }

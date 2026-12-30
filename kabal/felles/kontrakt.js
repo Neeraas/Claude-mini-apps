@@ -34,7 +34,7 @@
     const si = t => S.toast(t, 1);                                             // meldinger øverst på skjermen, så de ikke dekker hånden
     const CF = { get nJoker() { return G ? G.nJoker : regler.nJoker; }, minEkte: 2, runder: def.runder, kjop: def.kjop, maksBunke: def.maksBunke || 1, poeng: def.poeng };
     const lagre = () => S.lagre(KEY, { regler, stand, G });
-    const aktiv = () => G && G.phase !== 'over' && G.players[G.turn].human ? G.turn : -1;
+    const aktiv = () => G && G.phase !== 'over' && G.players[G.turn].human && !G.players[G.turn].fjern ? G.turn : -1, her = p => p.human && !p.fjern;   // her: sitter ved denne enheten
     const rd = () => def.runder[G.ri], tot = seat => (stand.hist || []).reduce((a, r) => a + (r[seat] || 0), 0);
     const nullstill = () => { valg = []; forslag = null; sp = null; velgB = false; };
     const ctx = pi => { const p = G.players[pi], r = rd(); return { hand: p.hand.slice(), krav: r.krav, cfg: CF, alt: !!r.alt, nede: p.nede, bord: G.bord.slice(), bunke: G.bunke.slice(), stokkIgjen: G.deck.length, andre: G.players.filter(q => q !== p).map(q => q.hand.length), lvl: p.lvl || 2 }; };
@@ -66,7 +66,7 @@
 
     /* ---------- runden ---------- */
     function nyRunde(forfra) {
-      const ps = S.runde(B.liste()).map(p => ({ name: p.name, human: p.human, lvl: p.lvl, seat: p.seat, hand: [], act: '', nede: false, rop: 0, ny: [] })), hvem = ps.map(p => p.seat).join();
+      const ps = S.runde(B.liste()).map(p => ({ name: p.name, human: p.human, lvl: p.lvl, seat: p.seat, hand: [], act: '', nede: false, rop: 0, ny: [], ...(p.eier ? { eier: p.eier, fjern: !!p.fjern } : {}) })), hvem = ps.map(p => p.seat).join();
       let videre = false;                                                  // appen ble åpnet mellom to runder: spillet fortsetter
       if (forfra && !G && stand.hist && stand.hist.length && !stand.ferdig && stand.hvem === hvem) { forfra = false; videre = true; }
       if (forfra || stand.hvem !== hvem || stand.ferdig || !stand.hist) stand = { hvem, hist: [], giver: '' };
@@ -105,7 +105,8 @@
       ropRunde();
     }
     function klokke() {
-      clearTimeout(KT); if (!G || G.phase !== 'rop' || !regler.vent) return; const g = G, igjen = regler.vent * 1000 - (Date.now() - G.ropT);
+      clearTimeout(KT); if (!G || G.phase !== 'rop' || !regler.vent) return; const borte = G.players[G.turn].fjern; if (borte && !(S.nett && S.nett.vert)) return;      // en annen enhet svarer. Verten svarer nei for den som ikke svarer selv
+      const g = G, igjen = regler.vent * 1000 - (Date.now() - G.ropT) + (borte ? 8000 : 0);
       KT = setTimeout(() => { if (G === g && G.phase === 'rop' && S.aktiv === id) svarRop(false); }, Math.max(0, igjen));
     }
     // Den som har tur, bestemmer: ta kortet selv (det er da trekket), eller la den som ba om det få det sammen med et straffekort
@@ -123,7 +124,7 @@
       const p = G.players[pi]; p.ny = []; nullstill(); G.siste = [];
       if (!k) {
         let c = fraStokk(), fraB = false; if (c == null && G.bunke.length && !G.sperret) { c = G.bunke.pop(); fraB = true; }
-        if (c == null) { p.act = 'Ingen kort å trekke'; if (p.human) si('Det er ingen kort igjen å trekke.'); }
+        if (c == null) { p.act = 'Ingen kort å trekke'; if (her(p)) si('Det er ingen kort igjen å trekke.'); }
         else { p.hand.push(c); p.ny = [c]; p.act = fraB ? 'Tok ' + navnPaa(c) : 'Trakk et kort'; if (!fraB && M.viser(p)) M.fly(c); S.snd(fraB ? 'place' : 'flip'); }
       } else {
         const tatt = G.bunke.splice(-k); p.hand.push(...tatt); p.ny = tatt.slice();
@@ -160,17 +161,17 @@
     // Etter et trekk som ikke er et kast: er hånden tom, er runden over
     function etter(pi) { if (!G.players[pi].hand.length) { slutt(pi); return; } M.tegn(); lagre(); }
     function slutt(pi) {
-      clearTimeout(KT); G.phase = 'over'; G.ut = pi; nullstill(); const rad = {}; G.players.forEach(p => { rad[p.seat] = R.sum(p.hand, CF); p.ny = []; }); stand.hist.push(rad);
+      clearTimeout(KT); G.phase = 'over'; G.ut = pi; nullstill(); const rad = {}; G.players.forEach(p => { rad[S.sete(p)] = R.sum(p.hand, CF); p.ny = []; }); stand.hist.push(rad);
       G.players[pi].act = 'Gikk ut'; if (stand.hist.length >= NR) stand.ferdig = true; M.tegn(); lagre(); setTimeout(visSlutt, 1200);
     }
     const mini = ids => '<span class="ktmini">' + ids.map(k => erJoker(k) ? '<span class="ktjok" role="img" aria-label="joker">★</span>' : '<img src="' + S.deckURI(rank(k), suit(k), 1) + '" alt="' + navnPaa(k) + '">').join('') + '</span>';
     function visSlutt() {
       if (!G || G.phase !== 'over' || S.aktiv !== id) return; const P = G.players, n = stand.hist.length, sist = stand.hist[n - 1], ut = P[G.ut], ferdig = !!stand.ferdig;
-      const sum = P.map(p => tot(p.seat)), lav = Math.min.apply(null, sum), vinnere = P.filter((p, i) => sum[i] === lav), en = vinnere.length === 1 ? vinnere[0] : null;
+      const sum = P.map(p => tot(S.sete(p))), lav = Math.min.apply(null, sum), vinnere = P.filter((p, i) => sum[i] === lav), en = vinnere.length === 1 ? vinnere[0] : null;
       let html = '<p>' + (ut ? '<b>' + S.esc(M.subj(ut)) + ' gikk ut</b> i runde ' + n + ' av ' + NR + '. ' : '') + 'De andre får poeng for kortene de sitter igjen med.</p>';
-      html += P.map((p, i) => '<div class="kthand"><b>' + S.esc(p.name) + '</b> <small>' + (p.hand.length ? ant(p.hand.length) + ' igjen: ' + sist[p.seat] + ' poeng' : 'ingen kort igjen: 0 poeng') + '</small>' + (p.hand.length ? '<div>' + mini(ordne(p).filter(x => x != null)) + '</div>' : '') + '</div>').join('');
+      html += P.map((p, i) => '<div class="kthand"><b>' + S.esc(p.name) + '</b> <small>' + (p.hand.length ? ant(p.hand.length) + ' igjen: ' + sist[S.sete(p)] + ' poeng' : 'ingen kort igjen: 0 poeng') + '</small>' + (p.hand.length ? '<div>' + mini(ordne(p).filter(x => x != null)) + '</div>' : '') + '</div>').join('');
       html += '<div class="ktrull"><table class="stats kttab"><tbody><tr><th>Runde</th>' + stand.hist.map((r, i) => '<th>' + (i + 1) + '</th>').join('') + '<th>Sum</th></tr>'
-        + P.map((p, i) => '<tr><td>' + S.esc(p.name) + '</td>' + stand.hist.map(r => '<td>' + (r[p.seat] || 0) + '</td>').join('') + '<td><b>' + sum[i] + '</b></td></tr>').join('') + '</tbody></table></div>';
+        + P.map((p, i) => '<tr><td>' + S.esc(p.name) + '</td>' + stand.hist.map(r => '<td>' + (r[S.sete(p)] || 0) + '</td>').join('') + '<td><b>' + sum[i] + '</b></td></tr>').join('') + '</tbody></table></div>';
       if (ferdig) html += '<p style="margin-top:12px"><b>' + (en ? S.esc(M.subj(en)) + ' vant med ' + lav + ' poeng.' : 'Det ble delt seier: ' + vinnere.map(p => S.esc(p.name)).join(' og ') + ' har ' + lav + ' poeng.') + '</b> Den som har færrest poeng til slutt, vinner.</p>';
       else { const nr = def.runder[n]; html += '<p class="note" style="margin-top:12px">Neste runde: ' + nr.kort + ' kort hver, og ' + kravTekst(nr.krav, ' og ') + ' skal legges ned' + (nr.alt ? ' med alle kortene på en gang' : '') + '. Færrest poeng til slutt vinner.</p>'; }
       const tittel = ferdig ? (en ? (M.erDu(en) ? 'Du vant spillet!' : en.name + ' vant spillet!') : 'Delt seier') : ut ? (M.erDu(ut) ? 'Du gikk ut!' : ut.name + ' gikk ut') : 'Runden er ferdig';
@@ -354,7 +355,7 @@
     function oppsett(o) {
       const R0 = o.reg, P = G.players, hi = aktiv(), merk = hi >= 0 && !M.opptatt && !!etikett(hi), hint = B.hint && G.phase !== 'over', vifte = !rop, n = G.bord.length;
       let l = R0.l + 6, r = R0.r - 6, t = R0.t + 4, b = R0.b - 4; const romslig = b - t > 330;
-      for (const p of P) if (p.human) { const v = romslig || merk && P[hi] === p ? (rop && regler.vent ? 42 : 32) : 0; if (p.seat === 'bottom') b -= v; else if (p.seat === 'top') t += v; else if (p.seat === 'left') l += v; else r -= v; }
+      for (const p of P) if (her(p)) { const v = romslig || merk && P[hi] === p ? (rop && regler.vent ? 42 : 32) : 0; if (p.seat === 'bottom') b -= v; else if (p.seat === 'top') t += v; else if (p.seat === 'left') l += v; else r -= v; }
       const w = r - l, h = b - t, pw = c => 14 + c * (vifte ? 3.2 : 2.3), hh = v => v < 300 ? 134 : v < 460 ? 90 : 64;
       const ut = { melds: [], skilt: [], felt: [], cw: 0, ok: true, krav: o.W < 560 ? kravSmal() : '', kw: w - 8, kl: l + 4 }, kh = ut.krav ? 6 + 17 * Math.ceil(ut.krav.length * 7.3 / (w - 28)) : 0;
       const bunker = (c, x0, cy) => { ut.c = Math.round(c); ut.dx = x0 + 12 + c / 2; ut.px = ut.dx + c * 1.3; ut.cy = cy; ut.off = vifte ? c * .45 : 0; };
@@ -473,13 +474,13 @@
       id, navn: def.navn, om: def.om, kort: def.kort, spillere: def.spillere || [2, 4], reglerSide: id + '-regler', regelobjekt: R, hjelp: def.hjelp,
       G: () => G, aktiv, antKort: 110, rader: 2, maksKort: 130, tempo: 1300, lagre,
       // hånden må romme alle kortene til det mennesket som har flest
-      get minst() { let n = 9; if (G) for (const p of G.players) if (p.human) n = Math.max(n, Math.ceil((p.hand.length + 1) / 3) * 3); return n; },
+      get minst() { let n = 9; if (G) for (const p of G.players) if (her(p)) n = Math.max(n, Math.ceil((p.hand.length + 1) / 3) * 3); return n; },
       ordne, valgt: k => valg.includes(k),
       klasse(k, p, min) {
         if (min && valg.includes(k)) return 'selc'; if (p.ny && p.ny.includes(k)) return 'ktny';
         return min && B.hint && !M.opptatt && G.phase === 'spill' && p.nede && !valg.length && passer(k) ? 'can' : '';
       },
-      teller: p => tot(p.seat) + ' poeng' + (p.nede ? ' · har lagt ned' : ''),
+      teller: p => tot(S.sete(p)) + ' poeng' + (p.nede ? ' · har lagt ned' : ''),
       merke: () => M.L && M.L.W < 560 ? '' : 'Runde ' + (G.ri + 1) + ' av ' + NR + ' · ' + kravTekst(rd().krav, ' + ') + (rd().alt ? ' · alle kort' : ''),
       turTekst: () => G.phase === 'rop' && G.players[G.ekte] ? (G.players[G.ekte].human ? G.players[G.ekte].name + ' har tur' : G.players[G.ekte].name + ' sin tur') : '',
       plass: o => { o.kt = oppsett(o); return o.kt.ok; },
@@ -497,6 +498,7 @@
       },
       maskin, nyRunde,
       tom() { if (G && G.phase === 'over') G = null; }, rydd,
+      nettInn(d, nySlutt) { for (const v of def.innst) if (d.regler && v.k in d.regler) regler[v.k] = d.regler[v.k]; stand = d.stand || {}; G = d.G; nullstill(); cache = {}; if (G.phase === 'rop') { G.ropT = Date.now(); klokke(); } if (nySlutt) visSlutt(); },
       tilbake() { if (G.phase === 'rop') { G.ropT = Date.now(); klokke(); M.tegn(); } }
     };
     M = S.bordmotor(cfg);

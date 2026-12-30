@@ -6,7 +6,7 @@
   (function () { const d = Spill.hent(KEY); if (!d) return; for (const k in regler) if (d.regler && k in d.regler) regler[k] = d.regler[k]; stand = d.stand || {}; gir = d.gir || ''; G = d.G || null; if (G && !G.bygg) G.bygg = []; })();
   const lagre = () => Spill.lagre(KEY, { regler, stand, gir, G });
   const navnPaa = id => FARGE[suit(id)] + ' ' + ({ 1: 'ess', 11: 'knekt', 12: 'dame', 13: 'konge' }[rank(id)] || rank(id));
-  const antall = n => n === 1 ? 'ett kort' : n + ' kort', aktiv = () => G && G.phase === 'spill' && G.players[G.turn].human ? G.turn : -1;
+  const antall = n => n === 1 ? 'ett kort' : n + ' kort', aktiv = () => G && G.phase === 'spill' && G.players[G.turn].human && !G.players[G.turn].fjern ? G.turn : -1;
 
   /* ---------- runden ---------- */
   function nyRunde(forfra) {
@@ -56,13 +56,13 @@
   function slutt() {
     if (G.sist >= 0 && G.bord.length + G.bygg.length) { const p = G.players[G.sist]; p.tatt.push(...G.bord, ...alleBygg()); p.act = 'Tok sist og fikk resten av bordet'; G.bord = []; G.bygg = []; }
     G.res = C.poeng(G.players.map(p => p.tatt), G.players.map(p => p.tabber), G.sist, regler); G.phase = 'over';
-    G.players.forEach((p, i) => { stand.p[p.seat] = (stand.p[p.seat] || 0) + G.res.sum[i]; });
-    const t = G.players.map(p => stand.p[p.seat]), m = Math.max(...t), v = t.filter(x => x === m).length === 1 && m >= regler.maal ? t.indexOf(m) : -1; if (v >= 0) stand.ferdig = true; G.vinner = v;
+    G.players.forEach((p, i) => { stand.p[Spill.sete(p)] = (stand.p[Spill.sete(p)] || 0) + G.res.sum[i]; });
+    const t = G.players.map(p => stand.p[Spill.sete(p)]), m = Math.max(...t), v = t.filter(x => x === m).length === 1 && m >= regler.maal ? t.indexOf(m) : -1; if (v >= 0) stand.ferdig = true; G.vinner = v;
     M.tegn(); lagre(); setTimeout(visSlutt, 900);
   }
   function visSlutt() {
-    if (!G || G.phase !== 'over' || Spill.aktiv !== 'casino') return; const P = G.players, r = G.res, rk = P.map((p, i) => i).sort((a, b) => stand.p[P[b].seat] - stand.p[P[a].seat]);
-    const html = '<table class="stats ctab"><tbody><tr><th></th><th>Kort</th><th>Spar</th><th>Runden</th><th>Totalt</th></tr>' + rk.map(i => '<tr><td><b>' + Spill.esc(P[i].name) + '</b><small>' + (r.deler[i].map(d => d[0] + ' (' + d[1] + ')').join(', ') || 'Ingen poeng') + '</small></td><td>' + r.kort[i] + '</td><td>' + r.spar[i] + '</td><td>+' + r.sum[i] + '</td><td><b>' + stand.p[P[i].seat] + '</b></td></tr>').join('') + '</tbody></table><p class="note" style="margin-top:12px">' + (G.vinner >= 0 ? '' : 'Dere spiller til ' + regler.maal + ' poeng.') + '</p>';
+    if (!G || G.phase !== 'over' || Spill.aktiv !== 'casino') return; const P = G.players, r = G.res, rk = P.map((p, i) => i).sort((a, b) => stand.p[Spill.sete(P[b])] - stand.p[Spill.sete(P[a])]);
+    const html = '<table class="stats ctab"><tbody><tr><th></th><th>Kort</th><th>Spar</th><th>Runden</th><th>Totalt</th></tr>' + rk.map(i => '<tr><td><b>' + Spill.esc(P[i].name) + '</b><small>' + (r.deler[i].map(d => d[0] + ' (' + d[1] + ')').join(', ') || 'Ingen poeng') + '</small></td><td>' + r.kort[i] + '</td><td>' + r.spar[i] + '</td><td>+' + r.sum[i] + '</td><td><b>' + stand.p[Spill.sete(P[i])] + '</b></td></tr>').join('') + '</tbody></table><p class="note" style="margin-top:12px">' + (G.vinner >= 0 ? '' : 'Dere spiller til ' + regler.maal + ' poeng.') + '</p>';
     const v = G.vinner >= 0 ? P[G.vinner] : null; B.resultat(v ? (M.erDu(v) ? 'Du vant!' : v.name + ' vant!') : 'Runde ' + stand.runde + ' er ferdig', [], { html, igjen: v ? 'Spill igjen' : 'Neste runde', lyd: !!v });
   }
 
@@ -181,6 +181,7 @@
     },
     maskin(pi) { const c = window.CasinoAI.velg(G, pi, regler); if (c.paa) bygg(pi, c.id, c.paa, c.v); else utfor(pi, c.id, c.ta); },
     nyRunde, tom() { if (G && G.phase === 'over') G = null; }, rydd() { if (dekk) { dekk.style.cssText = 'width:0;height:0'; tall.hidden = true; } merker.forEach(e => e.remove()); merker = []; },
+    nettInn(d, nySlutt) { for (const k in regler) if (d.regler && k in d.regler) regler[k] = d.regler[k]; stand = d.stand || {}; gir = d.gir || ''; G = d.G; if (!G.bygg) G.bygg = []; slippValg(); samlet = []; naa = null; vis = null; if (nySlutt) visSlutt(); },
     tilbake() { if (G.vent) { const v = G.vent; G.vent = null; vis = null; utfor(v.pi, v.id, v.ta); } },
     hjelp: '<h3>Slik spiller du casino</h3><p>Målet er å ta kort fra bordet. Dere får fire kort hver, og fire legges åpent på bordet. Når hendene er tomme, deles det ut fire nye, helt til kortstokken er tom.</p>'
       + '<p><b>På din tur</b> spiller du ett kort. Enten tar du kort fra bordet, eller så legger du kortet ut.</p>'

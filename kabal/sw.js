@@ -1,6 +1,6 @@
 // Lagrer hele kabalen på enheten, slik at den virker uten internett.
 // Øk VERSJON når filene endres, så henter iPaden/iPhonen den nye utgaven neste gang den er på nett.
-const VERSJON = 'kabal-v54';
+const VERSJON = 'kabal-v55';
 const FILER = [
   './',
   'index.html',
@@ -11,6 +11,8 @@ const FILER = [
   'felles/kontrakt-regler.js',
   'felles/kontrakt.js',
   'felles/kort.js',
+  'felles/nett.js',
+  'felles/peerjs.min.js',
   'felles/proving.js',
   'felles/skall.js',
   'felles/solo.js',

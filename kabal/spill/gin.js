@@ -6,7 +6,7 @@
   (function () { const d = Spill.hent(KEY); if (!d) return; for (const k in regler) if (d.regler && k in d.regler) regler[k] = d.regler[k]; stand = d.stand || {}; G = d.G || null; })();
   const lagre = () => Spill.lagre(KEY, { regler, stand, G }), top = a => a[a.length - 1];
   const navnPaa = id => FARGE[suit(id)] + ' ' + ({ 1: 'ess', 11: 'knekt', 12: 'dame', 13: 'konge' }[rank(id)] || rank(id));
-  const aktiv = () => G && G.phase !== 'over' && G.players[G.turn].human ? G.turn : -1;
+  const aktiv = () => G && G.phase !== 'over' && G.players[G.turn].human && !G.players[G.turn].fjern ? G.turn : -1;
 
   /* ---------- hånden spilles ----------
      phase: 'tilbud' (vil noen ha det første åpne kortet?), 'trekk', 'kast', 'over' */
@@ -35,7 +35,7 @@
   }
   function slutt(pi) {
     G.phase = 'over'; if (pi < 0) { G.res = null; M.tegn(); lagre(); setTimeout(visSlutt, 900); return; }
-    const o = R.oppgjor(G.players[pi].hand, G.players[1 - pi].hand, regler), v = o.vinner === 'banker' ? pi : 1 - pi, w = G.players[v].seat, l = G.players[1 - v].seat;
+    const o = R.oppgjor(G.players[pi].hand, G.players[1 - pi].hand, regler), v = o.vinner === 'banker' ? pi : 1 - pi, w = Spill.sete(G.players[v]), l = Spill.sete(G.players[1 - v]);
     G.players[pi].act = o.gin ? 'Gin!' : 'Banket med ' + o.b.dw; G.res = { pi, v, poeng: o.poeng, gin: o.gin, kontra: o.kontra, b: o.b, m: o.m };
     stand.p[w] = (stand.p[w] || 0) + o.poeng; stand.seire[w] = (stand.seire[w] || 0) + 1; stand.giver = w;
     if (stand.p[w] >= regler.maal) { stand.ferdig = true; G.res.ferdig = true; const tap = stand.p[l] || 0; G.res.slutt = [stand.p[w] + (tap ? 100 : 200) + 20 * stand.seire[w], tap + 20 * (stand.seire[l] || 0)]; }
@@ -48,8 +48,8 @@
     const a = P[r.pi], b = P[1 - r.pi], v = P[r.v], hvem = M.erDu(v) ? 'Du' : v.name, rad = (p, d, grupper, paa) => '<div class="ghand"><b>' + Spill.esc(p.name) + '</b> <small>' + (d.dw ? d.dw + ' poeng i løse kort' : 'ingen løse kort') + '</small><div>' + grupper.map(mini).join('') + (d.loese.length ? '<span class="gls"><small>Løse</small>' + mini(d.loese) + '</span>' : '') + '</div>' + (paa && paa.length ? '<small>La på ' + paa.map(navnPaa).join(' og ') + '</small>' : '') + '</div>';
     const t = r.gin ? hvem + ' fikk gin!' : r.kontra ? hvem + ' vant på kontra' : hvem + ' vant hånden';
     const hv = r.gin ? regler.gin + ' poeng for gin' + (r.m.dw ? ' + ' + r.m.dw + ' for de løse kortene til ' + b.name : '') : r.kontra ? b.name + ' hadde ikke flere løse poeng enn ' + a.name + ', som banket. Det gir ' + regler.kontra + ' poeng ekstra.' : r.m.dw + ' − ' + r.b.dw + ' = ' + r.poeng;
-    const html = rad(a, r.b, r.gin ? r.b.grupper : r.m.bankers) + rad(b, r.m, r.m.grupper, r.m.paa) + '<p><b>+' + r.poeng + ' poeng til ' + Spill.esc(v.name) + '.</b> ' + Spill.esc(hv) + '</p><table class="stats"><tbody><tr><th></th><th>Hender</th><th>Poeng</th></tr>' + P.map(p => '<tr><td>' + Spill.esc(p.name) + '</td><td>' + (stand.seire[p.seat] || 0) + '</td><td><b>' + (stand.p[p.seat] || 0) + '</b></td></tr>').join('') + '</tbody></table>'
-      + (r.ferdig ? '<p style="margin-top:12px"><b>' + Spill.esc(hvem) + ' vant spillet ' + r.slutt[0] + '–' + r.slutt[1] + '.</b> Med ' + ((stand.p[P[1 - r.v].seat] || 0) ? 100 : 200) + ' poeng for seieren og 20 for hver hånd.</p>' : '<p class="note" style="margin-top:12px">Dere spiller til ' + regler.maal + ' poeng.</p>');
+    const html = rad(a, r.b, r.gin ? r.b.grupper : r.m.bankers) + rad(b, r.m, r.m.grupper, r.m.paa) + '<p><b>+' + r.poeng + ' poeng til ' + Spill.esc(v.name) + '.</b> ' + Spill.esc(hv) + '</p><table class="stats"><tbody><tr><th></th><th>Hender</th><th>Poeng</th></tr>' + P.map(p => '<tr><td>' + Spill.esc(p.name) + '</td><td>' + (stand.seire[Spill.sete(p)] || 0) + '</td><td><b>' + (stand.p[Spill.sete(p)] || 0) + '</b></td></tr>').join('') + '</tbody></table>'
+      + (r.ferdig ? '<p style="margin-top:12px"><b>' + Spill.esc(hvem) + ' vant spillet ' + r.slutt[0] + '–' + r.slutt[1] + '.</b> Med ' + ((stand.p[Spill.sete(P[1 - r.v])] || 0) ? 100 : 200) + ' poeng for seieren og 20 for hver hånd.</p>' : '<p class="note" style="margin-top:12px">Dere spiller til ' + regler.maal + ' poeng.</p>');
     B.resultat(r.ferdig ? (M.erDu(v) ? 'Du vant spillet!' : v.name + ' vant spillet!') : t, [], { html, igjen: r.ferdig ? 'Nytt spill' : 'Neste hånd', lyd: M.erDu(v) || M.menn() > 1 });
   }
 
@@ -74,7 +74,7 @@
     G: () => G, aktiv, minst: 11.9, rader: 2, maksKort: 170, tempo: 1600, lagre,
     ordne(p) { const d = deling(p), ut = []; d.grupper.sort((a, b) => a[0] - b[0]).forEach(g => ut.push(...g, null)); const l = d.loese.sort((a, b) => SORT[suit(a)] - SORT[suit(b)] || rank(a) - rank(b)); if (!l.length) ut.pop(); return ut.concat(l); },
     valgt: id => valgt === id, klasse: (id, p, min) => valgt === id ? 'selc' : id === G.ny && min ? 'fresh' : '',
-    teller: p => (stand.p[p.seat] || 0) + ' poeng', merke: () => G.grense === 10 ? '' : G.grense ? 'Bank på ' + G.grense : 'Bare gin',
+    teller: p => (stand.p[Spill.sete(p)] || 0) + ' poeng', merke: () => G.grense === 10 ? '' : G.grense ? 'Bank på ' + G.grense : 'Bare gin',
     plass: o => { const w = o.reg.r - o.reg.l, h = o.reg.b - o.reg.t; o.cwP = Math.round(Math.max(44, Math.min(o.x * .8, 120, h / 1.75, w / 2.9))); return h > o.cwP * 1.4 + (B.hint && w < o.cwP * 2.8 + 200 ? 74 : 20) && o.cwP > o.x * .6; },
     midt(L, legg) {
       const { cwP, reg: R0 } = L, ch = cwP * 1.4, smal = R0.r - R0.l < cwP * 2.8 + 200; if (!L.cwP) L.cwP = 60; if (B.hint && smal) L.cy = R0.t + Math.max(ch / 2 + 6, (R0.b - R0.t - 74) / 2); let dx = L.cx - cwP * .68, px = L.cx + cwP * .68;
@@ -114,7 +114,8 @@
       const A = window.GinAI; if (G.phase === 'tilbud') { if (A.ta(G, pi)) ta('bunke'); else nei(); return; }
       if (G.phase === 'trekk') { ta(!G.maaTrekke && A.ta(G, pi) ? 'bunke' : 'deck'); return; } const c = A.kast(G, pi, regler); kast(c.id, c.bank);
     },
-    nyRunde, tom() { if (G && G.phase === 'over') G = null; }, rydd() { if (hbunke) [hbunke, hstokk, tall].forEach(e => { e.style.cssText = 'width:0;height:0;left:-99px'; }); },
+    nyRunde, tom() { if (G && G.phase === 'over') G = null; },
+    nettInn(d, nySlutt) { for (const k in regler) if (d.regler && k in d.regler) regler[k] = d.regler[k]; stand = d.stand || {}; G = d.G; valgt = null; if (nySlutt) visSlutt(); }, rydd() { if (hbunke) [hbunke, hstokk, tall].forEach(e => { e.style.cssText = 'width:0;height:0;left:-99px'; }); },
     hjelp: '<h3>Slik spiller du gin rummy</h3><p>Målet er å samle kortene på hånden i <b>sett</b> (tre eller fire med samme tall) og <b>rekker</b> (tre eller flere på rad i samme farge). Kort som ikke er med i noe, kalles <b>løse kort</b>. Du vil ha så få poeng i løse kort som mulig.</p>'
       + '<p>Ess teller 1, bildekort 10 og resten det tallet viser. I en rekke er ess alltid lavest: ess, 2, 3.</p><p><b>Starten:</b> dere får ti kort hver, og ett kort legges åpent. Den som ikke delte ut, kan ta det. Hvis ikke, får den andre sjansen.</p>'
       + '<p><b>På din tur</b> trekker du ett kort fra kortstokken, eller tar det øverste i bunken. Så kaster du ett kort. Du kan ikke kaste kortet du nettopp tok fra bunken. Trykk på kortet og så «Kast», eller dra det til bunken.</p>'
