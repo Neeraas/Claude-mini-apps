@@ -283,18 +283,18 @@
     refill(p);
     const got = p.hand.filter(id => !had.includes(id));
     const burn = burnCheck(ids);
+    // Kortet blir liggende synlig en stund før bunken stikkes ut, og før en spiller som la sitt siste kort, er ferdig.
+    // Stillingen lagres mens det vises (G.venter), så de andre enhetene ser kortet, og så spillet kommer videre om appen lukkes akkurat da.
     if (burn) {
-      busy = true; render();
+      busy = true; G.venter = { pi, hva: 'brenn' }; render(); save();
       const a = K.anim(), star = burn, g = G;
-      setTimeout(() => { if (G !== g) return; if (a) { lifting = star; liftPile(star); } K.snd('pair'); }, a ? 800 : 0);
-      setTimeout(() => {
-        if (G !== g) return;
-        lifting = null;
-        G.burned.push(...G.pile); G.pile = []; G.fresh = null;
-        G.last += ' og stakk ut bunken'; p.act += ' og stakk ut bunken';
-        if (a) throwQ = true;
-        busy = false; endTurn(pi, true);
-      }, a ? 2500 : 300);
+      setTimeout(() => { if (G !== g) return; if (a) { lifting = star; liftPile(star); } K.snd('pair'); }, a ? 1400 : 1200);
+      setTimeout(() => { if (G !== g) return; if (a) throwQ = true; fullfor(); }, a ? 2700 : 1500);
+      return;
+    }
+    if (isOut(p)) {
+      busy = true; G.venter = { pi, hva: 'ut' }; G.cont = null; G.peek = null; render(); save();
+      const g = G; setTimeout(() => { if (G === g) fullfor(); }, 1700);
       return;
     }
     const again2 = !!G.rules.twoAgain && v === 2 && !ser;
@@ -307,6 +307,12 @@
       if (G.cont) { render(); save(); return; }
     }
     endTurn(pi, again2);
+  }
+  // Gjør ferdig det som ventet på at kortet skulle vises
+  function fullfor() {
+    const v = G.venter; if (!v) return; const p = G.players[v.pi]; delete G.venter; lifting = null; busy = false;
+    if (v.hva === 'brenn') { G.burned.push(...G.pile); G.pile = []; G.fresh = null; G.last += ' og stakk ut bunken'; p.act += ' og stakk ut bunken'; }
+    endTurn(v.pi, v.hva === 'brenn');
   }
   // Snu og velg: legg det snudde kortet, eller ta det inn på hånden.
   function peekPlay(pi) {
@@ -651,8 +657,8 @@
     const hi = activeHuman(); if (hi < 0 || !G.pile.length) return;
     const p = G.players[hi];
     if (zoneOf(p) === 'down') { K.toast('Snu et av kortene dine på bordet.'); return; }
-    if (hasLegal(p)) { K.toast('Du har kort som passer. Legg et av dem' + (canChance() ? ', eller trykk på kortstokken for sjansekort.' : '.')); return; }
-    pickUp(hi);
+    if (hasLegal(p) && now() - taLikevel > 5000) { taLikevel = now(); K.toast('Du har kort som passer. Trykk på bunken en gang til hvis du vil ta den opp likevel.'); return; }   // et uhell skal ikke koste en hel bunke
+    taLikevel = 0; pickUp(hi);
   });
   // Kortstokken er sjansekortet.
   $('iDeckHit').addEventListener('click', () => {
@@ -980,7 +986,7 @@
     else star.forEach((id, k) => place(id, px + (k - 1.5) * room / 4, L.cy - lift, (k - 1.5) * 4, Math.round(cwP * 1.15), 400 + k, true, 'star'));
     if (!liftPile.fx) { liftPile.fx = 1; burnFx(); setTimeout(() => liftPile.fx = 0, 1500); }
   }
-  let throwQ = false, lifting = null;
+  let throwQ = false, lifting = null, taLikevel = 0;
   function burnFx() {
     if (!K.anim()) return;
     const f = $('iBurn'); f.style.left = (L.px || L.cx + L.cwP * .55) + 'px'; f.style.top = L.cy + 'px';
@@ -1048,12 +1054,13 @@
     <p><b>Fortsett med trukne kort</b> (hvis regelen er på): trekker du kort med samme tall som du nettopp la, eller neste tall i serien, kan du legge dem på i samme tur, for eksempel 5, 6 og 7 eller knekt, knekt og dame. Trykk «Ferdig» når du vil stoppe. Til slutt, med kortene med baksiden opp, kan du snu ett til etter at du har lagt et. Du får bare legge det hvis det er samme tall eller neste i serien. Ellers blir det liggende åpent på bordet, og turen er over. Neste gang må du spille det kortet, og først da tar du opp bunken hvis det ikke passer. Den som tar opp bunken, legger ikke noe i samme tur.</p>
     <p><b>Snu og velg</b> (hvis regelen er på): når du bare har kort med baksiden opp, snur du ett og ser det. Passer det, velger du «Legg det» eller «Ta det inn». Passer det ikke, tar du opp bunken med kortet.</p>
     <p><b>2-er:</b> nullstiller bunken, så alle kort kan legges på den. Med innstillingen «Legg på nytt etter en 2-er» får du legge et nytt kort i samme tur.</p>
+    <p><b>Ta opp bunken likevel:</b> du kan ta opp bunken selv om du har kort som passer. Trykk på bunken to ganger. Det første trykket spør om du er sikker.</p>
     <p>Når hånden og kortstokken er tom, spiller du kortene med forsiden opp, og til slutt de med baksiden opp, uten å se dem først. Passer et slikt kort ikke, tar du opp bunken.</p>
 `,
     enter() {
       paintFaces();
       if (!ro && window.ResizeObserver) { ro = new ResizeObserver(() => { if (G && stage.clientWidth) { stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); } }); ro.observe(stage); }
-      if (G && G.phase !== 'over') { busy = false; if (G.phase === 'swap') G.players.forEach(p => { if (p.ready == null) p.ready = !p.human; }); if (G.phase === 'vote') { votes = []; showVote(); } stage.classList.add('nt'); render(); peekWait(); requestAnimationFrame(() => stage.classList.remove('nt')); }
+      if (G && G.phase !== 'over') { busy = false; if (G.venter) fullfor(); if (G.phase === 'swap') G.players.forEach(p => { if (p.ready == null) p.ready = !p.human; }); if (G.phase === 'vote') { votes = []; showVote(); } stage.classList.add('nt'); render(); peekWait(); requestAnimationFrame(() => stage.classList.remove('nt')); }
       else { G = null; $('iTurn').hidden = true; $('iDeckC').hidden = true; for (const el of stage.querySelectorAll('.seat,.seatbg')) el.remove(); els.forEach(e => e.style.opacity = '0'); B.aapne(); }
     },
     leave() { clearTimeout(aiT); hideAll(); },
@@ -1070,7 +1077,11 @@
     },
     nettInn(d, nySlutt) {
       clearTimeout(aiT); busy = false; sel = []; lifting = null; throwQ = false; airQ = []; votes = []; $('iVote').hidden = true;
-      if (d.setup) setup.lastStart = d.setup.lastStart; G = d.G; if (G.phase === 'swap') G.players.forEach(p => { if (p.ready == null) p.ready = !p.human; });
+      const brent = !!G && G.pile.length > 0 && !d.G.pile.length && d.G.burned.length > G.burned.length;
+      if (d.setup) setup.lastStart = d.setup.lastStart; G = d.G; if (brent && K.anim()) throwQ = true;
+      // Et kort som vises før bunken stikkes ut, eller før noen er ferdig: den som la det, gjør det ferdig. Andre enheter bare viser det.
+      if (G.venter) { const q = G.players[G.venter.pi]; if (her(q) || !q.human && !(K.nett && K.nett.gjest)) { fullfor(); return; } }
+      if (G.phase === 'swap') G.players.forEach(p => { if (p.ready == null) p.ready = !p.human; });
       stage.classList.add('nt'); render(); requestAnimationFrame(() => stage.classList.remove('nt')); schedule(); if (nySlutt) showEnd();
     },
     rename(seat, name, human) { const q = mine() && G.players.find(p => p.seat === seat); if (q && q.human === human) { q.name = name; if (!busy) render(); save(); } },
