@@ -207,6 +207,7 @@
   // Kan denne brikken flyttes nå? Gir '' eller en forklaring.
   function kanRore(id) {
     const p = cur();
+    if (!p.ute && R.joker(id)) return 'Jokeren kan ikke brukes i det første utlegget. Du kan bruke den fra turen etter.';
     if (p.rack.includes(id) || G.lagt.includes(id)) return '';
     return p.ute ? '' : FORST();
   }
@@ -272,7 +273,7 @@
   }
   function hint() {
     if (!minTur()) return;
-    const p = cur(), s = R.beste(p.rack), v = s.reduce((a, x) => a + R.ordne(x).verdi, 0), si = t => K.toast(t, 1);
+    const p = cur(), s = R.beste(p.ute ? p.rack : p.rack.filter(x => !R.joker(x))), v = s.reduce((a, x) => a + R.ordne(x).verdi, 0), si = t => K.toast(t, 1);
     if (s.length && (p.ute || v >= rules.grense)) {
       sel = s[0].slice(); render();
       return si('Du kan legge ' + s.map(beskriv).join(' og ') + (p.ute ? '' : ' (' + v + ' poeng)') + '. ' + (s.length > 1 ? 'Den første er merket.' : 'Brikkene er merket.') + ' Trykk på «Legg her» for å legge dem.');
@@ -462,10 +463,10 @@
     <p>Spillet har 104 brikker med tallene 1–13 i fire farger (blå, oransje, rød og svart), to av hver, og to jokere. Alle får 14 brikker på hyllen sin. Resten ligger i posen. Målet er å bli kvitt alle brikkene først.</p>
     <p><b>Kombinasjoner.</b> Brikker legges på bordet i kombinasjoner på minst tre:</p>
     <p>• <b>Rekke:</b> tall etter hverandre i samme farge, for eksempel blå 5, 6, 7. 1 er lavest og 13 høyest. Etter 13 kommer ingenting.<br>• <b>Gruppe:</b> samme tall i tre eller fire ulike farger, for eksempel tre 9-ere.</p>
-    <p><b>Første gang du legger ut</b> må det du legger, være verdt minst 30 poeng til sammen. Hver brikke teller tallet sitt. Du må bruke bare egne brikker, i nye kombinasjoner. Kravet kan endres til 40, 50 eller ingen under Regler.</p>
+    <p><b>Første gang du legger ut</b> må det du legger, være verdt minst 30 poeng til sammen. Hver brikke teller tallet sitt. Du må bruke bare egne brikker, i nye kombinasjoner, og jokeren kan ikke være med. Kravet kan endres til 40, 50 eller ingen under Regler.</p>
     <p><b>Senere</b> kan du også legge brikker til det som ligger på bordet, og bygge om: del en rekke, ta en brikke ut av en gruppe, flytt brikker mellom kombinasjoner. Du må legge minst én brikke fra hyllen, og når du trykker «Ferdig», må alt på bordet være gyldige kombinasjoner. Brikker som lå på bordet, må bli liggende på bordet.</p>
     <p><b>Kan eller vil du ikke legge?</b> Trykk «Trekk brikke». Da får du én brikke fra posen, og turen går videre.</p>
-    <p><b>Jokeren</b> kan stå for hvilken som helst brikke. Ligger det en joker på bordet, og du har brikken den står for, kan du bytte: merk brikken din og trykk på jokeren (eller dra brikken oppå den). Brikken tar plassen, og jokeren blir løs. Den må du legge ut igjen i samme tur, i en kombinasjon. Dette kan du gjøre når du har lagt ut første gang.</p>
+    <p><b>Jokeren</b> kan stå for hvilken som helst brikke. Den kan ikke brukes i det første utlegget, bare fra turen etter. Ligger det en joker på bordet, og du har brikken den står for, kan du bytte: merk brikken din og trykk på jokeren (eller dra brikken oppå den). Brikken tar plassen, og jokeren blir løs. Den må du legge ut igjen i samme tur, i en kombinasjon. Dette kan du gjøre når du har lagt ut første gang.</p>
     <h3>Slik flytter du brikker</h3>
     <p><b>Trykk:</b> trykk på brikkene du vil legge, så de får gul kant. Trykk så på ruten «Legg her» (eller et tomt sted på bordet) for å lage en ny kombinasjon, eller på en kombinasjon for å legge dem til der. Trykk på hyllen for å ta tilbake en brikke du har lagt i denne turen.</p>
     <p><b>Dra:</b> du kan også dra en brikke dit du vil ha den.</p>

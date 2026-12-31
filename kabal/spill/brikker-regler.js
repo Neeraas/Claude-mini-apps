@@ -124,7 +124,7 @@
   function maskin(c) {
     const rack = c.rack.slice(), flat = a => [].concat(...a), uten = (a, b) => { const r = a.slice(); for (const x of b) { const k = r.indexOf(x); if (k >= 0) r.splice(k, 1); } return r; };
     if (!c.ute) {
-      const s = beste(rack); if (!s.length) return null;
+      const s = beste(rack.filter(x => !joker(x))); if (!s.length) return null;   // jokeren kan ikke brukes i det første utlegget
       const v = s.reduce((a, x) => a + ordne(x).verdi, 0); if (v < c.grense) return null;
       return { bord: c.bord.map(x => x.slice()).concat(s), lagt: flat(s) };
     }
@@ -179,6 +179,7 @@
     if (!lagt.length) return 'Du må legge minst én brikke fra hyllen din, eller trekke en ny.';
     const gale = bord.filter(s => !ordne(s)).length; if (gale) return gale === 1 ? 'Én kombinasjon på bordet er ikke gyldig ennå. Den har gul eller rød kant.' : gale + ' kombinasjoner på bordet er ikke gyldige ennå. De har gul eller rød kant.';
     if (!ute) {
+      if (lagt.some(joker)) return 'Jokeren kan ikke brukes i det første utlegget. Du kan bruke den fra turen etter.';
       const n = s => s.slice().sort((a, b) => a - b).join(), gamle = for_.map(n), nye = bord.filter(s => { const k = gamle.indexOf(n(s)); if (k >= 0) { gamle.splice(k, 1); return false; } return true; });
       if (gamle.length || nye.some(s => s.some(x => !lagt.includes(x)))) return 'Første gang du legger, må du bare bruke brikker fra din egen hylle og la det som ligger på bordet, være i fred.';
       const v = nye.reduce((a, s) => a + ordne(s).verdi, 0); if (v < grense) return 'Første gang må det du legger, være verdt minst ' + grense + ' poeng til sammen. Dette er ' + v + '.';
