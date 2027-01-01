@@ -3,6 +3,10 @@
 //   id, navn, om, kort, key (lagringsnøkkel), hjelp (html)
 //   kjop: 'rop' (de andre kan be om det øverste kortet i bunken) eller 'bunke' (ta flere kort fra bunken), maksBunke
 //   ropOrd: det spillerne sier når de ber om kortet
+//   maksRop: høyst så mange kort kan hver spiller be om i en runde. kjopEtterForste: ingen kan be om kort før alle har hatt én tur
+//   nedeIkkeBunke: den som har lagt ned, kan ikke ta fra kastebunken, og kan da heller ikke nekte andre kortet
+//   ikkeKastUt: det siste kortet kan ikke kastes, det må legges på bordet. sorter: spilleren kan sortere og ordne hånden selv
+//   runder[].ingenKjop: ingen kan be om kort i denne runden. runder[].forstUt: runden er over når den første legger ned
 //   runder: [{ kort, krav: { tress, serie, flush }, alt }], poeng(id)
 //   innst: [{ k, t, s, std, valg: [[verdi, tekst]] }] – valg på regelsiden. Uten valg er det en bryter. Kjente k: nJoker, bytt, vent, maksRop
 // Stillingen G: { players: [{ name, human, lvl, seat, hand, act, nede, rop, ny }], turn, phase, deck, bunke, bord: [meld + eier], ri, nJoker, … }
@@ -32,8 +36,10 @@
     let hstokk = null, hbunke = null, tall = null, kravE = null; const bokser = [], skilt = [];
     const regler = {}; def.innst.forEach(v => { regler[v.k] = v.std; });
     const si = t => S.toast(t, 1);                                             // meldinger øverst på skjermen, så de ikke dekker hånden
-    const CF = { get nJoker() { return G ? G.nJoker : regler.nJoker; }, minEkte: 2, runder: def.runder, kjop: def.kjop, maksBunke: def.maksBunke || 1, poeng: def.poeng };
+    const CF = { ikkeKastUt: !!def.ikkeKastUt, get bytt() { return !!regler.bytt; }, get nJoker() { return G ? G.nJoker : regler.nJoker; }, minEkte: 2, runder: def.runder, kjop: def.kjop, maksBunke: def.maksBunke || 1, poeng: def.poeng };
     const lagre = () => S.lagre(KEY, { regler, stand, G });
+    // Hvordan hånden er ordnet, hører til denne enheten: { nr (runden), modus: { sete: 'tress' | 'serie' | 'egen' }, rekke: { sete: [kort] } }
+    const SKEY = KEY + '-hand'; let HS = S.hent(SKEY) || {}; const maksR = () => def.maksRop || regler.maksRop;
     const aktiv = () => G && G.phase !== 'over' && G.players[G.turn].human && !G.players[G.turn].fjern ? G.turn : -1, her = p => p.human && !p.fjern;   // her: sitter ved denne enheten
     const rd = () => def.runder[G.ri], tot = seat => (stand.hist || []).reduce((a, r) => a + (r[seat] || 0), 0);
     const nullstill = () => { valg = []; forslag = null; sp = null; velgB = false; };
@@ -73,7 +79,7 @@
       const ri = stand.hist.length, r = def.runder[ri], nJ = regler.nJoker, d = S.blandet(R.stokk(nJ));
       let g = ps.findIndex(p => p.seat === stand.giver); g = g < 0 ? S.tilfeldig(ps.length) : (g + 1) % ps.length; stand.giver = ps[g].seat;
       for (let k = 0; k < r.kort; k++) for (const p of ps) p.hand.push(d.pop());
-      G = { players: ps, deck: d, bunke: [d.pop()], bord: [], turn: (g + 1) % ps.length, phase: 'trekk', ri, nJoker: nJ, ropt: !rop, roper: -1, sperret: false, kastAv: -1, ekte: -1, ropD: 1, ropT: 0, plan: null, siste: [], ut: -1 };
+      G = { nr: Date.now(), nTur: 0, players: ps, deck: d, bunke: [d.pop()], bord: [], turn: (g + 1) % ps.length, phase: 'trekk', ri, nJoker: nJ, ropt: !rop, roper: -1, sperret: false, kastAv: -1, ekte: -1, ropD: 1, ropT: 0, plan: null, siste: [], ut: -1 };
       ps[g].act = 'Delte ut'; cache = {}; cacheN = 0; startTur(true); M.utdeling(); lagre();
       if (videre) si('Spillet fortsetter med runde ' + (ri + 1) + '.');
     }
@@ -88,7 +94,7 @@
     }
     /* De andre spørres etter tur om de vil ha det øverste kortet i bunken. Den første som sier ja, er den som ber om det.
        Den som selv kastet kortet, spørres ikke. Maskiner svarer med en gang, mennesker får knapper (phase 'rop'). */
-    const kanRope = (q, t) => q !== t && q !== G.kastAv && !G.players[q].nede && G.bunke.length > 0 && (!regler.maksRop || G.players[q].rop < regler.maksRop);
+    const kanRope = (q, t) => q !== t && q !== G.kastAv && !G.players[q].nede && G.bunke.length > 0 && !rd().ingenKjop && (!def.kjopEtterForste || (G.nTur | 0) >= G.players.length) && (!maksR() || G.players[q].rop < maksR());
     function ropRunde(stille) {
       const np = G.players.length, t = G.turn;
       for (let d = G.ropD; d < np && G.roper < 0; d++) {
@@ -97,6 +103,8 @@
         if (AI.rop(ctx(q))) { G.roper = q; p.act = 'Sier «' + ord + '»'; }
       }
       G.ropt = true; G.ropD = np; G.phase = G.roper >= 0 && G.players[t].human ? 'spor' : 'trekk';
+      // Den som har lagt ned, kan ikke ta kortet selv og kan derfor ikke nekte: den som ba om det, får det
+      if (G.roper >= 0 && def.nedeIkkeBunke && G.players[t].nede) { G.phase = 'trekk'; avgjor(false); G.players[t].act = ''; }
       if (!stille) { M.tegn(); lagre(); }
     }
     function svarRop(ja) {
@@ -154,12 +162,16 @@
       b.meld.eier = m.eier; G.bord[mi] = b.meld; p.hand.push(b.joker); p.ny = [b.joker]; G.siste = [k]; p.act = 'Byttet ut en joker'; nullstill(); S.snd('pair'); return true;
     }
     function kast(pi, k) {
-      const p = G.players[pi]; if (!fjern(p.hand, k)) return false; G.bunke.push(k); G.kastAv = pi; G.siste = []; p.ny = []; p.act = 'Kastet ' + navnPaa(k); S.snd('place');
+      const p = G.players[pi]; if (def.ikkeKastUt && p.hand.length === 1) return false;
+      if (!fjern(p.hand, k)) return false; G.bunke.push(k); G.kastAv = pi; G.nTur = (G.nTur | 0) + 1; G.siste = []; p.ny = []; p.act = 'Kastet ' + navnPaa(k); S.snd('place');
       if (!p.hand.length) { slutt(pi); return true; }
       G.turn = (pi + 1) % G.players.length; startTur(); return true;
     }
-    // Etter et trekk som ikke er et kast: er hånden tom, er runden over
-    function etter(pi) { if (!G.players[pi].hand.length) { slutt(pi); return; } M.tegn(); lagre(); }
+    // Siste kort kan ikke kastes (ikkeKastUt): passer det ikke på bordet, går turen videre uten kast
+    function staaOver(pi) { const p = G.players[pi]; G.siste = []; p.ny = []; p.act = 'Beholdt siste kort'; G.nTur = (G.nTur | 0) + 1; G.turn = (pi + 1) % G.players.length; startTur(); }
+    // Etter et trekk som ikke er et kast: er hånden tom, er runden over. I en runde med forstUt er den over når den første har lagt ned
+    const ute = pi => !G.players[pi].hand.length || !!rd().forstUt && G.players[pi].nede;
+    function etter(pi) { if (ute(pi)) { slutt(pi); return; } M.tegn(); lagre(); }
     function slutt(pi) {
       clearTimeout(KT); G.phase = 'over'; G.ut = pi; nullstill(); const rad = {}; G.players.forEach(p => { rad[S.sete(p)] = R.sum(p.hand, CF); p.ny = []; }); stand.hist.push(rad);
       G.players[pi].act = 'Gikk ut'; if (stand.hist.length >= NR) stand.ferdig = true; M.tegn(); lagre(); setTimeout(visSlutt, 1200);
@@ -187,12 +199,33 @@
     const kontrakt = p => p.nede ? null : sett(p).m;
     function mangler(p) { const c = sett(p); if (c.mg < 0) { const r = rd(); c.mg = Math.max(1, R.mangler(p.hand, r.krav, CF, !!r.alt)); } return c.mg; }
     const serieRunde = () => { const k = rd().krav; return !!(k.serie || k.flush); };
+    const modus = p => def.sorter && her(p) && HS.modus && HS.modus[S.sete(p)] || 'auto';
     function ordne(p) {
+      const mod = modus(p);
+      if (mod === 'egen') {                                                // spillerens egen rekkefølge: nye kort kommer bakerst
+        if (HS.nr !== G.nr || !HS.rekke) { HS.nr = G.nr; HS.rekke = {}; }
+        const k = S.sete(p), o = (HS.rekke[k] || []).filter(x => p.hand.includes(x)); for (const x of p.hand) if (!o.includes(x)) o.push(x);
+        HS.rekke[k] = o; return o.slice();
+      }
       const e = p.hand.filter(k => !erJoker(k)), j = p.hand.filter(erJoker).sort((a, b) => a - b), ut = [];
-      if (!serieRunde()) return e.sort((a, b) => rank(a) - rank(b) || SORT[suit(a)] - SORT[suit(b)] || a - b).concat(j);
+      if (!(mod === 'auto' ? serieRunde() : mod === 'serie')) return e.sort((a, b) => rank(a) - rank(b) || SORT[suit(a)] - SORT[suit(b)] || a - b).concat(j);
       e.sort((a, b) => SORT[suit(a)] - SORT[suit(b)] || rank(a) - rank(b) || a - b);
       e.forEach((k, i) => { if (i && suit(k) !== suit(e[i - 1])) ut.push(null); ut.push(k); });
       if (j.length && ut.length) ut.push(null); return ut.concat(j);
+    }
+    // «Sorter»: annethvert trykk etter verdi (tress) og etter farge (serier)
+    function sorter(p) {
+      const k = S.sete(p), mod = modus(p), ser = mod === 'auto' ? serieRunde() : mod === 'serie', ny = mod === 'egen' ? (serieRunde() ? 'serie' : 'tress') : ser ? 'tress' : 'serie';
+      HS.modus = HS.modus || {}; HS.modus[k] = ny; S.lagre(SKEY, HS); si(ny === 'tress' ? 'Sortert etter verdi, like kort sammen. Dra et kort for å ordne selv.' : 'Sortert etter farge, i rekkefølge. Dra et kort for å ordne selv.');
+    }
+    // Et kort er dratt og sluppet på hånden: sett det inn ved siden av kortet det ble sluppet på
+    function omHaand(p, kid, k) {
+      const andre = p.hand.filter(x => x !== kid); let n = -1, bd = 1e9;
+      for (const x of andre) { const e = M.els[x], d = Math.hypot(e._x - k.x, e._y - k.y); if (d < bd) { bd = d; n = x; } }
+      if (n < 0 || bd > M.els[n]._cw * 1.7) return false;
+      const en = M.els[n], ax = { bottom: [1, 0], top: [-1, 0], left: [0, 1], right: [0, -1] }[p.seat], bak = (k.x - en._x) * ax[0] + (k.y - en._y) * ax[1] > 0;
+      const key = S.sete(p), o = ordne(p).filter(x => x != null && x !== kid); o.splice(o.indexOf(n) + (bak ? 1 : 0), 0, kid);
+      HS.modus = HS.modus || {}; HS.modus[key] = 'egen'; HS.nr = G.nr; HS.rekke = HS.rekke || {}; HS.rekke[key] = o; S.lagre(SKEY, HS); M.tegn(); return true;
     }
     // Kan kortet brukes på meld m: legges på, eller byttes mot en joker som ligger der?
     const paaM = (m, k) => !!(R.kanPaa(m, k, CF) || regler.bytt && R.bytte(m, k)), passer = k => G.bord.some(m => paaM(m, k));
@@ -206,7 +239,10 @@
       if (hoy && lav && erJoker(k)) { valg = [k]; forslag = null; sp = { t: 'ende', k, mi }; M.tegn(); return false; }
       paaMeld(pi, k, mi, hoy ? null : 'lav'); etter(pi); return true;
     }
-    function proevKast(pi, k) { kast(pi, k); return true; }
+    function proevKast(pi, k) {
+      if (def.ikkeKastUt && G.players[pi].hand.length === 1) { si('Du kan ikke avslutte med å kaste. Det siste kortet må legges på en tress eller serie på bordet. Passer det ikke, trykker du «Send turen videre».'); return false; }
+      kast(pi, k); return true;
+    }
     function trykk(hva, kid) {
       const pi = aktiv(), p = G.players[pi];
       if (hva === 'k') {
@@ -217,6 +253,7 @@
       if (hva === 'deck') { if (G.phase === 'trekk') { trekk(pi, 0); etter(pi); } else si('Du har trukket. Kast et kort for å avslutte turen.'); return; }
       if (hva === 'bunke') {
         if (G.phase === 'spill') { if (valg.length === 1 && !forslag) proevKast(pi, valg[0]); else si(valg.length > 1 ? 'Velg bare ett kort å kaste.' : 'Trykk først på kortet du vil kaste.'); return; }
+        if (def.nedeIkkeBunke && p.nede) { si('Du har lagt ned, og da kan du ikke ta fra kastebunken. Trekk fra stokken.'); return; }
         if (G.sperret) { si('Kortet i bunken er ikke ledig nå. Trekk fra stokken.'); return; }
         if (!G.bunke.length) { si('Bunken er tom. Trekk fra stokken.'); return; }
         if (rop || Math.min(CF.maksBunke, G.bunke.length) < 2) { trekk(pi, 1); etter(pi); return; }
@@ -250,11 +287,13 @@
     }
     function knapp(a) {
       const pi = aktiv(), p = G.players[pi], f = G.phase;
+      if (a === 'sort') { if (def.sorter) { sorter(p); M.tegn(); } return; }
       if (f === 'rop') { if (a === 'ja' || a === 'nei') svarRop(a === 'ja'); return; }
       if (f === 'spor') { if (a === 'selv' || a === 'gi') { avgjor(a === 'selv'); etter(pi); } return; }
       if (f === 'trekk') { if (a === 'lukk') { velgB = false; M.tegn(); } else if (/^ta[1-9]$/.test(a) && velgB) { const k = +a[2]; if (k <= Math.min(CF.maksBunke, G.bunke.length)) { trekk(pi, k); etter(pi); } } return; }
       if (f !== 'spill') return;
-      if (a === 'angre') { nullstill(); M.tegn(); }
+      if (a === 'pass') { if (def.ikkeKastUt && p.hand.length === 1) staaOver(pi); }
+      else if (a === 'angre') { nullstill(); M.tegn(); }
       else if (a === 'ned') { const m = kontrakt(p); if (!m) return; nullstill(); forslag = m; valg = [].concat.apply([], m.map(x => x.ids)); M.tegn(); }
       else if (a === 'ok') { if (forslag && !p.nede) { leggNed(pi, forslag); etter(pi); } }
       else if (a === 'nedv') { if (!p.nede && !forslag) nedValgte(pi); }
@@ -281,18 +320,20 @@
         return '<span class="ktsp">' + S.esc(e) + bar + '</span>' + kn('nei', 'Nei takk') + kn('ja', S.esc(ord), true);
       }
       if (G.phase === 'spor') { const n = S.esc(kort12(G.players[G.roper].name)); return over + kn('selv', 'Ta det selv') + kn('gi', 'La ' + n + ' få det'); }
+      const srt = def.sorter ? kn('sort', 'Sorter') : '';
       if (G.phase === 'trekk') {
-        if (!velgB) return ''; const mx = Math.min(CF.maksBunke, G.bunke.length), smal = M.L && M.L.W < 640; let h = over;
+        if (!velgB) return srt ? '<span class="nm">Din tur</span>' + srt : ''; const mx = Math.min(CF.maksBunke, G.bunke.length), smal = M.L && M.L.W < 640; let h = over;
         for (let k = 1; k <= mx; k++) h += kn('ta' + k, 'Ta ' + k + (k > 1 ? ' (+' + (k - 1) + (smal ? ')' : ' fra stokken)') : ''), k === 1);
         return h + (smal && mx > 2 ? '' : kn('lukk', 'Angre'));
       }
       if (G.phase !== 'spill') return '';
       if (sp) return over + (sp.t === 'ende' ? kn('lav', 'Nederst') + kn('hoy', 'Øverst') : kn('paa', 'Legg på') + kn('bytt', 'Bytt ut jokeren')) + kn('angre', 'Angre');
       if (forslag) return over + kn('angre', 'Angre') + kn('ok', 'Legg ned', true);
-      if (p.nede) return valg.length === 1 ? kn('kast', 'Kast', !passer(valg[0])) : valg.length > 1 ? kn('angre', 'Angre') + (nyGruppe(valg) ? kn('nyg', 'Legg ned', true) : '') : '';
+      if (def.ikkeKastUt && p.hand.length === 1) return srt + kn('pass', 'Send turen videre', !passer(p.hand[0]));
+      if (p.nede) return srt + (valg.length === 1 ? kn('kast', 'Kast', !passer(valg[0])) : valg.length > 1 ? kn('angre', 'Angre') + (nyGruppe(valg) ? kn('nyg', 'Legg ned', true) : '') : '');
       const kan = !!kontrakt(p);
-      if (!valg.length) return kan ? kn('ned', 'Legg ned', true) : '';
-      if (valg.length === 1) return kn('kast', 'Kast', !kan) + (kan ? kn('ned', 'Legg ned', true) : '');
+      if (!valg.length) return srt + (kan ? kn('ned', 'Legg ned', true) : '');
+      if (valg.length === 1) return srt + kn('kast', 'Kast', !kan) + (kan ? kn('ned', 'Legg ned', true) : '');
       return kn('angre', 'Angre') + kn('nedv', 'Legg ned valgte', true);
     }
     function hint(p) {
@@ -303,11 +344,13 @@
       if (G.phase === 'spor') { const n = G.players[G.roper].name; return 'Tar du kortet selv, er det ditt trekk. Ellers får ' + n + ' det og et straffekort, og du trekker fra stokken.'; }
       if (G.phase === 'trekk') {
         if (velgB) return 'For hvert kort du tar mer enn ett, må du også trekke ett fra stokken.';
+        if (def.nedeIkkeBunke && p.nede) return 'Trekk et kort fra stokken. Du har lagt ned, og da kan du ikke ta fra kastebunken.';
         if (G.sperret || !G.bunke.length) return 'Trekk et kort fra stokken.' + mgl();
         return (rop ? 'Trekk fra stokken, eller ta ' + navnPaa(t) + ' fra bunken.' : 'Trekk fra stokken, eller trykk på bunken for å ta kort derfra.') + mgl();
       }
       if (sp) return sp.t === 'ende' ? 'Jokeren kan ligge i begge ender av serien. Velg hvor.' : 'Kortet kan legges på gruppen, eller ta plassen til jokeren, som du da får på hånden.';
       if (forslag) return 'Kortene som er løftet opp, legges på bordet. Trykk «Legg ned» for å gjøre det, eller «Angre».';
+      if (def.ikkeKastUt && p.hand.length === 1) return 'Du har ett kort igjen, og det kan ikke kastes. ' + (passer(p.hand[0]) ? 'Legg det på gruppen med gul kant, så er du ute.' : 'Det passer ikke på bordet nå. Trykk «Send turen videre».');
       if (p.nede) {
         const nyT = regler.nye ? ' Du kan også velge ' + (TYPER.includes('tress') ? 'tre like' : '') + (TYPER.includes('flush') ? ' eller fire i samme farge' : TYPER.includes('serie') ? ' eller fire på rad i samme farge' : '') + ' og legge dem ned som en ny gruppe.' : '';
         if (valg.length > 1) { const m = nyGruppe(valg); return m ? 'Kortene du har valgt, er ' + TNAVN[m.type] + '. Trykk «Legg ned».' : 'Du har valgt ' + valg.length + ' kort. De er ikke en gyldig gruppe ennå. Velg flere, eller trykk «Angre».'; }
@@ -413,7 +456,7 @@
       boks(hstokk, K.dx, c); boks(hbunke, K.px, c + 2 * K.off);
       const trekker = min && G.phase === 'trekk', lys = B.hint && min;
       hstokk.classList.toggle('ready', lys && trekker); hstokk.classList.toggle('kttom', !G.deck.length); hbunke.dataset.empty = nb ? 0 : 1;
-      hbunke.classList.toggle('ktkan', lys && trekker && !G.sperret && nb > 0); hbunke.classList.toggle('ready', lys && (G.phase === 'spill' && valg.length === 1 && !forslag && !sp || G.phase === 'rop' || G.phase === 'spor'));
+      hbunke.classList.toggle('ktkan', lys && trekker && !G.sperret && nb > 0 && !(def.nedeIkkeBunke && p && p.nede)); hbunke.classList.toggle('ready', lys && (G.phase === 'spill' && valg.length === 1 && !forslag && !sp || G.phase === 'rop' || G.phase === 'spor'));
       tall.hidden = false; tall.textContent = G.deck.length; tall.style.cssText = 'left:' + (K.dx - c / 2 - 10) + 'px;top:' + (K.cy - ch / 2 - 10) + 'px';
       if (!kravE) kravE = ny('ktkrav'); kravE.hidden = !K.krav;
       if (K.krav) { kravE.textContent = K.krav; const mx = (K.dx - c / 2 + K.px + 2 * K.off + c / 2) / 2; kravE.style.cssText = 'left:0;bottom:' + (L.H - (K.cy - ch / 2 - 11)) + 'px;max-width:' + K.kw + 'px'; const bw = kravE.offsetWidth; kravE.style.left = Math.max(K.kl, Math.min(mx - bw / 2, K.kl + K.kw - bw)) + 'px'; }
@@ -459,14 +502,15 @@
       const p = G.players[pi];
       if (G.phase === 'trekk') {
         if (G.roper >= 0) { avgjor(AI.gi(ctx(pi), top(G.bunke)) === 'selv'); videre(pi, 1300); return; }
-        const t = G.sperret ? 'stokk' : AI.trekk(ctx(pi)), k = t === 'stokk' || !t ? 0 : Math.max(1, Math.min(t.bunke | 0, G.bunke.length, CF.maksBunke));
+        const t = G.sperret || def.nedeIkkeBunke && p.nede ? 'stokk' : AI.trekk(ctx(pi)), k = t === 'stokk' || !t ? 0 : Math.max(1, Math.min(t.bunke | 0, G.bunke.length, CF.maksBunke));
         trekk(pi, G.bunke.length ? k : 0); videre(pi); return;
       }
       if (G.phase !== 'spill') return;
       if (!G.plan) G.plan = AI.tur(ctx(pi));
-      while (G.plan.length) { if (utfor(pi, G.plan.shift())) { if (!p.hand.length) { slutt(pi); return; } videre(pi, 1100); return; } }
+      while (G.plan.length) { if (utfor(pi, G.plan.shift())) { if (ute(pi)) { slutt(pi); return; } videre(pi, 1100); return; } }
       if (!p.hand.length) { slutt(pi); return; }
       if (regler.nye && p.nede && !rd().alt && (p.lvl > 1 || Math.random() < .6)) for (const t of TYPER) { const kr = {}; kr[t] = 1; const m = R.finnKontrakt(p.hand, kr, CF, false); if (m && m[0]) { leggNy(pi, m[0]); if (!p.hand.length) { slutt(pi); return; } videre(pi, 1100); return; } }
+      if (def.ikkeKastUt && p.hand.length === 1) { staaOver(pi); return; }
       kast(pi, AI.kast(ctx(pi)));
     }
 
@@ -480,19 +524,20 @@
         if (min && valg.includes(k)) return 'selc'; if (p.ny && p.ny.includes(k)) return 'ktny';
         return min && B.hint && !M.opptatt && G.phase === 'spill' && p.nede && !valg.length && passer(k) ? 'can' : '';
       },
-      teller: p => tot(S.sete(p)) + ' poeng' + (p.nede ? ' · har lagt ned' : ''),
+      teller: p => tot(S.sete(p)) + ' poeng' + (p.nede ? ' · har lagt ned' : '') + (def.maksRop && p.rop ? ' · kjøpt ' + p.rop + ' av ' + def.maksRop : ''),
       merke: () => M.L && M.L.W < 560 ? '' : 'Runde ' + (G.ri + 1) + ' av ' + NR + ' · ' + kravTekst(rd().krav, ' + ') + (rd().alt ? ' · alle kort' : ''),
       turTekst: () => G.phase === 'rop' && G.players[G.ekte] ? (G.players[G.ekte].human ? G.players[G.ekte].name + ' har tur' : G.players[G.ekte].name + ' sin tur') : '',
       plass: o => { o.kt = oppsett(o); return o.kt.ok; },
       midt, hint, knapper, knapp, trykk,
-      dra(k) { const p = G.players[aktiv()]; return G.phase === 'spill' && p.hand.includes(k) ? [k] : null; },
+      dra(k) { const p = G.players[aktiv()]; return (G.phase === 'spill' || def.sorter && G.phase === 'trekk') && p.hand.includes(k) ? [k] : null; },
       draStart(ids) { const p = G.players[aktiv()]; if (p.nede) G.bord.forEach((m, mi) => { if (bokser[mi]) bokser[mi].classList.toggle('kan', paaM(m, ids[0])); }); },
       over(k) { const b = paaBunke(k), mi = b ? -1 : underMeld(k); hbunke.classList.toggle('over', b); bokser.forEach((e, i) => e.classList.toggle('over', i === mi)); },
       slipp(ids, k) {
         hbunke.classList.remove('over'); bokser.forEach(e => e.classList.remove('over')); const pi = aktiv(), p = G.players[pi], kid = ids[0];
-        if (G.phase !== 'spill' || !p.hand.includes(kid)) return false;
+        if (!p.hand.includes(kid)) return false;
+        if (G.phase !== 'spill') return !!def.sorter && G.phase === 'trekk' && omHaand(p, kid, k);
         if (paaBunke(k)) { nullstill(); return proevKast(pi, kid); }
-        const mi = underMeld(k); if (mi < 0) return false;
+        const mi = underMeld(k); if (mi < 0) return !!def.sorter && omHaand(p, kid, k);
         if (!p.nede) { si('Du må legge ned selv før du kan legge kort på bordet.'); return false; }
         return tilMeld(pi, kid, mi);
       },
@@ -511,7 +556,7 @@
       html: '<p class="note" data-ktnote></p>' + def.innst.map(v => v.valg
         ? '<h3>' + v.t + '</h3>' + (v.s ? '<p class="note" style="margin:0 0 4px">' + v.s + '</p>' : '') + '<div class="seg nw">' + v.valg.map(x => '<label><input type="radio" name="' + id + '-' + v.k + '" ' + pre + '="' + v.k + '" value="' + x[0] + '"><span>' + x[1] + '</span></label>').join('') + '</div>'
         : (v.h ? '<h3>' + v.h + '</h3>' : '') + '<label class="sw"><span>' + v.t + (v.s ? '<small>' + v.s + '</small>' : '') + '</span><input type="checkbox" ' + pre + '="' + v.k + '"></label>').join('')
-        + '<h3>Rundene</h3><ol class="ktrunder">' + def.runder.map(r => '<li>' + r.kort + ' kort: ' + kravTekst(r.krav, ' og ') + (r.alt ? ', og alle kortene må med' : '') + '</li>').join('') + '</ol>'
+        + '<h3>Rundene</h3><ol class="ktrunder">' + def.runder.map(r => '<li>' + r.kort + ' kort: ' + kravTekst(r.krav, ' og ') + (r.alt ? ', og alle kortene må med' : '') + (r.ingenKjop ? '. Ingen kjøp, og den første som legger ned, vinner runden' : '') + '</li>').join('') + '</ol>'
     });
     const side = document.getElementById('pg-' + id + '-regler');
     function tegnRegler() {
@@ -525,7 +570,7 @@
     });
     M.def.test = {
       get G() { return G; }, get stand() { return stand; }, get regler() { return regler; }, get valg() { return valg; }, get forslag() { return forslag; }, get sp() { return sp; }, get velgB() { return velgB; }, get opptatt() { return M.opptatt; },
-      get lay() { return M.L && M.L.kt; }, kontrakt: p => kontrakt(p), passer, lagre, ctx, cfg: CF, tegn: () => M.tegn()
+      get lay() { return M.L && M.L.kt; }, kontrakt: p => kontrakt(p), passer, lagre, ctx, cfg: CF, tegn: () => M.tegn(), ordne: p => ordne(p)
     };
     return M;
   };

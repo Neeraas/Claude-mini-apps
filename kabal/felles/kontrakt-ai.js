@@ -32,7 +32,7 @@
     return (krav.tress && lik ? 1.5 + lik : 0) + (krav.serie ? nabo * (dobbel ? .5 : 1) : 0) + (krav.flush ? farge * .8 : 0);
   }
   // Kan kortet brukes på bordet (legges på eller byttes mot en joker)?
-  const passer = (id, bord, cfg) => bord.some(m => R.kanPaa(m, id, cfg) || m.type === 'serie' && R.bytte(m, id));
+  const passer = (id, bord, cfg) => bord.some(m => R.kanPaa(m, id, cfg) || cfg.bytt !== false && m.type === 'serie' && R.bytte(m, id));
   // Gevinsten ved å ta disse kortene fra bunken, målt i verdi(). Positiv = nærmere kontrakten.
   function gevinst(c, kort, v0) {
     const h = c.hand.concat(kort);
@@ -83,7 +83,7 @@
         if (erJoker(id) || glemt[id]) continue;
         let m = -1, ny = null; for (let i = 0; i < bord.length && m < 0; i++) { ny = R.kanPaa(bord[i], id, cfg); if (ny) m = i; }
         if (m >= 0) { legg(id, m, ny); igjen = true; break; }
-        if (lvl === 1) continue;
+        if (lvl === 1 || cfg.bytt === false) continue;
         for (let i = 0; i < bord.length && m < 0; i++) if (bord[i].type === 'serie') { const b = R.bytte(bord[i], id); if (b) { m = i; ut.push({ a: 'bytt', id, m }); bord[i] = b.meld; hand = uten(hand, id); hand.push(b.joker); } }
         if (m >= 0) { igjen = true; break; }
       }
@@ -100,6 +100,9 @@
       if (!valg) break;
       legg(j, valg.i, valg.ny, valg.ende === 'lav' ? 'lav' : null); igjen = true;
     }
+    // Når det siste kortet ikke kan kastes, må alt legges i samme tur for å gå ut. Blir det kort igjen som ikke passer,
+    // beholdes derfor ett kort som passer (det siste i planen), og et som ikke passer, kastes. Neste tur trengs da bare ett kort til.
+    if (cfg.ikkeKastUt && hand.length && ut.length && ut[ut.length - 1].a === 'paa') ut.pop();
     return ut;
   }
   function kast(c) {
@@ -107,8 +110,8 @@
     if (!ekte.length) return h[0];
     const tilf = () => ekte[Math.floor(Math.random() * ekte.length)];
     if (c.nede) {                                                          // nede: kvitt meg med de dyreste kortene
-      if (lvl === 1) return tilf();
-      let b = ekte[0], bs = -1e9; for (const id of ekte) { const s = cfg.poeng(id) + Math.random() - (lvl === 3 && passer(id, c.bord, cfg) ? 100 : 0); if (s > bs) { bs = s; b = id; } } return b;
+      if (lvl === 1 && !cfg.ikkeKastUt) return tilf();
+      let b = ekte[0], bs = -1e9; for (const id of ekte) { const s = cfg.poeng(id) + Math.random() - ((lvl === 3 || cfg.ikkeKastUt) && passer(id, c.bord, cfg) ? 100 : 0); if (s > bs) { bs = s; b = id; } } return b;
     }
     if (lvl === 1 && Math.random() < .35) return tilf();
     const fare = minst(c.andre) <= 2, sett = {}; let b = ekte[0], bs = 1e9;

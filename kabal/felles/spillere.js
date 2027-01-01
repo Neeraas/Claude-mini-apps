@@ -10,7 +10,7 @@
     if (g && g.setup && g.setup.players) { const s = g.setup; o = { ...o, n: Math.max(2, Math.min(4, +s.n || 2)), players: hel(s.players), hints: s.hints !== false, act: s.act !== false, hide: !s.rules || s.rules.hide !== false }; S.lagre(KEY, o); }
   })();
   const lagre = () => S.lagre(KEY, o), spill = () => S.naa();
-  const maks = () => (spill() && spill().spillere || [2, 4])[1], antall = () => Math.min(o.n, maks());
+  const maks = () => (spill() && spill().spillere || [2, 4])[1], minst = () => (spill() && spill().spillere || [2, 4])[0], antall = () => Math.max(minst(), Math.min(o.n, maks()));
   const B = S.bord = {
     get hint() { return o.hints; }, get aktivitet() { return o.act; }, get skjul() { return o.hide; },
     // Spillerne i den rekkefølgen de er satt opp, med plass rundt bordet
@@ -32,7 +32,7 @@
   function tegn() {
     const n = antall(), live = spill().live();
     $('iAntall').hidden = maks() < 3;
-    document.querySelectorAll('#iSetup input[name=in]').forEach(i => { i.checked = +i.value === o.n; i.parentNode.hidden = +i.value > maks(); });
+    document.querySelectorAll('#iSetup input[name=in]').forEach(i => { i.checked = +i.value === n; i.parentNode.hidden = +i.value > maks() || +i.value < minst(); });
     const paaNett = S.nett && S.nett.vert && !!spill().nettInn, ikkeNett = S.nett && S.nett.vert && !paaNett;
     if (paaNett) $('iPl').innerHTML = B.liste().map((p, i) => '<div class="prow"><span class="pnum">' + (i + 1) + '. ' + ['Nederst', 'Øverst', 'Venstre', 'Høyre'][i] + '</span><b class="ntnavn">' + S.esc(p.name) + '</b><span class="note">' + (p.eier ? (i ? 'på nett' : 'deg') : 'maskin, ' + ['lett', 'vanlig', 'vanskelig'][(p.lvl || 2) - 1]) + '</span></div>').join('');
     else $('iPl').innerHTML = o.players.slice(0, n).map((p, i) =>

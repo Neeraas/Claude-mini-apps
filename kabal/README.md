@@ -43,7 +43,7 @@ For to. Bank med 10 eller mindre i løse kort, gin 20 poeng ekstra, kontra 10, s
 
 ## Take it og Tress og flush
 Kontraktrummy for 2–4 med to kortstokker og jokere. Felles kode i `felles/kontrakt-regler.js` (regler), `felles/kontrakt-ai.js` (maskinen) og `felles/kontrakt.js` (bordet); hvert spill er et oppsett i `spill/`.
-Take it: sju runder (7–13 kort), tress og serier, rop «Take it» utenom tur mot ett straffekort. Poeng 5/10/20/50. Kilde: kortregler.no/take-it.
+Take it (husregler fra utgave 62): seks runder, alltid ti kort, 3–4 spillere (maskiner fyller opp). Kontrakter: 2 tress; 1 tress + 1 serie; 2 serier; 3 tress; 2 tress + 1 serie; 1 tress + 2 serier. Kjøp («Take it») utenom tur mot ett straffekort: høyst to per spiller per runde, ikke før alle har hatt én tur, og ikke i runde seks, der den første som legger ned, vinner runden. Den som har lagt ned, kan ikke ta fra kastebunken og kan ikke nekte andre å kjøpe. Siste kort kan ikke kastes: det må legges på bordet, ellers går turen videre uten kast. Joker på bordet kan ikke byttes ut. Hånden kan sorteres etter verdi eller farge, eller ordnes ved å dra (lagres bare på enheten, nøkkel `takeit-v1-hand`). Poeng 5/10/20/50. Alt dette er brytere i `def` til `felles/kontrakt.js` (`maksRop`, `kjopEtterForste`, `nedeIkkeBunke`, `ikkeKastUt`, `sorter`, og `ingenKjop`/`forstUt` per runde), så Tress og flush er uendret.
 Tress og flush: fem runder med ti kort, tress og flush, ta opptil tre fra kastebunken mot ekstra kort fra stokken. Poeng: tallverdi, 10 for ess og bildekort, 20 for joker. Kilde: kortregler.no/innlegg/733.
 Egne valg der kildene tier: minst to vanlige kort i hver kombinasjon, bytte av joker kan slås av, 4 eller 6 jokere. Test: `node tools/kontrakt-test.js`.
 
@@ -68,7 +68,7 @@ Tilpasset alle iPhone- og iPad-størrelser fra iPhone SE (1. generasjon) til iPa
 Bruk appen fra Hjem-skjermen, ikke i en vanlig Safari-fane. I Safari kan iOS slette lagrede spill, statistikk og den nettfrie kopien når siden ikke har vært brukt på sju dager med Safari-bruk. Apper på Hjem-skjermen har sin egen teller og rammes ikke.
 
 ## Oppdatere
-Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v61`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
+Endre filene og øk `VERSJON` i `sw.js` (nå `kabal-v62`) og `UTGAVE` i `felles/skall.js` til samme tall. Tallet står nederst i Appinnstillinger i appen.
 
 Enheten henter den nye utgaven neste gang appen åpnes med nett. Når den er hentet, lastes appen på nytt av seg selv, og spillet som er i gang, fortsetter. Tre ting sørger for at gammelt og nytt aldri blandes:
 - Filene hentes rett fra nettet ved oppdatering (`cache: 'reload'`). Før v34 kunne nettleserens eget mellomlager gi gamle filer de første ti minuttene, og da ble en gammel `index.html` liggende i det nye lageret.
